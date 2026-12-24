@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Control Center — Modular Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+    body {
+      font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    }
+    .tab-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
+    .tab-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .tab-scroll::-webkit-scrollbar-track { background: transparent; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeSlide 0.2s ease-out; }
+    body.tab-fullscreen {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- PREVIEW MODE BANNER (Hidden automatically when Live SCRIPT_URL is set) -->
+  <!-- ===================================================================== -->
+  <div id="demoBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <span class="inline-flex items-center px-2 py-0.5 rounded-full font-semibold bg-amber-200 text-amber-900">PREVIEW MODE</span>
+      <span>Demo credentials: <code class="bg-amber-100 px-1.5 py-0.5 rounded font-semibold">admin</code> / <code class="bg-amber-100 px-1.5 py-0.5 rounded font-semibold">Admin@1234</code> — Replace <code class="bg-amber-100 px-1 rounded">SCRIPT_URL</code> in code for live cloud server.</span>
+    </div>
+    <button type="button" id="demoUnlockBtn" class="hidden px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-medium transition">
+      Simulate Unlock (LOCKED → UNLOCKED)
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION CONTAINER                                           -->
+  <!-- ===================================================================== -->
+  <div id="toastBox" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. SECURE LOGIN GATE                                                   -->
+  <!-- ===================================================================== -->
+  <main id="loginView" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200/80 overflow-hidden animate-fade">
+      <!-- Top Header -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 px-6 py-7 text-white text-center relative">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center mb-3 shadow-inner">
+          <i data-lucide="shield-check" class="w-7 h-7 text-indigo-300"></i>
+        </div>
+        <h1 class="text-xl font-bold tracking-tight">Admin Control Center</h1>
+        <p class="text-xs text-slate-300 mt-1">সুরক্ষিত অ্যাডমিন লগইন প্যানেল</p>
+      </div>
+
+      <!-- Body -->
+      <div class="p-6 sm:p-7">
+        <!-- LOCKED ALERT STATE -->
+        <div id="lockedPanel" class="hidden text-center py-2 animate-fade">
+          <div class="w-16 h-16 mx-auto rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
+            <i data-lucide="lock" class="w-8 h-8"></i>
+          </div>
+          <h2 class="text-lg font-bold text-red-700">অ্যাকাউন্ট লক করা হয়েছে (LOCKED)</h2>
+          <p class="text-sm text-slate-600 mt-2 leading-relaxed">
+            পরপর ৫ বার ভুল পাসওয়ার্ড দেওয়ায় নিরাপত্তার স্বার্থে এই অ্যাডমিন প্যানেলটি লক হয়ে গেছে।
+          </p>
+          <div class="mt-4 bg-red-50 border border-red-200 rounded-xl p-3.5 text-left text-xs text-red-800 space-y-1.5">
+            <p class="font-semibold flex items-center gap-1.5">
+              <i data-lucide="key-round" class="w-4 h-4 shrink-0"></i>
+              কিভাবে আনলক করবেন?
+            </p>
+            <p>ডেটাবেসের <code class="bg-white px-1.5 py-0.5 rounded border border-red-200 font-semibold">Account_Status</code> ঘরে <code class="bg-white px-1.5 py-0.5 rounded font-semibold">LOCKED</code> পরিবর্তন করে <code class="bg-white px-1.5 py-0.5 rounded font-semibold text-emerald-700">UNLOCKED</code> লিখে সেভ করুন, তারপর নিচের বাটনে ক্লিক করুন।</p>
+          </div>
+          <button type="button" id="recheckLockBtn" class="mt-5 w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            স্ট্যাটাস পুনরায় চেক করুন
+          </button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="loginForm" class="space-y-4">
+          <!-- Attempt Meter -->
+          <div id="attemptAlert" class="hidden rounded-xl border px-3.5 py-2.5 text-xs flex items-start gap-2.5">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+            <div class="flex-1">
+              <p id="attemptAlertText" class="font-medium"></p>
+              <div class="flex gap-1.5 mt-2" id="attemptDots"></div>
+            </div>
+          </div>
+
+          <div>
+            <label for="usernameInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Username</label>
+            <div class="relative">
+              <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="usernameInput" type="text" autocomplete="username" required placeholder="Enter admin username"
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+            </div>
+          </div>
+
+          <div>
+            <label for="passwordInput" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="passwordInput" type="password" autocomplete="current-password" required placeholder="Enter password"
+                class="w-full pl-10 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition">
+              <button type="button" id="togglePassBtn" aria-label="Toggle password visibility"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn"
+            class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm shadow-indigo-200 flex items-center justify-center gap-2 transition disabled:opacity-60">
+            <i data-lucide="log-in" class="w-4 h-4"></i>
+            <span>লগইন করুন (Sign In)</span>
+          </button>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="flex items-center gap-1">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
+              5-Attempt Auto-Lock Active
+            </span>
+            <span id="statusBadge" class="inline-flex items-center gap-1 font-medium text-emerald-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> UNLOCKED
+            </span>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. AUTHENTICATED ADMIN WORKSPACE                                       -->
+  <!-- ===================================================================== -->
+  <div id="adminView" class="hidden flex-1 flex flex-col min-h-screen">
+    <!-- Top Header Bar (Hidden automatically when a tab opens full-window) -->
+    <header id="adminHeader" class="bg-slate-900 text-white border-b border-slate-800 px-3 sm:px-4 py-2 flex items-center justify-between gap-2 sticky top-0 z-30">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="mobileMenuBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-slate-800 text-slate-300" aria-label="Toggle sidebar">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center shrink-0">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 text-white"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="text-xs sm:text-sm font-bold leading-tight truncate">Admin Control Center</h1>
+          <p class="text-[10px] text-slate-400 truncate">Signed in as <span id="headerUsername" class="text-indigo-300 font-medium">admin</span></p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="openTabManagerBtn"
+          class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Manage Tabs</span>
+        </button>
+        <button type="button" id="openLogsBtn"
+          class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium flex items-center gap-1.5 transition" title="Security & Login Logs">
+          <i data-lucide="history" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Logs</span>
+        </button>
+        <button type="button" id="openSettingsBtn"
+          class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-medium flex items-center gap-1.5 transition" title="Security & Folder Settings">
+          <i data-lucide="settings" class="w-3.5 h-3.5"></i>
+          <span class="hidden md:inline">Settings</span>
+        </button>
+        <button type="button" id="logoutBtn"
+          class="px-2 py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white text-[11px] font-semibold flex items-center gap-1.5 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Compact Floating Controls (Visible ONLY in Full-Window Tab Mode — no tab/file name) -->
+    <div id="fullWinControls" class="hidden fixed top-2 left-2 z-40 flex items-center gap-1 bg-slate-900/80 hover:bg-slate-900 backdrop-blur-sm text-white rounded-full p-1 shadow-lg border border-white/15 transition opacity-80 hover:opacity-100">
+      <button type="button" id="floatMenuBtn" title="ট্যাব মেনু খুলুন"
+        class="px-2.5 py-1 rounded-full hover:bg-white/15 text-[11px] font-semibold flex items-center gap-1 transition">
+        <i data-lucide="menu" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Tabs</span>
+      </button>
+      <button type="button" id="floatHomeBtn" title="হোম পেজে ফিরুন"
+        class="p-1.5 rounded-full hover:bg-indigo-500/80 text-indigo-200 hover:text-white transition">
+        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <!-- Main Layout: Compact Sidebar + Tab Content Stage -->
+    <div class="flex-1 flex relative overflow-hidden">
+      <!-- Slide-Over Backdrop -->
+      <div id="sidebarBackdrop" class="hidden fixed inset-0 bg-slate-900/45 z-[45]"></div>
+
+      <!-- Compact Left Sidebar / Full-Window Drawer -->
+      <aside id="sidebar"
+        class="fixed lg:static inset-y-0 left-0 z-50 w-56 bg-white border-r border-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+        <div class="px-3 py-2 border-b border-slate-100 flex items-center justify-between">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Module Tabs</span>
+          <div class="flex items-center gap-0.5">
+            <button type="button" id="refreshTabsBtn" class="text-slate-400 hover:text-indigo-600 p-1 rounded transition" title="Refresh tab list">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" id="closeDrawerBtn" class="hidden text-slate-400 hover:text-slate-700 p-1 rounded transition" title="Close menu">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="px-2 pt-2 pb-1">
+          <button type="button" id="homeNavBtn"
+            class="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200/80">
+            <span class="text-sm leading-none shrink-0">🏠</span>
+            <span class="text-xs truncate flex-1">হোম (Home)</span>
+          </button>
+        </div>
+
+        <div class="px-3 pt-1.5 pb-1">
+          <span class="text-[9px] font-semibold uppercase tracking-wider text-slate-400">Modules</span>
+        </div>
+
+        <nav id="tabListNav" class="flex-1 overflow-y-auto tab-scroll px-2 pb-2 space-y-0.5"></nav>
+
+        <div class="p-2 border-t border-slate-100 bg-slate-50/80">
+          <button type="button" id="sidebarAddTabBtn"
+            class="w-full py-1.5 px-2.5 rounded-lg border border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/60 text-slate-600 hover:text-indigo-700 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+            Add Tab
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Workspace Stage -->
+      <section class="flex-1 flex flex-col min-w-0 bg-slate-100">
+        <!-- Isolated Stage Container -->
+        <div class="flex-1 relative bg-slate-50 min-h-[560px]">
+          <!-- Loading Overlay (Only shown if user clicks a tab before background preload completes) -->
+          <div id="tabLoadingOverlay" class="hidden fixed inset-0 bg-white/90 backdrop-blur-xs z-30 flex flex-col items-center justify-center gap-2">
+            <div class="w-8 h-8 border-3 border-indigo-200 border-t-indigo-600 rounded-full animate-spin"></div>
+            <p class="text-xs font-medium text-slate-600">মডিউল প্রস্তুত করা হচ্ছে...</p>
+          </div>
+
+          <!-- Instant Admin Home Page (Opens immediately on login while tabs preload in background) -->
+          <div id="homePage" class="h-full overflow-y-auto p-4 sm:p-6 animate-fade">
+            <div class="max-w-5xl mx-auto space-y-5">
+              <!-- Welcome Hero Banner -->
+              <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 text-white p-5 sm:p-6 shadow-lg relative overflow-hidden">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 relative z-10">
+                  <div class="space-y-1.5 max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-[11px] font-medium text-indigo-200">
+                      <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                      <span>Secure Modular Admin Workspace</span>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold tracking-tight">
+                      স্বাগতম, <span id="homeUsername" class="text-indigo-300">admin</span>
+                    </h2>
+                    <p class="text-xs text-slate-300 leading-relaxed">
+                      এই অ্যাডমিন সেকশনটির মূল উদ্দেশ্য হলো একটি সুরক্ষিত কন্ট্রোল প্যানেলের ভেতর থেকে আপনার ওয়েব পোর্টালের প্রতিটি আলাদা মডিউল (যেমন নোটিশ, স্টুডেন্ট রেকর্ড, রিপোর্ট বা অন্যান্য টুল) সহজে এবং নিরাপদে পরিচালনা করা।
+                    </p>
+                  </div>
+
+                  <!-- Live Background Preload Status Pill -->
+                  <div class="shrink-0 bg-white/10 border border-white/15 rounded-xl px-3.5 py-2.5 text-xs min-w-[200px]">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-300 font-semibold mb-1">Background Sync</div>
+                    <div id="preloadStatusText" class="flex items-center gap-2 font-semibold text-amber-200">
+                      <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                      <span>ট্যাব তালিকা আনা হচ্ছে...</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-white/15 rounded-full mt-2 overflow-hidden">
+                      <div id="preloadProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 15%"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Launch Modules (Compact grid placed high for instant access) -->
+              <div>
+                <div class="flex items-center justify-between mb-2.5">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+                    <i data-lucide="grid-2x2" class="w-3.5 h-3.5 text-indigo-600"></i>
+                    সক্রিয় মডিউলসমূহ (Quick Launch)
+                  </h3>
+                  <span id="homeModuleCount" class="text-[11px] font-medium text-slate-500">0 modules</span>
+                </div>
+                <div id="homeQuickTabs" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5">
+                  <div class="col-span-full bg-white rounded-xl border border-slate-200 p-4 text-center text-xs text-slate-400">
+                    ব্যাকগ্রাউন্ডে মডিউল তালিকা লোড হচ্ছে...
+                  </div>
+                </div>
+              </div>
+
+              <!-- How It Works Grid -->
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
+                  <i data-lucide="compass" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  এই সিস্টেমটি কীভাবে কাজ করে
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+                    <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-2">
+                      <i data-lucide="lock-keyhole" class="w-4 h-4"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">৫-স্তরের লগইন নিরাপত্তা</h4>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                      প্রতিটি লগইন সার্ভার থেকে যাচাই হয়। পরপর ৫ বার ভুল পাসওয়ার্ড দিলে অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে <span class="font-semibold text-red-600">LOCKED</span> হয়ে যায়, যা ডেটাবেস থেকে <span class="font-semibold text-emerald-700">UNLOCKED</span> না করা পর্যন্ত খোলে না।
+                    </p>
+                  </div>
+
+                  <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">
+                      <i data-lucide="blocks" class="w-4 h-4"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">স্বাধীন HTML মডিউল</h4>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                      প্রতিটি ট্যাব একটি সম্পূর্ণ আলাদা HTML ফাইল হিসেবে ফুল-উইন্ডো আইসোলেটেড ফ্রেমে চলে। নতুন ফাইল তৈরি হলে শুধু ফাইলের নাম যুক্ত করলেই চলে।
+                    </p>
+                  </div>
+
+                  <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 shadow-2xs">
+                    <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-2">
+                      <i data-lucide="zap" class="w-4 h-4"></i>
+                    </div>
+                    <h4 class="text-xs font-bold text-slate-800">ব্যাকগ্রাউন্ড প্রি-লোডিং</h4>
+                    <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                      আপনি হোম পেজে থাকাকালীনই ব্যাকগ্রাউন্ডে সব ট্যাব আগে থেকে লোড হয়ে প্রস্তুত হয়ে যায়। ফলে যেকোনো ট্যাবে ক্লিক করলেই তা তৎক্ষণাৎ খুলে যায়।
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Guide Footer Strip -->
+              <div class="bg-white rounded-xl border border-slate-200/90 p-3.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                  <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> প্রস্তুত (Ready)</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span> ব্যাকগ্রাউন্ডে লোড হচ্ছে</span>
+                  <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span> লোড ত্রুটি</span>
+                </div>
+                <div class="text-[11px] text-slate-500">
+                  নতুন ট্যাব যোগ করতে <strong class="text-slate-700">Manage Tabs</strong>, লগইন ইতিহাস দেখতে <strong class="text-slate-700">Logs</strong> এবং ফোল্ডার বা পাসওয়ার্ড বদলাতে <strong class="text-slate-700">Settings</strong> ব্যবহার করুন।
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Error / Empty State -->
+          <div id="tabPlaceholder" class="hidden fixed inset-0 z-30 bg-slate-50 flex flex-col items-center justify-center text-center p-8">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+              <i data-lucide="layers" class="w-7 h-7"></i>
+            </div>
+            <h3 id="placeholderTitle" class="text-base font-bold text-slate-800">মডিউল লোড করা যায়নি</h3>
+            <p id="placeholderDesc" class="text-xs text-slate-500 max-w-md mt-1.5 leading-relaxed"></p>
+            <div class="mt-4 flex items-center gap-2">
+              <button type="button" id="retryTabBtn" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                পুনরায় চেষ্টা করুন
+              </button>
+              <button type="button" id="errorHomeBtn" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-semibold transition">
+                হোমে ফিরুন
+              </button>
+            </div>
+          </div>
+
+          <!-- Persistent Isolated Iframe Pool (Switches to fixed full-window when a tab is open) -->
+          <div id="iframePool" class="hidden fixed inset-0 z-30 w-screen h-screen bg-white overflow-hidden"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TAB MANAGER (Add / Edit / Delete Independent HTML Tabs)       -->
+  <!-- ===================================================================== -->
+  <div id="tabManagerModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Independent HTML Tab Manager</h3>
+          <p class="text-xs text-slate-500">নতুন HTML ফাইল তৈরি হলে শুধু ফাইলের নাম (বা URL) এখানে দিন</p>
+        </div>
+        <button type="button" data-close-modal="tabManagerModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Add / Edit Form -->
+        <form id="tabForm" class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+          <input type="hidden" id="editTabId">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-2">
+              <label for="tabIconInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Icon</label>
+              <input id="tabIconInput" type="text" value="📄" maxlength="4"
+                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-center text-sm bg-white">
+            </div>
+            <div class="sm:col-span-5">
+              <label for="tabTitleInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Tab Title *</label>
+              <input id="tabTitleInput" type="text" required placeholder="e.g. Salary Manager"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <div class="sm:col-span-5">
+              <label for="tabFileInput" class="block text-[11px] font-semibold text-slate-600 mb-1">File Name / URL *</label>
+              <input id="tabFileInput" type="text" required placeholder="e.g. salary.html or https://..."
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-4">
+              <label for="tabSourceSelect" class="block text-[11px] font-semibold text-slate-600 mb-1">Source Mode</label>
+              <select id="tabSourceSelect" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+                <option value="DRIVE">Drive Folder (File Name)</option>
+                <option value="SCRIPT">Apps Script File (File Name)</option>
+                <option value="URL">Direct External URL</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="tabOrderInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Order</label>
+              <input id="tabOrderInput" type="number" min="1" value="1"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+            </div>
+            <div class="sm:col-span-6">
+              <label for="tabDescInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Short Description</label>
+              <input id="tabDescInput" type="text" placeholder="Optional note about this module"
+                class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="tabActiveCheckbox" type="checkbox" checked class="rounded border-slate-300 text-indigo-600">
+              Show this tab in sidebar
+            </label>
+            <div class="flex items-center gap-2">
+              <button type="button" id="resetTabFormBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-600 hover:bg-white">
+                Reset
+              </button>
+              <button type="submit" id="saveTabBtn" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                Save Tab
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Existing Tabs List -->
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Configured Tabs</h4>
+          <div id="manageTabList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: LOGIN ACTIVITY LOGS                                           -->
+  <!-- ===================================================================== -->
+  <div id="logsModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[85vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-slate-800">Security & Login Audit Logs</h3>
+          <p class="text-xs text-slate-500">সর্বশেষ ৫০টি লগইন ও সিকিউরিটি কার্যক্রম</p>
+        </div>
+        <button type="button" data-close-modal="logsModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+              <th class="py-2 px-2">Time</th>
+              <th class="py-2 px-2">User</th>
+              <th class="py-2 px-2">Status</th>
+              <th class="py-2 px-2">Details</th>
+            </tr>
+          </thead>
+          <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 3: SETTINGS (Drive Folder ID + Change Password)                  -->
+  <!-- ===================================================================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-800">Portal Settings</h3>
+        <button type="button" data-close-modal="settingsModal" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-6">
+        <!-- Module Folder Configuration -->
+        <form id="folderForm" class="space-y-2.5">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Independent HTML Folder (Drive Mode)</h4>
+          <p class="text-xs text-slate-500">যে ফোল্ডারে আপনার আলাদা আলাদা HTML ফাইল রাখবেন, তার Folder ID বা URL দিন:</p>
+          <div class="flex gap-2">
+            <input id="driveFolderInput" type="text" placeholder="Paste Google Drive Folder ID or URL"
+              class="flex-1 px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">
+              Save
+            </button>
+          </div>
+        </form>
+
+        <div class="border-t border-slate-200"></div>
+
+        <!-- Change Password -->
+        <form id="changePassForm" class="space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600">Change Admin Password</h4>
+          <div>
+            <label for="curPassInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Current Password</label>
+            <input id="curPassInput" type="password" required
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label for="newPassInput" class="block text-[11px] font-semibold text-slate-600 mb-1">New Password (min 6 chars)</label>
+            <input id="newPassInput" type="password" required minlength="6"
+              class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+            Update Password
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION SCRIPT                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // CONFIGURATION: Paste your deployed Google Apps Script Web App URL here
+    // =========================================================================
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxg0-xqzvYAqoATYh6-T-RCwNm6kpDfVxsCU70FgeDGshTXUPOzdmO9B_3tBjFnZtrK7w/exec';
+    const IS_DEMO = !SCRIPT_URL || SCRIPT_URL.indexOf('PASTE_YOUR_') === 0;
+    const SESSION_KEY = 'admin_portal_session_token_v1';
+
+    // Application state
+    const state = {
+      token: null,
+      username: '',
+      driveFolderId: '',
+      tabs: [],
+      activeTabId: 'HOME',
+      tabCache: {},     // tabId -> { status: 'loading'|'ready'|'error', mode, html, url, error }
+      tabPromises: {},  // tabId -> Promise
+      locked: false,
+      attempts: 0,
+      maxAttempts: 5
+    };
+
+    // =========================================================================
+    // INTERACTIVE PREVIEW MOCK BACKEND (Runs ONLY when SCRIPT_URL is unset)
+    // =========================================================================
+    const demoStore = {
+      username: 'admin',
+      password: 'Admin@1234',
+      failedAttempts: 0,
+      maxAttempts: 5,
+      status: 'UNLOCKED',
+      driveFolderId: '1DemoFolderID_ReplaceInLiveMode',
+      tabs: [
+        {
+          id: 'tab_demo_1',
+          title: 'Notice Manager',
+          icon: '📢',
+          fileName: 'notices.html',
+          sourceType: 'DRIVE',
+          active: true,
+          order: 1,
+          description: 'Independent Notice & Circular Module (own backend)'
+        },
+        {
+          id: 'tab_demo_2',
+          title: 'Student Records',
+          icon: '🎓',
+          fileName: 'students.html',
+          sourceType: 'DRIVE',
+          active: true,
+          order: 2,
+          description: 'Independent Student Entry Module (own backend)'
+        }
+      ],
+      logs: [
+        { timestamp: '2026-12-06 14:00:00', username: 'admin', status: 'SUCCESS', details: 'Preview session initialized' }
+      ],
+      sampleHtmlFiles: {
+        'notices.html': '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:24px;background:#f8fafc;color:#1e293b;margin:0} .card{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;max-width:680px} .badge{display:inline-block;background:#e0e7ff;color:#3730a3;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px} input,button{padding:8px 12px;border-radius:8px;border:1px solid #cbd5e1;font-size:13px} button{background:#4f46e5;color:#fff;border:none;cursor:pointer;font-weight:600} ul{padding-left:18px;font-size:13px;line-height:1.8}</style></head><body><div class="card"><span class="badge">INDEPENDENT FILE: notices.html</span><h2 style="margin:10px 0 6px">📢 Notice Board Module</h2><p style="font-size:13px;color:#475569;margin:0 0 14px">এই ফাইলটি সম্পূর্ণ স্বাধীন। এটি মূল Admin Panel-এর কোনো কোডের ওপর নির্ভর করে না এবং নিজস্ব আলাদা Apps Script + Database ব্যবহার করতে পারে।</p><div style="display:flex;gap:8px;margin-bottom:14px"><input id="nTxt" placeholder="Type a sample notice..." style="flex:1"><button onclick="addN()">Add Notice</button></div><ul id="nList"><li>Annual Sports Day scheduled for next month.</li><li>Winter vacation circular published.</li></ul></div><script>function addN(){var i=document.getElementById("nTxt");if(!i.value.trim())return;var li=document.createElement("li");li.textContent=i.value.trim();document.getElementById("nList").prepend(li);i.value="";}<\/script></body></html>',
+        'students.html': '<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:24px;background:#f0fdf4;color:#14532d;margin:0} .card{background:#fff;border:1px solid #bbf7d0;border-radius:12px;padding:20px;max-width:680px} .badge{display:inline-block;background:#dcfce7;color:#166534;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px} table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px} th,td{border-bottom:1px solid #e2e8f0;padding:8px;text-align:left}</style></head><body><div class="card"><span class="badge">INDEPENDENT FILE: students.html</span><h2 style="margin:10px 0 6px">🎓 Student Records Module</h2><p style="font-size:13px;color:#334155;margin:0">সম্পূর্ণ আলাদা ডিজাইন ও আলাদা ব্যাকএন্ড-যুক্ত HTML ফাইল।</p><table><thead><tr><th>Roll</th><th>Name</th><th>Class</th></tr></thead><tbody><tr><td>101</td><td>Ananya Sen</td><td>Class X</td></tr><tr><td>102</td><td>Rohan Das</td><td>Class X</td></tr></tbody></table></div></body></html>'
+      }
+    };
+
+    function demoApi(payload) {
+      return new Promise(function (resolve) {
+        setTimeout(function () {
+          const action = payload.action;
+          const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+          if (action === 'getLockStatus') {
+            if (demoStore.status !== 'LOCKED' && demoStore.failedAttempts >= demoStore.maxAttempts) {
+              demoStore.failedAttempts = 0;
+            }
+            return resolve({
+              ok: true,
+              locked: demoStore.status === 'LOCKED',
+              status: demoStore.status,
+              attempts: demoStore.failedAttempts,
+              maxAttempts: demoStore.maxAttempts
+            });
+          }
+
+          if (action === 'login') {
+            if (demoStore.status === 'LOCKED') {
+              demoStore.logs.unshift({ timestamp: now, username: payload.username || '(empty)', status: 'BLOCKED', details: 'Attempt while LOCKED' });
+              return resolve({ ok: false, locked: true, attempts: demoStore.failedAttempts, maxAttempts: demoStore.maxAttempts, error: 'Account is LOCKED.' });
+            }
+            if (payload.username === demoStore.username && payload.password === demoStore.password) {
+              demoStore.failedAttempts = 0;
+              demoStore.logs.unshift({ timestamp: now, username: demoStore.username, status: 'SUCCESS', details: 'Logged in (Preview Mode)' });
+              return resolve({ ok: true, token: 'demo_token_active', username: demoStore.username, lastLogin: now, driveFolderId: demoStore.driveFolderId });
+            }
+            demoStore.failedAttempts += 1;
+            if (demoStore.failedAttempts >= demoStore.maxAttempts) {
+              demoStore.status = 'LOCKED';
+              demoStore.logs.unshift({ timestamp: now, username: payload.username || '(empty)', status: 'LOCKED', details: '5/5 failed — Account LOCKED' });
+              return resolve({ ok: false, locked: true, attempts: demoStore.failedAttempts, maxAttempts: demoStore.maxAttempts, remaining: 0, error: 'Account is now LOCKED after 5 failed attempts.' });
+            }
+            const rem = demoStore.maxAttempts - demoStore.failedAttempts;
+            demoStore.logs.unshift({ timestamp: now, username: payload.username || '(empty)', status: 'FAILED', details: 'Wrong password (' + demoStore.failedAttempts + '/5)' });
+            return resolve({ ok: false, locked: false, attempts: demoStore.failedAttempts, maxAttempts: demoStore.maxAttempts, remaining: rem, error: 'ভুল ইউজারনেম বা পাসওয়ার্ড। আর ' + rem + ' বার চেষ্টা করতে পারবেন।' });
+          }
+
+          if (action === 'verifySession') {
+            if (payload.token === 'demo_token_active' && demoStore.status !== 'LOCKED') {
+              return resolve({ ok: true, username: demoStore.username, driveFolderId: demoStore.driveFolderId });
+            }
+            return resolve({ ok: false, locked: demoStore.status === 'LOCKED', error: 'Session expired' });
+          }
+
+          if (action === 'logout') {
+            demoStore.logs.unshift({ timestamp: now, username: demoStore.username, status: 'LOGOUT', details: 'Signed out' });
+            return resolve({ ok: true });
+          }
+
+          if (action === 'getTabs') {
+            return resolve({ ok: true, tabs: demoStore.tabs.slice().sort(function (a, b) { return a.order - b.order; }) });
+          }
+
+          if (action === 'saveTab') {
+            const t = payload.tab;
+            const id = t.id || ('tab_' + Date.now());
+            const item = {
+              id: id,
+              title: t.title,
+              icon: t.icon || '📄',
+              fileName: t.fileName,
+              sourceType: t.sourceType || 'DRIVE',
+              active: t.active !== false,
+              order: Number(t.order) || demoStore.tabs.length + 1,
+              description: t.description || ''
+            };
+            const idx = demoStore.tabs.findIndex(function (x) { return x.id === id; });
+            if (idx >= 0) demoStore.tabs[idx] = item;
+            else demoStore.tabs.push(item);
+            return resolve({ ok: true, tabs: demoStore.tabs.slice().sort(function (a, b) { return a.order - b.order; }) });
+          }
+
+          if (action === 'deleteTab') {
+            demoStore.tabs = demoStore.tabs.filter(function (x) { return x.id !== payload.tabId; });
+            return resolve({ ok: true, tabs: demoStore.tabs.slice().sort(function (a, b) { return a.order - b.order; }) });
+          }
+
+          if (action === 'loadTabFile') {
+            const tab = demoStore.tabs.find(function (x) { return x.id === payload.tabId; });
+            if (!tab) return resolve({ ok: false, error: 'Tab not found' });
+            if (tab.sourceType === 'URL' || /^https?:\/\//i.test(tab.fileName)) {
+              return resolve({ ok: true, mode: 'URL', url: tab.fileName, tab: tab });
+            }
+            const html = demoStore.sampleHtmlFiles[tab.fileName] ||
+              ('<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:24px;background:#f8fafc;color:#1e293b} .box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:20px;max-width:600px}</style></head><body><div class="box"><h3>' + escapeHtml(tab.icon + ' ' + tab.title) + '</h3><p style="font-size:13px;color:#475569">Configured independent file: <strong>' + escapeHtml(tab.fileName) + '</strong> (' + escapeHtml(tab.sourceType) + ' mode).</p><p style="font-size:12px;color:#64748b">In Live Mode, this tab will automatically fetch and render the exact contents of <code>' + escapeHtml(tab.fileName) + '</code> inside this isolated frame.</p></div></body></html>');
+            return resolve({ ok: true, mode: 'HTML', html: html, tab: tab });
+          }
+
+          if (action === 'getLogs') {
+            return resolve({ ok: true, logs: demoStore.logs });
+          }
+
+          if (action === 'changePassword') {
+            if (payload.currentPassword !== demoStore.password) {
+              return resolve({ ok: false, error: 'Current password is incorrect.' });
+            }
+            demoStore.password = payload.newPassword;
+            demoStore.logs.unshift({ timestamp: now, username: demoStore.username, status: 'PASSWORD_CHANGED', details: 'Password updated' });
+            return resolve({ ok: true, message: 'Password updated!' });
+          }
+
+          if (action === 'updateDriveFolder') {
+            demoStore.driveFolderId = payload.folderId;
+            return resolve({ ok: true, driveFolderId: payload.folderId });
+          }
+
+          resolve({ ok: false, error: 'Unknown action' });
+        }, 180);
+      });
+    }
+
+    // =========================================================================
+    // LIVE API CALLER (Google Sites safe: fetch + redirect:'follow' + text/plain)
+    // =========================================================================
+    async function callApi(payload) {
+      if (IS_DEMO) return demoApi(payload);
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        return JSON.parse(text);
+      } catch (err) {
+        return { ok: false, error: 'সার্ভারের সাথে সংযোগ করা যায়নি: ' + err.message };
+      }
+    }
+
+    // =========================================================================
+    // STORAGE & UI HELPERS
+    // =========================================================================
+    function saveToken(token) {
+      state.token = token;
+      try { sessionStorage.setItem(SESSION_KEY, token || ''); } catch (e) {}
+    }
+
+    function readToken() {
+      try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function showToast(msg, type) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-red-600 text-white'
+        : type === 'success'
+          ? 'bg-emerald-600 text-white'
+          : 'bg-slate-900 text-white';
+      el.className = colors + ' px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium pointer-events-auto animate-fade';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(function () { el.remove(); }, 3400);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function scrollPageToTop(activeFrame) {
+      try {
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        document.documentElement.scrollTop = 0;
+        document.body.scrollTop = 0;
+        const homePage = document.getElementById('homePage');
+        if (homePage) homePage.scrollTop = 0;
+      } catch (e) {}
+
+      if (activeFrame) {
+        try {
+          if (activeFrame.contentWindow) {
+            activeFrame.contentWindow.scrollTo(0, 0);
+          }
+        } catch (e) {
+          // Cross-origin URL iframe cannot be scrolled programmatically
+        }
+      }
+    }
+
+    function setFullWindowMode(enabled) {
+      const header = document.getElementById('adminHeader');
+      const floatCtrl = document.getElementById('fullWinControls');
+      const sidebar = document.getElementById('sidebar');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+      if (enabled) {
+        document.body.classList.add('tab-fullscreen');
+        header.classList.add('hidden');
+        floatCtrl.classList.remove('hidden');
+        sidebar.classList.remove('lg:static', 'lg:translate-x-0', 'lg:shadow-none');
+        sidebar.classList.add('-translate-x-full');
+        closeDrawerBtn.classList.remove('hidden');
+      } else {
+        document.body.classList.remove('tab-fullscreen');
+        header.classList.remove('hidden');
+        floatCtrl.classList.add('hidden');
+        sidebar.classList.add('lg:static', 'lg:translate-x-0', 'lg:shadow-none');
+        sidebar.classList.remove('-translate-x-full');
+        closeDrawerBtn.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // LOGIN & LOCKOUT UI RENDERING
+    // =========================================================================
+    function renderLockUI() {
+      const lockedPanel = document.getElementById('lockedPanel');
+      const loginForm = document.getElementById('loginForm');
+      const demoUnlockBtn = document.getElementById('demoUnlockBtn');
+      const statusBadge = document.getElementById('statusBadge');
+
+      if (state.locked) {
+        lockedPanel.classList.remove('hidden');
+        loginForm.classList.add('hidden');
+        if (IS_DEMO) demoUnlockBtn.classList.remove('hidden');
+      } else {
+        lockedPanel.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        demoUnlockBtn.classList.add('hidden');
+        statusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> UNLOCKED';
+        renderAttemptMeter();
+      }
+      refreshIcons();
+    }
+
+    function renderAttemptMeter(customMessage) {
+      const box = document.getElementById('attemptAlert');
+      const text = document.getElementById('attemptAlertText');
+      const dots = document.getElementById('attemptDots');
+
+      if (state.attempts <= 0 && !customMessage) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.className = 'rounded-xl border px-3.5 py-2.5 text-xs flex items-start gap-2.5 ' +
+        (state.attempts >= 4 ? 'bg-red-50 border-red-200 text-red-800' : 'bg-amber-50 border-amber-200 text-amber-900');
+      text.textContent = customMessage || ('ভুল প্রচেষ্টা: ' + state.attempts + '/' + state.maxAttempts);
+
+      dots.innerHTML = '';
+      for (let i = 1; i <= state.maxAttempts; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'h-1.5 flex-1 rounded-full ' + (i <= state.attempts ? 'bg-red-500' : 'bg-slate-200');
+        dots.appendChild(dot);
+      }
+    }
+
+    async function checkLockStatus() {
+      const res = await callApi({ action: 'getLockStatus' });
+      if (res.ok) {
+        state.locked = Boolean(res.locked);
+        state.attempts = Number(res.attempts) || 0;
+        state.maxAttempts = Number(res.maxAttempts) || 5;
+        renderLockUI();
+      }
+    }
+
+    function showAdminWorkspace() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminView').classList.remove('hidden');
+      document.getElementById('headerUsername').textContent = state.username || 'admin';
+      document.getElementById('homeUsername').textContent = state.username || 'admin';
+      document.getElementById('driveFolderInput').value = state.driveFolderId || '';
+      showHomePage();
+      refreshIcons();
+      loadTabsList(true);
+    }
+
+    function showLoginScreen() {
+      setFullWindowMode(false);
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('passwordInput').value = '';
+      checkLockStatus();
+    }
+
+    // =========================================================================
+    // HOME PAGE, BACKGROUND PRE-LOADER & PERSISTENT IFRAME POOL
+    // =========================================================================
+    function clearTabCache() {
+      state.tabCache = {};
+      state.tabPromises = {};
+      const pool = document.getElementById('iframePool');
+      if (pool) pool.innerHTML = '';
+    }
+
+    function invalidateTab(tabId) {
+      delete state.tabCache[tabId];
+      delete state.tabPromises[tabId];
+      const existing = document.querySelector('#iframePool iframe[data-tab-frame="' + CSS.escape(tabId) + '"]');
+      if (existing) existing.remove();
+    }
+
+    function showHomePage() {
+      state.activeTabId = 'HOME';
+      setFullWindowMode(false);
+      document.getElementById('tabLoadingOverlay').classList.add('hidden');
+      document.getElementById('tabPlaceholder').classList.add('hidden');
+      document.getElementById('iframePool').classList.add('hidden');
+      document.getElementById('homePage').classList.remove('hidden');
+      renderSidebarTabs();
+      renderHomeQuickTabs();
+      updatePreloadProgress();
+      closeMobileSidebar();
+      scrollPageToTop();
+      refreshIcons();
+    }
+
+    async function loadTabsList(forcePreload) {
+      const res = await callApi({ action: 'getTabs', token: state.token });
+      if (!res.ok) {
+        if (res.locked) {
+          saveToken('');
+          clearTabCache();
+          state.locked = true;
+          showLoginScreen();
+        }
+        showToast(res.error || 'Failed to load tabs', 'error');
+        return;
+      }
+
+      state.tabs = res.tabs || [];
+      if (forcePreload) {
+        clearTabCache();
+      }
+      renderSidebarTabs();
+      renderManageTabList();
+      renderHomeQuickTabs();
+      updatePreloadProgress();
+
+      // Silently preload all active tabs in background while user views Home Page
+      preloadAllTabs();
+    }
+
+    function preloadAllTabs() {
+      const visibleTabs = state.tabs.filter(function (t) { return t.active; });
+      if (visibleTabs.length === 0) {
+        updatePreloadProgress();
+        return;
+      }
+      visibleTabs.forEach(function (t) {
+        if (!state.tabCache[t.id] || state.tabCache[t.id].status === 'error') {
+          preloadSingleTab(t.id);
+        }
+      });
+    }
+
+    function preloadSingleTab(tabId) {
+      if (state.tabPromises[tabId]) return state.tabPromises[tabId];
+
+      state.tabCache[tabId] = { status: 'loading' };
+      renderSidebarTabs();
+      renderHomeQuickTabs();
+      updatePreloadProgress();
+
+      const p = callApi({ action: 'loadTabFile', token: state.token, tabId: tabId }).then(function (res) {
+        delete state.tabPromises[tabId];
+
+        if (!res.ok) {
+          if (res.locked) {
+            saveToken('');
+            clearTabCache();
+            state.locked = true;
+            showLoginScreen();
+            return res;
+          }
+          state.tabCache[tabId] = { status: 'error', error: res.error || 'Could not load HTML file.' };
+        } else {
+          state.tabCache[tabId] = {
+            status: 'ready',
+            mode: res.mode,
+            url: res.url || '',
+            html: res.html || ''
+          };
+          mountTabIframe(tabId, state.tabCache[tabId]);
+        }
+
+        renderSidebarTabs();
+        renderHomeQuickTabs();
+        updatePreloadProgress();
+        return res;
+      });
+
+      state.tabPromises[tabId] = p;
+      return p;
+    }
+
+    function mountTabIframe(tabId, entry) {
+      const pool = document.getElementById('iframePool');
+      let frame = pool.querySelector('iframe[data-tab-frame="' + CSS.escape(tabId) + '"]');
+      if (!frame) {
+        frame = document.createElement('iframe');
+        frame.setAttribute('data-tab-frame', tabId);
+        frame.setAttribute('title', 'Independent Admin Module');
+        frame.setAttribute('sandbox', 'allow-scripts allow-forms allow-popups allow-modals allow-downloads allow-same-origin');
+        frame.className = 'hidden w-full h-full border-0 bg-white block';
+        pool.appendChild(frame);
+      }
+
+      if (entry.mode === 'URL') {
+        frame.removeAttribute('srcdoc');
+        frame.src = entry.url;
+      } else {
+        frame.removeAttribute('src');
+        frame.srcdoc = entry.html || '';
+      }
+      return frame;
+    }
+
+    function updatePreloadProgress() {
+      const visibleTabs = state.tabs.filter(function (t) { return t.active; });
+      const total = visibleTabs.length;
+      const statusEl = document.getElementById('preloadStatusText');
+      const barEl = document.getElementById('preloadProgressBar');
+      const countEl = document.getElementById('homeModuleCount');
+
+      if (countEl) countEl.textContent = total + ' active module' + (total === 1 ? '' : 's');
+      if (!statusEl || !barEl) return;
+
+      if (total === 0) {
+        statusEl.className = 'flex items-center gap-2 font-semibold text-slate-200';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-slate-400"></span><span>কোনো সক্রিয় ট্যাব নেই</span>';
+        barEl.style.width = '100%';
+        return;
+      }
+
+      let done = 0;
+      let ready = 0;
+      visibleTabs.forEach(function (t) {
+        const c = state.tabCache[t.id];
+        if (c && (c.status === 'ready' || c.status === 'error')) done += 1;
+        if (c && c.status === 'ready') ready += 1;
+      });
+
+      const pct = Math.max(12, Math.round((done / total) * 100));
+      barEl.style.width = pct + '%';
+
+      if (done < total) {
+        statusEl.className = 'flex items-center gap-2 font-semibold text-amber-200';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>ট্যাব লোড হচ্ছে (' + done + '/' + total + ')</span>';
+      } else {
+        statusEl.className = 'flex items-center gap-2 font-semibold text-emerald-300';
+        statusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>সকল ট্যাব প্রস্তুত (' + ready + '/' + total + ')</span>';
+      }
+    }
+
+    function renderHomeQuickTabs() {
+      const grid = document.getElementById('homeQuickTabs');
+      if (!grid) return;
+      const visibleTabs = state.tabs.filter(function (t) { return t.active; });
+
+      if (visibleTabs.length === 0) {
+        grid.innerHTML = '<div class="col-span-full bg-white rounded-xl border border-dashed border-slate-300 p-5 text-center text-xs text-slate-500">এখনো কোনো সক্রিয় ট্যাব যুক্ত করা হয়নি। উপরের <strong>Manage Tabs</strong> বাটনে ক্লিক করে প্রথম HTML ফাইলটি যোগ করুন।</div>';
+        return;
+      }
+
+      grid.innerHTML = visibleTabs.map(function (t) {
+        const c = state.tabCache[t.id];
+        const statusDot = !c || c.status === 'loading'
+          ? '<span title="লোড হচ্ছে" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>'
+          : c.status === 'ready'
+            ? '<span title="প্রস্তুত" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>'
+            : '<span title="ত্রুটি" class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>';
+
+        return '<button type="button" data-open-tab="' + escapeHtml(t.id) + '" class="text-left bg-white hover:bg-indigo-50/50 rounded-xl border border-slate-200 hover:border-indigo-300 px-3 py-2.5 transition shadow-2xs flex items-center gap-2.5 min-w-0">' +
+          '<span class="text-lg leading-none shrink-0">' + escapeHtml(t.icon || '📄') + '</span>' +
+          '<div class="min-w-0 flex-1">' +
+            '<div class="text-xs font-bold text-slate-800 truncate">' + escapeHtml(t.title) + '</div>' +
+            '<div class="text-[10px] text-slate-400 truncate">' + escapeHtml(t.description || t.fileName) + '</div>' +
+          '</div>' +
+          statusDot +
+        '</button>';
+      }).join('');
+    }
+
+    function renderSidebarTabs() {
+      const homeBtn = document.getElementById('homeNavBtn');
+      if (homeBtn) {
+        const homeActive = state.activeTabId === 'HOME';
+        homeBtn.className = 'w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition ' +
+          (homeActive
+            ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200/80'
+            : 'text-slate-700 hover:bg-slate-100 border border-transparent');
+      }
+
+      const nav = document.getElementById('tabListNav');
+      const visibleTabs = state.tabs.filter(function (t) { return t.active; });
+
+      if (visibleTabs.length === 0) {
+        nav.innerHTML = '<p class="text-[11px] text-slate-400 text-center py-5">No active tabs yet</p>';
+        return;
+      }
+
+      nav.innerHTML = visibleTabs.map(function (t) {
+        const isActive = t.id === state.activeTabId;
+        const c = state.tabCache[t.id];
+        const dotClass = !c || c.status === 'loading'
+          ? 'bg-amber-400 animate-pulse'
+          : c.status === 'ready'
+            ? 'bg-emerald-500'
+            : 'bg-red-500';
+        const dotTitle = !c || c.status === 'loading'
+          ? 'Loading in background'
+          : c.status === 'ready'
+            ? 'Preloaded & ready'
+            : 'Load error';
+
+        return '<button type="button" data-open-tab="' + escapeHtml(t.id) + '" title="' + escapeHtml(t.title) + '" class="w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition ' +
+          (isActive
+            ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200/80'
+            : 'text-slate-700 hover:bg-slate-100 border border-transparent') + '">' +
+          '<span class="text-sm leading-none shrink-0">' + escapeHtml(t.icon || '📄') + '</span>' +
+          '<span class="text-xs truncate flex-1">' + escapeHtml(t.title) + '</span>' +
+          '<span title="' + dotTitle + '" class="w-1.5 h-1.5 rounded-full shrink-0 ' + dotClass + '"></span>' +
+        '</button>';
+      }).join('');
+    }
+
+    function showTabError(title, desc) {
+      document.getElementById('homePage').classList.add('hidden');
+      document.getElementById('iframePool').classList.add('hidden');
+      document.getElementById('tabLoadingOverlay').classList.add('hidden');
+      document.getElementById('tabPlaceholder').classList.remove('hidden');
+      document.getElementById('placeholderTitle').textContent = title;
+      document.getElementById('placeholderDesc').textContent = desc;
+      scrollPageToTop();
+    }
+
+    async function openTab(tabId, forceReload) {
+      const tab = state.tabs.find(function (t) { return t.id === tabId; });
+      if (!tab) return;
+
+      state.activeTabId = tabId;
+      setFullWindowMode(true);
+      renderSidebarTabs();
+      closeMobileSidebar();
+      scrollPageToTop();
+
+      document.getElementById('homePage').classList.add('hidden');
+      document.getElementById('tabPlaceholder').classList.add('hidden');
+
+      if (forceReload) {
+        invalidateTab(tabId);
+      }
+
+      const cached = state.tabCache[tabId];
+      const overlay = document.getElementById('tabLoadingOverlay');
+
+      // If not ready yet, wait for background preload (or trigger it)
+      if (!cached || cached.status === 'loading' || cached.status === 'error') {
+        overlay.classList.remove('hidden');
+        await preloadSingleTab(tabId);
+        overlay.classList.add('hidden');
+      }
+
+      // Guard in case user switched away while waiting
+      if (state.activeTabId !== tabId) return;
+
+      const finalEntry = state.tabCache[tabId];
+      if (!finalEntry || finalEntry.status !== 'ready') {
+        const errMsg = (finalEntry && finalEntry.error) || 'Could not load HTML file.';
+        showTabError('মডিউল লোড করা যায়নি', errMsg);
+        showToast(errMsg, 'error');
+        return;
+      }
+
+      const pool = document.getElementById('iframePool');
+      pool.classList.remove('hidden');
+      let activeFrame = null;
+      pool.querySelectorAll('iframe[data-tab-frame]').forEach(function (f) {
+        if (f.getAttribute('data-tab-frame') === tabId) {
+          f.classList.remove('hidden');
+          activeFrame = f;
+        } else {
+          f.classList.add('hidden');
+        }
+      });
+
+      scrollPageToTop(activeFrame);
+      refreshIcons();
+    }
+
+    // =========================================================================
+    // TAB MANAGER MODAL
+    // =========================================================================
+    function renderManageTabList() {
+      const list = document.getElementById('manageTabList');
+      if (state.tabs.length === 0) {
+        list.innerHTML = '<div class="p-4 text-center text-xs text-slate-400">No tabs configured yet.</div>';
+        return;
+      }
+
+      list.innerHTML = state.tabs.map(function (t) {
+        return '<div class="p-3 flex items-center justify-between gap-3 bg-white hover:bg-slate-50">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            '<span class="text-lg">' + escapeHtml(t.icon || '📄') + '</span>' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-bold text-slate-800 flex items-center gap-2">' +
+                '<span class="truncate">' + escapeHtml(t.title) + '</span>' +
+                '<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">' + escapeHtml(t.sourceType) + '</span>' +
+                (!t.active ? '<span class="px-1.5 py-0.5 rounded text-[10px] bg-amber-100 text-amber-800">Hidden</span>' : '') +
+              '</div>' +
+              '<div class="text-[11px] text-slate-500 truncate">' + escapeHtml(t.fileName) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" data-edit-tab="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-indigo-50 hover:text-indigo-700 text-[11px] font-medium">Edit</button>' +
+            '<button type="button" data-delete-tab="' + escapeHtml(t.id) + '" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-[11px] font-medium">Delete</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function resetTabForm() {
+      document.getElementById('editTabId').value = '';
+      document.getElementById('tabIconInput').value = '📄';
+      document.getElementById('tabTitleInput').value = '';
+      document.getElementById('tabFileInput').value = '';
+      document.getElementById('tabSourceSelect').value = 'DRIVE';
+      document.getElementById('tabOrderInput').value = String(state.tabs.length + 1);
+      document.getElementById('tabDescInput').value = '';
+      document.getElementById('tabActiveCheckbox').checked = true;
+      document.getElementById('saveTabBtn').textContent = 'Save Tab';
+    }
+
+    function populateTabForm(tabId) {
+      const t = state.tabs.find(function (x) { return x.id === tabId; });
+      if (!t) return;
+      document.getElementById('editTabId').value = t.id;
+      document.getElementById('tabIconInput').value = t.icon || '📄';
+      document.getElementById('tabTitleInput').value = t.title;
+      document.getElementById('tabFileInput').value = t.fileName;
+      document.getElementById('tabSourceSelect').value = t.sourceType || 'DRIVE';
+      document.getElementById('tabOrderInput').value = String(t.order || 1);
+      document.getElementById('tabDescInput').value = t.description || '';
+      document.getElementById('tabActiveCheckbox').checked = Boolean(t.active);
+      document.getElementById('saveTabBtn').textContent = 'Update Tab';
+    }
+
+    // =========================================================================
+    // LOGS MODAL
+    // =========================================================================
+    async function openLogsModal() {
+      openModal('logsModal');
+      const tbody = document.getElementById('logsTableBody');
+      tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">Loading logs...</td></tr>';
+
+      const res = await callApi({ action: 'getLogs', token: state.token });
+      if (!res.ok) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-red-500">' + escapeHtml(res.error) + '</td></tr>';
+        return;
+      }
+
+      const logs = res.logs || [];
+      if (logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-6 text-center text-slate-400">No login records found.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = logs.map(function (l) {
+        const badge = l.status === 'SUCCESS'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (l.status === 'LOCKED' || l.status === 'BLOCKED' || l.status === 'FAILED')
+            ? 'bg-red-100 text-red-700'
+            : 'bg-slate-100 text-slate-700';
+        return '<tr>' +
+          '<td class="py-2 px-2 text-slate-500 whitespace-nowrap">' + escapeHtml(l.timestamp) + '</td>' +
+          '<td class="py-2 px-2 font-medium text-slate-800">' + escapeHtml(l.username) + '</td>' +
+          '<td class="py-2 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ' + badge + '">' + escapeHtml(l.status) + '</span></td>' +
+          '<td class="py-2 px-2 text-slate-600">' + escapeHtml(l.details) + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODAL & SIDEBAR CONTROLS
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // EVENT BINDINGS & INITIALIZATION
+    // =========================================================================
+    document.getElementById('togglePassBtn').addEventListener('click', function () {
+      const inp = document.getElementById('passwordInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+
+    document.getElementById('recheckLockBtn').addEventListener('click', async function () {
+      await checkLockStatus();
+      if (!state.locked) {
+        showToast('অ্যাকাউন্ট আনলক হয়েছে! এখন লগইন করতে পারবেন।', 'success');
+      } else {
+        showToast('অ্যাকাউন্ট এখনো LOCKED অবস্থায় আছে।', 'error');
+      }
+    });
+
+    document.getElementById('demoUnlockBtn').addEventListener('click', async function () {
+      demoStore.status = 'UNLOCKED';
+      await checkLockStatus();
+      showToast('Preview Unlock: Account_Status changed to UNLOCKED!', 'success');
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const btn = document.getElementById('loginSubmitBtn');
+      const username = document.getElementById('usernameInput').value.trim();
+      const password = document.getElementById('passwordInput').value;
+
+      btn.disabled = true;
+      btn.querySelector('span').textContent = 'যাচাই করা হচ্ছে...';
+
+      const res = await callApi({ action: 'login', username: username, password: password });
+
+      btn.disabled = false;
+      btn.querySelector('span').textContent = 'লগইন করুন (Sign In)';
+
+      if (res.ok) {
+        saveToken(res.token);
+        state.username = res.username;
+        state.driveFolderId = res.driveFolderId || '';
+        state.attempts = 0;
+        state.locked = false;
+        showToast('স্বাগতম, ' + state.username + '!', 'success');
+        showAdminWorkspace();
+      } else {
+        state.attempts = Number(res.attempts) || state.attempts;
+        state.maxAttempts = Number(res.maxAttempts) || 5;
+        state.locked = Boolean(res.locked);
+        renderLockUI();
+        if (!state.locked) {
+          renderAttemptMeter(res.error || 'ভুল পাসওয়ার্ড।');
+        }
+        showToast(res.error || 'Login failed', 'error');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async function () {
+      await callApi({ action: 'logout', token: state.token });
+      saveToken('');
+      clearTabCache();
+      state.activeTabId = 'HOME';
+      showToast('সফলভাবে লগআউট হয়েছে।', 'info');
+      showLoginScreen();
+    });
+
+    document.getElementById('homeNavBtn').addEventListener('click', showHomePage);
+    document.getElementById('floatHomeBtn').addEventListener('click', showHomePage);
+    document.getElementById('errorHomeBtn').addEventListener('click', showHomePage);
+
+    document.getElementById('retryTabBtn').addEventListener('click', function () {
+      if (state.activeTabId && state.activeTabId !== 'HOME') {
+        openTab(state.activeTabId, true);
+      }
+    });
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('floatMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('closeDrawerBtn').addEventListener('click', closeMobileSidebar);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+    document.getElementById('refreshTabsBtn').addEventListener('click', function () {
+      loadTabsList(true);
+      showToast('ব্যাকগ্রাউন্ডে সব ট্যাব পুনরায় লোড হচ্ছে...', 'info');
+    });
+
+    document.getElementById('openTabManagerBtn').addEventListener('click', function () {
+      resetTabForm();
+      openModal('tabManagerModal');
+    });
+
+    document.getElementById('sidebarAddTabBtn').addEventListener('click', function () {
+      closeMobileSidebar();
+      resetTabForm();
+      openModal('tabManagerModal');
+    });
+
+    document.getElementById('openLogsBtn').addEventListener('click', openLogsModal);
+    document.getElementById('openSettingsBtn').addEventListener('click', function () {
+      document.getElementById('driveFolderInput').value = state.driveFolderId || '';
+      openModal('settingsModal');
+    });
+
+    document.getElementById('resetTabFormBtn').addEventListener('click', resetTabForm);
+
+    document.getElementById('tabForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const tab = {
+        id: document.getElementById('editTabId').value.trim(),
+        icon: document.getElementById('tabIconInput').value.trim() || '📄',
+        title: document.getElementById('tabTitleInput').value.trim(),
+        fileName: document.getElementById('tabFileInput').value.trim(),
+        sourceType: document.getElementById('tabSourceSelect').value,
+        order: Number(document.getElementById('tabOrderInput').value) || 1,
+        description: document.getElementById('tabDescInput').value.trim(),
+        active: document.getElementById('tabActiveCheckbox').checked
+      };
+
+      const res = await callApi({ action: 'saveTab', token: state.token, tab: tab });
+      if (res.ok) {
+        state.tabs = res.tabs || [];
+        if (tab.id) invalidateTab(tab.id);
+        renderSidebarTabs();
+        renderManageTabList();
+        renderHomeQuickTabs();
+        preloadAllTabs();
+        resetTabForm();
+        showToast('ট্যাব সফলভাবে সেভ হয়েছে!', 'success');
+      } else {
+        showToast(res.error || 'Could not save tab', 'error');
+      }
+    });
+
+    document.getElementById('folderForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const folderId = document.getElementById('driveFolderInput').value.trim();
+      const res = await callApi({ action: 'updateDriveFolder', token: state.token, folderId: folderId });
+      if (res.ok) {
+        state.driveFolderId = res.driveFolderId || '';
+        document.getElementById('driveFolderInput').value = state.driveFolderId;
+        showToast('ফোল্ডার আইডি আপডেট হয়েছে!', 'success');
+      } else {
+        showToast(res.error || 'Update failed', 'error');
+      }
+    });
+
+    document.getElementById('changePassForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      const cur = document.getElementById('curPassInput').value;
+      const next = document.getElementById('newPassInput').value;
+      const res = await callApi({ action: 'changePassword', token: state.token, currentPassword: cur, newPassword: next });
+      if (res.ok) {
+        document.getElementById('curPassInput').value = '';
+        document.getElementById('newPassInput').value = '';
+        showToast('পাসওয়ার্ড পরিবর্তন সফল হয়েছে!', 'success');
+      } else {
+        showToast(res.error || 'Password update failed', 'error');
+      }
+    });
+
+    // Event delegation for dynamic tab buttons and modal closes
+    document.addEventListener('click', async function (e) {
+      const closeBtn = e.target.closest('[data-close-modal]');
+      if (closeBtn) {
+        closeModal(closeBtn.getAttribute('data-close-modal'));
+        return;
+      }
+
+      const openTabBtn = e.target.closest('[data-open-tab]');
+      if (openTabBtn) {
+        openTab(openTabBtn.getAttribute('data-open-tab'));
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-tab]');
+      if (editBtn) {
+        populateTabForm(editBtn.getAttribute('data-edit-tab'));
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-tab]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-delete-tab');
+        const res = await callApi({ action: 'deleteTab', token: state.token, tabId: id });
+        if (res.ok) {
+          state.tabs = res.tabs || [];
+          invalidateTab(id);
+          renderSidebarTabs();
+          renderManageTabList();
+          renderHomeQuickTabs();
+          updatePreloadProgress();
+          if (state.activeTabId === id) {
+            showHomePage();
+          }
+          showToast('ট্যাব মুছে ফেলা হয়েছে।', 'info');
+        }
+      }
+    });
+
+    // Boot sequence
+    (async function init() {
+      if (IS_DEMO) {
+        document.getElementById('demoBanner').classList.remove('hidden');
+      }
+      refreshIcons();
+
+      const savedToken = readToken();
+      if (savedToken) {
+        const res = await callApi({ action: 'verifySession', token: savedToken });
+        if (res.ok) {
+          state.token = savedToken;
+          state.username = res.username;
+          state.driveFolderId = res.driveFolderId || '';
+          showAdminWorkspace();
+          return;
+        }
+      }
+      await checkLockStatus();
+    })();
+  </script>
+  <script src="navbar.js"></script>
+</body>
+</html>
