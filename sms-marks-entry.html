@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banglarshiksha SMS মার্কস অটো-ফিল এক্সটেনশন — ডাউনলোড ও ব্যবহারবিধি</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --brand-orange: #ea580c;
+      --brand-navy: #0f172a;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'SolaimanLipi', 'Kalpurush', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      line-height: 1.65;
+    }
+    .step-badge {
+      background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
+    }
+    .hero-bg {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 55%, #7c2d12 100%);
+    }
+    .faq-content {
+      display: none;
+    }
+    .faq-item.open .faq-content {
+      display: block;
+    }
+    .faq-item.open .faq-chevron {
+      transform: rotate(180deg);
+    }
+    .toast-enter {
+      animation: toastSlideUp 0.25s ease-out forwards;
+    }
+    @keyframes toastSlideUp {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-orange-950">
+
+  <!-- Sticky Navigation -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 font-bold text-slate-900 text-sm sm:text-base shrink-0">
+        <span class="w-8 h-8 rounded-lg step-badge text-white flex items-center justify-center text-base shadow-sm">⚡</span>
+        <span>Banglarshiksha Autofill</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-1 text-sm font-medium text-slate-600">
+        <a href="#download" class="px-3 py-1.5 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition">ডাউনলোড</a>
+        <a href="#templates" class="px-3 py-1.5 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition">শিট ফরম্যাট</a>
+        <a href="#guide" class="px-3 py-1.5 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition">ব্যবহারবিধি</a>
+        <a href="#rules" class="px-3 py-1.5 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition">নিয়মাবলি</a>
+        <a href="#faq" class="px-3 py-1.5 rounded-lg hover:bg-orange-50 hover:text-orange-700 transition">জিজ্ঞাসা</a>
+      </nav>
+      <button id="mobileMenuBtn" type="button" aria-label="মেনু খুলুন" class="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="mobileNav" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-2 space-y-1 text-sm font-medium text-slate-700">
+      <a href="#download" class="block px-3 py-2 rounded-lg hover:bg-orange-50">ডাউনলোড</a>
+      <a href="#templates" class="block px-3 py-2 rounded-lg hover:bg-orange-50">শিট ফরম্যাট</a>
+      <a href="#guide" class="block px-3 py-2 rounded-lg hover:bg-orange-50">ব্যবহারবিধি</a>
+      <a href="#rules" class="block px-3 py-2 rounded-lg hover:bg-orange-50">নিয়মাবলি</a>
+      <a href="#faq" class="block px-3 py-2 rounded-lg hover:bg-orange-50">জিজ্ঞাসা</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="hero-bg text-white py-12 sm:py-16">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6">
+      <div class="inline-flex flex-wrap items-center gap-2 bg-white/10 border border-white/20 rounded-full px-3.5 py-1 text-xs sm:text-sm font-medium text-orange-200 mb-5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span>ফ্রি পাবলিক সংস্করণ • v2.1 • ১০০% অফলাইন ও নিরাপদ</span>
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-snug max-w-3xl">
+        Banglarshiksha SMS পোর্টালে কয়েক সেকেন্ডেই ছাত্র-ছাত্রীদের নম্বর অটো-ফিল করুন
+      </h1>
+      <p class="mt-4 text-slate-200 text-sm sm:text-base max-w-2xl leading-relaxed">
+        আপনার স্কুলের Excel (<code class="bg-white/15 px-1.5 py-0.5 rounded text-orange-200 text-xs">.xlsx</code>) অথবা Google Sheet থেকে ডাউনলোড করা মার্কশিট সরাসরি Chrome এক্সটেনশনে দিয়ে Formative, Summative, LPCD এবং BCO নম্বর নির্ভুলভাবে এন্ট্রি করুন।
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <button type="button" data-link-key="extensionZipUrl" class="link-action inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white font-semibold px-5 py-3 rounded-xl shadow-lg shadow-orange-950/30 transition text-sm sm:text-base cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"></path>
+          </svg>
+          <span>এক্সটেনশন ডাউনলোড করুন (v2.1 ZIP)</span>
+        </button>
+        <a href="#templates" class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold px-5 py-3 rounded-xl transition text-sm sm:text-base">
+          <span>📊 Google Sheet ফরম্যাট দেখুন</span>
+        </a>
+      </div>
+
+      <!-- Trust Highlights -->
+      <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+        <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center gap-2.5">
+          <span class="text-emerald-300 text-lg">🔒</span>
+          <span>কোনো ডেটা সার্ভারে যায় না — সম্পূর্ণ ব্রাউজারে কাজ করে</span>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center gap-2.5">
+          <span class="text-orange-300 text-lg">📑</span>
+          <span>Formative, Summative, LPCD ও BCO সব সাপোর্টেড</span>
+        </div>
+        <div class="bg-white/10 border border-white/15 rounded-xl px-4 py-3 flex items-center gap-2.5">
+          <span class="text-sky-300 text-lg">🛡️</span>
+          <span>Final Submit কখনো নিজে থেকে ক্লিক হয় না</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-12">
+
+    <!-- Section 1: Download Extension -->
+    <section id="download" class="scroll-mt-20">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div class="space-y-2">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-orange-700 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">
+              ধাপ ০ • প্রথমে ফাইলটি ডাউনলোড করুন
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-slate-900">Chrome এক্সটেনশন ডাউনলোড (Free v2.1)</h2>
+            <p class="text-sm text-slate-600 max-w-2xl">
+              ফাইলের নাম: <code class="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded font-mono text-xs">banglarshiksha_marks_autofill_v2.1_public.zip</code> • কম্পিউটারের Google Chrome, Microsoft Edge বা Brave ব্রাউজারের জন্য।
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 shrink-0">
+            <button type="button" data-link-key="extensionZipUrl" class="link-action inline-flex items-center justify-center gap-2 bg-orange-600 hover:bg-orange-700 text-white font-semibold px-5 py-3 rounded-xl transition shadow-sm text-sm cursor-pointer">
+              <span>⬇️ ZIP ফাইল ডাউনলোড</span>
+            </button>
+            <a href="https://school.banglarshiksha.gov.in/sms/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold px-4 py-3 rounded-xl transition text-sm">
+              <span>🌐 Banglarshiksha SMS</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Google Sheet Templates -->
+    <section id="templates" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">স্প্রেডশিট ফরম্যাট (Google Sheets লিংক)</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            নিচের যেকোনো ফরম্যাট খুলে <strong>File → Make a copy</strong> করে নিজের ড্রাইভে সেভ করুন অথবা সরাসরি <strong>.xlsx</strong> হিসেবে ডাউনলোড করে ব্যবহার করুন।
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Card 1: Formative -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-orange-300 transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-orange-100 text-orange-800">Formative (F1 / F2 / F3)</span>
+              <code class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">উদা: VIIA-F2.xlsx</code>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Formative Evaluation শিট ফরম্যাট</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              প্রতিটি বিষয়ের জন্য ৩টি সূচক (যেমন <code class="text-xs bg-slate-100 px-1 rounded">F1A / F1B / F1C</code> বা <code class="text-xs bg-slate-100 px-1 rounded">F2A / F2B / F2C</code>) এবং ছাত্র-ছাত্রীর Student Code অনুযায়ী নম্বর বসানোর স্ট্যান্ডার্ড ফরম্যাট।
+            </p>
+          </div>
+          <button type="button" data-link-key="formativeSheetUrl" class="link-action w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer">
+            <span>📄 Formative Google Sheet খুলুন</span>
+          </button>
+        </div>
+
+        <!-- Card 2: Summative -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-orange-300 transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-blue-100 text-blue-800">Summative (S1 / S2 / S3)</span>
+              <code class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">উদা: VA-S1.xlsx</code>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Summative Evaluation (HPRC) ফরম্যাট</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              প্রথম, দ্বিতীয় ও তৃতীয় পর্যায়ক্রমিক (Unit Test I, II, III) সামেটিভ পরীক্ষার বিষয়ভিত্তিক প্রাপ্ত নম্বর এন্ট্রি করার স্ট্যান্ডার্ড শিট।
+            </p>
+          </div>
+          <button type="button" data-link-key="summativeSheetUrl" class="link-action w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer">
+            <span>📄 Summative Google Sheet খুলুন</span>
+          </button>
+        </div>
+
+        <!-- Card 3: LPCD -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-orange-300 transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-purple-100 text-purple-800">Cognitive Domain (LPCD)</span>
+              <code class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">উদা: VA-LPCD.xlsx</code>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">LPCD মূল্যায়ন শিট ফরম্যাট</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              Cognitive Domain (LPCD)-এর বিভিন্ন ইন্ডিকেটর অনুযায়ী গ্রেড বা নম্বর সংরক্ষণ ও অটো-ফিল করার নির্ধারিত ফরম্যাট।
+            </p>
+          </div>
+          <button type="button" data-link-key="lpcdSheetUrl" class="link-action w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer">
+            <span>📄 LPCD Google Sheet খুলুন</span>
+          </button>
+        </div>
+
+        <!-- Card 4: BCO -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-orange-300 transition flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">Behavioural (BCO)</span>
+              <code class="text-xs text-slate-500 bg-slate-100 px-2 py-0.5 rounded">উদা: VA-BCO.xlsx</code>
+            </div>
+            <h3 class="text-lg font-bold text-slate-900">Behavioural (BCO) শিট ফরম্যাট</h3>
+            <p class="text-sm text-slate-600 mt-1">
+              ছাত্র-ছাত্রীদের আচরণগত মূল্যায়ন (Behavioural Outcomes)-এর নম্বর বা গ্রেড এক ক্লিকে বসানোর জন্য স্ট্যান্ডার্ড শিট।
+            </p>
+          </div>
+          <button type="button" data-link-key="bcoSheetUrl" class="link-action w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition cursor-pointer">
+            <span>📄 BCO Google Sheet খুলুন</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pro Tip -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 text-sm text-emerald-950 flex gap-3 items-start">
+        <span class="text-lg shrink-0">💡</span>
+        <div>
+          <strong>সহজ টিপস:</strong> আপনি Banglarshiksha SMS পোর্টালের <strong>HPRC Bulk Entry</strong> মেনু থেকে সরাসরি ডাউনলোড করা Excel ফাইলও ব্যবহার করতে পারবেন। আর Google Sheet-এ নম্বর বসানোর পর <strong>File → Download → Microsoft Excel (.xlsx)</strong> করে সেভ করে নিন।
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Step-by-Step Guide -->
+    <section id="guide" class="scroll-mt-20 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-900">ধাপে ধাপে ব্যবহারবিধি</h2>
+          <p class="text-sm text-slate-600 mt-0.5">নিচের ধাপগুলো অনুসরণ করে ২ মিনিটেই সেটআপ সম্পূর্ণ করুন।</p>
+        </div>
+        <!-- Phase Filter Tabs -->
+        <div class="inline-flex flex-wrap bg-slate-200/70 p-1 rounded-xl gap-1 text-xs sm:text-sm font-medium" role="tablist">
+          <button type="button" data-phase="all" class="phase-tab bg-white text-orange-700 shadow-sm px-3 py-1.5 rounded-lg transition cursor-pointer">সব ধাপ</button>
+          <button type="button" data-phase="install" class="phase-tab text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg transition cursor-pointer">১. ইনস্টল</button>
+          <button type="button" data-phase="upload" class="phase-tab text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg transition cursor-pointer">২. ফাইল আপলোড</button>
+          <button type="button" data-phase="autofill" class="phase-tab text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg transition cursor-pointer">৩. অটো-ফিল</button>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Phase 1 -->
+        <div data-phase-card="install" class="phase-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center shrink-0">১</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Chrome ব্রাউজারে এক্সটেনশন ইনস্টল করুন</h3>
+              <p class="text-xs text-slate-500">এটি শুধুমাত্র প্রথমবার করতে হবে</p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-slate-700 list-decimal list-inside">
+            <li>উপরের বাটন থেকে <code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs">banglarshiksha_marks_autofill_v2.1_public.zip</code> ফাইলটি ডাউনলোড করুন।</li>
+            <li>ZIP ফাইলটির ওপর Right-Click করে <strong>Extract All / Unzip</strong> করুন (একটি সাধারণ ফোল্ডার তৈরি হবে)।</li>
+            <li class="leading-relaxed">
+              Chrome ব্রাউজারের নতুন ট্যাবে গিয়ে নিচের ঠিকানাটি লিখে Enter চাপুন:
+              <span class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-1 ml-1 align-middle">
+                <code class="text-xs font-mono text-orange-700 font-semibold">chrome://extensions</code>
+                <button type="button" id="copyExtUrlBtn" class="text-xs bg-white hover:bg-orange-50 border border-slate-300 text-slate-700 px-2 py-0.5 rounded font-medium transition cursor-pointer">কপি</button>
+              </span>
+            </li>
+            <li>পেজের ওপরের ডানদিকে থাকা <strong>Developer mode</strong> সুইচটি <strong>ON</strong> করুন।</li>
+            <li>বামদিকে <strong>Load unpacked</strong> বাটনে ক্লিক করে আপনার Unzip করা ফোল্ডারটি সিলেক্ট করুন।</li>
+            <li>সবশেষে ব্রাউজারের ওপরের ডানদিকের <strong>🧩 (Extensions)</strong> আইকনে ক্লিক করে <strong>Banglarshiksha Marks Autofill</strong>-এর পাশের পিন (📌) আইকনে ক্লিক করে রাখুন।</li>
+          </ol>
+        </div>
+
+        <!-- Phase 2 -->
+        <div data-phase-card="upload" class="phase-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center shrink-0">২</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Excel / CSV মার্কশিট এক্সটেনশনে আপলোড করুন</h3>
+              <p class="text-xs text-slate-500">একসাথে এক বা একাধিক ক্লাসের ফাইল অথবা পুরো ফোল্ডার দেওয়া যাবে</p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-slate-700 list-decimal list-inside">
+            <li>Google Sheet-এ নম্বর বসানো হয়ে গেলে <strong>File → Download → Microsoft Excel (.xlsx)</strong> হিসেবে কম্পিউটারে সেভ করুন।</li>
+            <li>Chrome-এর ওপরের ডানদিকে পিন করা <strong>⚡ Banglarshiksha Marks Autofill</strong> আইকনে ক্লিক করে পপআপ খুলুন।</li>
+            <li>পপআপের <strong>Excel / Folder</strong> ট্যাবে গিয়ে আপনার <strong>.xlsx</strong> (বা .csv) ফাইলগুলো সিলেক্ট করুন অথবা পুরো ফোল্ডার ড্র্যাগ করে দিন।</li>
+            <li>সবুজ রঙে ফাইলের সংখ্যা ও ছাত্র-ছাত্রীর তথ্য লোড হয়ে গেলে বুঝবেন ডেটা প্রস্তুত।</li>
+          </ol>
+        </div>
+
+        <!-- Phase 3 -->
+        <div data-phase-card="autofill" class="phase-card bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl step-badge text-white font-bold flex items-center justify-center shrink-0">৩</span>
+            <div>
+              <h3 class="text-lg font-bold text-slate-900">Banglarshiksha SMS পোর্টালে অটো-ফিল করুন</h3>
+              <p class="text-xs text-slate-500">প্রতিটি বিষয়ের নম্বর বসতে মাত্র ১-২ সেকেন্ড লাগবে</p>
+            </div>
+          </div>
+          <ol class="space-y-3 text-sm text-slate-700 list-decimal list-inside">
+            <li>Banglarshiksha SMS পোর্টালে লগইন করে <strong>HPRC → Formative / Summative / LPCD / BCO</strong> পেজে যান।</li>
+            <li><strong>Medium, Class, Section, Subject, Term</strong> ও <strong>Academic Year</strong> সিলেক্ট করে <strong>Search</strong> বাটনে ক্লিক করুন।</li>
+            <li>ছাত্র-ছাত্রীদের তালিকা চলে এলে পেজের নিচের ডানদিকে ভাসমান <strong>Banglarshiksha Marks Autofill</strong> বারে সঠিক ফাইল অটো-ম্যাচ হয়ে যাবে।</li>
+            <li><strong>⚡ Autofill Marks</strong> বাটনে ক্লিক করুন — কয়েক মুহূর্তেই সব ছাত্র-ছাত্রীর সঠিক নম্বর ঘরে বসে যাবে।</li>
+            <li>একবার চোখ বুলিয়ে নম্বরগুলো মিলিয়ে নিন এবং পোর্টালের <strong>Save as Draft</strong> অথবা <strong>Final Submit</strong> বাটনে ক্লিক করুন।</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Rules & Special Codes -->
+    <section id="rules" class="scroll-mt-20 space-y-4">
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">গুরুত্বপূর্ণ নিয়মাবলি ও নম্বর কোড</h2>
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+                <th class="py-3 px-4 font-bold">শিটের মান / অংশ</th>
+                <th class="py-3 px-4 font-bold">এর অর্থ ও এক্সটেনশনের কাজ</th>
+                <th class="py-3 px-4 font-bold">সতর্কতা</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-slate-700">
+              <tr>
+                <td class="py-3 px-4 font-mono font-bold text-red-600">-1</td>
+                <td class="py-3 px-4">ছাত্র/ছাত্রী অনুপস্থিত (Absent) — পোর্টালে অটোমেটিক Absent হিসেবে মার্ক হবে।</td>
+                <td class="py-3 px-4 text-xs text-slate-500">AB বা Absent লেখার বদলে -1 ব্যবহার করা ভালো।</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono font-bold text-slate-600">-2</td>
+                <td class="py-3 px-4">বিষয় বরাদ্দ নেই (Subject Not Assigned) — এক্সটেনশন ঘরটি এড়িয়ে যাবে।</td>
+                <td class="py-3 px-4 text-xs text-slate-500">ঐচ্ছিক বা ৩য় ভাষার ক্ষেত্রে প্রযোজ্য।</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-semibold text-slate-800">ফাঁকা ঘর (Blank)</td>
+                <td class="py-3 px-4">কোনো নম্বর বসানো হবে না, আগের মান অপরিবর্তিত থাকবে।</td>
+                <td class="py-3 px-4 text-xs text-slate-500">অসম্পূর্ণ শিট দিলেও ভুল নম্বর বসবে না।</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono font-semibold text-orange-700">E1 সেলের কোড</td>
+                <td class="py-3 px-4">যেমন <code class="bg-slate-100 px-1 rounded text-xs">9_6295_2_7_1_2_1</code> — এটি দিয়েই ক্লাস, সেকশন ও টার্ম অটো-ম্যাচ হয়।</td>
+                <td class="py-3 px-4 text-xs text-red-600 font-medium">শিটের ১–৬ নং হেডার সারি কখনো মুছবেন না।</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: FAQ -->
+    <section id="faq" class="scroll-mt-20 space-y-4">
+      <h2 class="text-xl sm:text-2xl font-bold text-slate-900">সাধারণ জিজ্ঞাসা ও সমাধান (FAQ)</h2>
+      <div class="space-y-2.5">
+        <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition cursor-pointer">
+            <span>১. "No auto-match yet" দেখালে কী করব?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-4 text-sm text-slate-600 border-t border-slate-100 pt-3">
+            প্রথমে নিশ্চিত করুন আপনি <strong>v2.1</strong> সংস্করণ ব্যবহার করছেন। এরপর এক্সটেনশন পপআপে <strong>Clear All</strong> করে `.xlsx` ফাইলটি পুনরায় আপলোড করুন এবং পোর্টাল পেজ রিফ্রেশ করে আবার Search চাপুন। তবুও ফাইলের নাম আলাদা থাকলে পপআপের <strong>Manual Override</strong> থেকে পছন্দের ফাইলটি সিলেক্ট করে দিতে পারবেন।
+          </div>
+        </div>
+
+        <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition cursor-pointer">
+            <span>২. Google Sheet লিংক খুললে এডিট করতে না পারলে কী করব?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-4 text-sm text-slate-600 border-t border-slate-100 pt-3">
+            মূল টেমপ্লেট ফাইলটি সবার জন্য Read-Only রাখা থাকে। এডিট করার জন্য Google Sheet খুলে উপরের মেনু থেকে <strong>File → Make a copy</strong> ক্লিক করে নিজের Google Drive-এ সেভ করে নিন, অথবা <strong>File → Download → Microsoft Excel (.xlsx)</strong> করে কম্পিউটারে এডিট করুন।
+          </div>
+        </div>
+
+        <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition cursor-pointer">
+            <span>৩. এটি কি মোবাইল ফোনে ব্যবহার করা যাবে?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-4 text-sm text-slate-600 border-t border-slate-100 pt-3">
+            না, Chrome এক্সটেনশন শুধুমাত্র কম্পিউটার বা ল্যাপটপের ডেসকটপ ব্রাউজার (Google Chrome, Microsoft Edge বা Brave)-এ কাজ করে।
+          </div>
+        </div>
+
+        <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition cursor-pointer">
+            <span>৪. আমার স্কুলের ছাত্র-ছাত্রীদের ডেটা কি নিরাপদ থাকবে?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-4 text-sm text-slate-600 border-t border-slate-100 pt-3">
+            হ্যাঁ, ১০০% নিরাপদ। আপনার আপলোড করা Excel ফাইল কেবল আপনার কম্পিউটারের ব্রাউজারেই পড়া হয়—কোনো বাইরের সার্ভার বা ইন্টারনেটে পাঠানো হয় না।
+          </div>
+        </div>
+
+        <div class="faq-item bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <button type="button" class="faq-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left font-semibold text-slate-900 text-sm sm:text-base hover:bg-slate-50 transition cursor-pointer">
+            <span>৫. পুরোনো এক্সটেনশন আপডেট করে নতুন v2.1 কীভাবে বসাব?</span>
+            <svg class="faq-chevron w-5 h-5 text-slate-400 shrink-0 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+          <div class="faq-content px-5 pb-4 text-sm text-slate-600 border-t border-slate-100 pt-3">
+            <code class="bg-slate-100 px-1 rounded text-xs">chrome://extensions</code> পেজে গিয়ে পুরোনো এক্সটেনশনটি <strong>Remove</strong> করুন। তারপর নতুন v2.1 ফাইলটি Unzip করে <strong>Load unpacked</strong> দিয়ে যোগ করুন এবং পপআপে গিয়ে নতুন করে আপনার `.xlsx` ফাইল আপলোড করুন।
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500">
+      <p>শিক্ষকদের কাজের সুবিধার্থে নির্মিত সহায়তাকারী টুল • Final Submit করার আগে অবশ্যই নম্বর যাচাই করে নিন।</p>
+    </div>
+  </footer>
+
+  <!-- In-page Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[90%] bg-slate-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-center"></div>
+
+  <script>
+    // =========================================================================
+    // অ্যাডমিন কনফিগারেশন: নিচের ৫টি কোটেশনের ("") ভেতরে আপনার Google Drive /
+    // Google Sheet শেয়ার লিংক (Anyone with the link -> Viewer) বসিয়ে দিন।
+    // =========================================================================
+    const SITE_LINKS = {
+      extensionZipUrl: "https://drive.google.com/file/d/1zc4cg-CD3rcctjdDIu4DBzDK-XNQD2cf/view?usp=share_link",
+      formativeSheetUrl: "https://drive.google.com/file/d/1WEb7reFcq5tVXy1z8EMlhz31naYYmfMJ/view?usp=share_link",
+      summativeSheetUrl: "https://drive.google.com/file/d/1PQneRnfR0MLzQCSKRA0ovvWIV3VtaXXi/view?usp=share_link",
+      lpcdSheetUrl: "https://drive.google.com/file/d/15W9ttopATcx2bZIrzXRFMuF1CqMVhG83/view?usp=share_link",
+      bcoSheetUrl: "https://drive.google.com/file/d/10oR7sZB4Et4ZEkllcGRDMU5HIOGZ-lM4/view?usp=share_link"
+    };
+
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.remove("hidden", "toast-enter");
+      void toast.offsetWidth;
+      toast.classList.add("toast-enter");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 4200);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg);
+        }).catch(() => {
+          fallbackCopy(text, successMsg);
+        });
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("কপি করতে সমস্যা হয়েছে — অনুগ্রহ করে ম্যানুয়ালি কপি করুন।");
+      }
+      document.body.removeChild(ta);
+    }
+
+    // Link action buttons
+    document.querySelectorAll(".link-action").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-link-key");
+        const url = (SITE_LINKS[key] || "").trim();
+        if (url && /^https?:\/\//i.test(url)) {
+          window.open(url, "_blank", "noopener,noreferrer");
+        } else {
+          showToast("এই লিংকটি এখনো যুক্ত করা হয়নি। অনুগ্রহ করে HTML কোডের SITE_LINKS অংশে আপনার Google Drive / Sheet লিংক বসান।");
+        }
+      });
+    });
+
+    // Mobile nav toggle
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileNav = document.getElementById("mobileNav");
+    mobileMenuBtn.addEventListener("click", () => {
+      mobileNav.classList.toggle("hidden");
+    });
+    mobileNav.querySelectorAll("a").forEach((a) => {
+      a.addEventListener("click", () => mobileNav.classList.add("hidden"));
+    });
+
+    // Copy chrome://extensions button
+    document.getElementById("copyExtUrlBtn").addEventListener("click", () => {
+      copyText("chrome://extensions", "chrome://extensions কপি হয়েছে! এখন নতুন ট্যাবে পেস্ট করুন।");
+    });
+
+    // Guide Phase Tabs
+    const phaseTabs = document.querySelectorAll(".phase-tab");
+    const phaseCards = document.querySelectorAll(".phase-card");
+    phaseTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const selected = tab.getAttribute("data-phase");
+        phaseTabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle("bg-white", active);
+          t.classList.toggle("text-orange-700", active);
+          t.classList.toggle("shadow-sm", active);
+          t.classList.toggle("text-slate-600", !active);
+        });
+        phaseCards.forEach((card) => {
+          const cardPhase = card.getAttribute("data-phase-card");
+          if (selected === "all" || selected === cardPhase) {
+            card.classList.remove("hidden");
+          } else {
+            card.classList.add("hidden");
+          }
+        });
+      });
+    });
+
+    // FAQ Accordion
+    document.querySelectorAll(".faq-toggle").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const item = btn.closest(".faq-item");
+        item.classList.toggle("open");
+      });
+    });
+
+  </script>
+  <script src="navbar.js"></script>
+</body>
+</html>
