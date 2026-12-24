@@ -73,8 +73,9 @@
 
         <!-- Brand Crest -->
         <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none group">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-950 via-blue-800 to-indigo-700 text-white flex items-center justify-center shadow-sm ring-2 ring-amber-400/50 group-hover:scale-105 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-950 via-blue-800 to-indigo-700 text-white flex items-center justify-center shadow-sm ring-2 ring-amber-400/50 group-hover:scale-105 transition overflow-hidden shrink-0">
+            <img id="site-logo-img" alt="Mastery Broadcast Logo" class="hidden w-full h-full object-cover bg-white" />
+            <svg id="site-logo-fallback" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0118 17.5c0 .9-.1 1.75-.3 2.5-1.7-1.1-3.6-1.75-5.7-1.75s-4 .65-5.7 1.75A9.97 9.97 0 016 17.5c0-2.5.84-4.8 2.16-6.922L12 14z" />
             </svg>
@@ -1165,6 +1166,29 @@
       if (currentOpenFile) showHomeView(false);
     }
     window.addEventListener('hashchange', syncFromHash);
+
+    // Auto-show custom logo.png when uploaded to GitHub Pages (falls back cleanly to crest icon)
+    const logoImgEl = document.getElementById('site-logo-img');
+    const logoFbEl = document.getElementById('site-logo-fallback');
+    if (logoImgEl && logoFbEl && isHostedEnvironment()) {
+      const logoUrl = resolvePageUrl('logo.png');
+      logoImgEl.addEventListener('load', () => {
+        if (logoImgEl.naturalWidth > 0) {
+          logoImgEl.classList.remove('hidden');
+          logoFbEl.classList.add('hidden');
+        }
+      });
+      logoImgEl.addEventListener('error', () => {
+        logoImgEl.classList.add('hidden');
+        logoFbEl.classList.remove('hidden');
+      });
+      logoImgEl.src = logoUrl;
+      const fav = document.createElement('link');
+      fav.rel = 'icon';
+      fav.type = 'image/png';
+      fav.href = logoUrl;
+      document.head.appendChild(fav);
+    }
 
     // Init
     document.getElementById('footer-year').textContent = new Date().getFullYear();

@@ -112,6 +112,15 @@
       justify-content: center;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.2);
       border: 2px solid rgba(251, 191, 36, 0.6);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .mb-brand-crest img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #ffffff;
+      display: none;
     }
     .mb-brand-title {
       font-size: 15px;
@@ -389,7 +398,8 @@
     <div class="mb-nav-inner">
       <a ${linkAttrs("index.html")} class="mb-brand">
         <div class="mb-brand-crest">
-          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+          <img id="mb-nav-logo-img" src="${baseUrl}logo.png" alt="Mastery Broadcast Logo" />
+          <svg id="mb-nav-logo-fb" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0118 17.5c0 .9-.1 1.75-.3 2.5-1.7-1.1-3.6-1.75-5.7-1.75s-4 .65-5.7 1.75A9.97 9.97 0 016 17.5c0-2.5.84-4.8 2.16-6.922L12 14z"/>
           </svg>
@@ -407,6 +417,30 @@
 
   if (document.body) {
     document.body.insertBefore(header, document.body.firstChild);
+  }
+
+  const navLogoImg = document.getElementById('mb-nav-logo-img');
+  const navLogoFb = document.getElementById('mb-nav-logo-fb');
+  if (navLogoImg && navLogoFb) {
+    navLogoImg.addEventListener('load', function () {
+      if (navLogoImg.naturalWidth > 0) {
+        navLogoImg.style.display = 'block';
+        navLogoFb.style.display = 'none';
+      }
+    });
+    navLogoImg.addEventListener('error', function () {
+      navLogoImg.style.display = 'none';
+      navLogoFb.style.display = 'block';
+    });
+  }
+
+  // Also set browser tab favicon automatically if page doesn't have one
+  if (!document.querySelector('link[rel~="icon"]')) {
+    const fav = document.createElement('link');
+    fav.rel = 'icon';
+    fav.type = 'image/png';
+    fav.href = baseUrl + 'logo.png';
+    document.head.appendChild(fav);
   }
 
   const toggleBtn = document.getElementById('mb-mob-toggle');
