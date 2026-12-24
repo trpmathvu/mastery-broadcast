@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>WBBSE ২০২৭ ছুটির তালিকা বিশ্লেষণ, ক্যালেন্ডার ও বাজেট ট্যুর প্ল্যানার</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-page: #f8fafc;
+      --ink: #0f172a;
+    }
+    html, body {
+      overflow-x: clip;
+    }
+    body {
+      font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    button {
+      touch-action: manipulation;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .cal-cell {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .cal-cell[data-clickable="true"]:active {
+      transform: scale(0.94);
+    }
+    @media (hover: hover) {
+      .cal-cell[data-clickable="true"]:hover {
+        transform: scale(1.08);
+        z-index: 10;
+        box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
+      }
+    }
+    .cal-cell-selected {
+      outline: 2.5px solid #0f172a;
+      outline-offset: 1px;
+      z-index: 10;
+    }
+    .tab-panel {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 10mm 8mm 12mm 8mm;
+      }
+      body {
+        background: #ffffff !important;
+        font-size: 11px !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+        box-shadow: none !important;
+      }
+      .itinerary-box {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- Top Header Banner -->
+  <header class="bg-gradient-to-r from-slate-900 via-teal-900 to-slate-900 text-white shadow-lg">
+    <div class="max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 pb-3 sm:py-6">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
+        <div class="min-w-0">
+          <div class="inline-flex flex-wrap items-center gap-1.5 px-2.5 sm:px-3 py-1 rounded-xl sm:rounded-full bg-white/10 border border-white/20 text-amber-200 text-[11px] sm:text-xs font-semibold mb-2 leading-snug">
+            <span>🏫</span> <span>পশ্চিমবঙ্গ মধ্যশিক্ষা পর্ষদ (WBBSE)</span>
+            <span class="hidden sm:inline">•</span>
+            <span>বিজ্ঞপ্তি নং DS/Aca/347/A/25/7 • তাং ১০/১২/২০২৬</span>
+          </div>
+          <h1 class="text-xl sm:text-3xl font-bold leading-snug sm:leading-tight break-words">
+            ২০২৭ শিক্ষাবর্ষের নমুনা ছুটির তালিকা — সারাংশ, ক্যালেন্ডার ও বাজেট ট্যুর প্ল্যান
+          </h1>
+          <p class="text-teal-100/90 text-xs sm:text-sm mt-1">
+            ১লা জানুয়ারি – ৩১শে ডিসেম্বর ২০২৭ • মোট অনুমোদিত ছুটি ৭০ দিন (পর্ব ১ + পর্ব ২ + পর্ব ৩)
+          </p>
+        </div>
+        <div class="flex items-center gap-2 no-print shrink-0">
+          <button
+            id="btnPrint"
+            type="button"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm shadow-md transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" />
+            </svg>
+            প্রিন্ট / PDF সেভ করুন
+          </button>
+        </div>
+      </div>
+
+      <!-- 3 Main Navigation Tabs (Desktop/Tablet inside header) -->
+      <nav class="no-print mt-4 sm:mt-5 hidden sm:flex flex-wrap gap-2 border-t border-white/15 pt-4" aria-label="প্রধান ট্যাবসমূহ">
+        <button
+          type="button"
+          data-tab="summary"
+          class="main-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-teal-900 shadow-sm transition cursor-pointer flex items-center gap-2"
+        >
+          <span>📊</span> ১. ছুটির সারাংশ (Summary)
+        </button>
+        <button
+          type="button"
+          data-tab="calendar"
+          class="main-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer flex items-center gap-2"
+        >
+          <span>📅</span> ২. ক্যালেন্ডার ভিউ (Calendar View)
+        </button>
+        <button
+          type="button"
+          data-tab="tour"
+          class="main-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer flex items-center gap-2"
+        >
+          <span>🎒</span> ৩. বাজেট ট্যুর প্ল্যান (Budget Tour Plan)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Sticky Mobile Quick Tab Bar -->
+  <nav class="no-print sm:hidden sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-white/15 px-2.5 py-2 shadow-md" aria-label="মোবাইল ট্যাবসমূহ">
+    <div class="grid grid-cols-3 gap-1.5">
+      <button
+        type="button"
+        data-tab="summary"
+        class="main-tab-mob min-h-[42px] px-2 py-1.5 rounded-xl text-xs font-bold bg-white text-teal-900 shadow-sm transition cursor-pointer flex items-center justify-center gap-1"
+      >
+        <span>📊</span> <span>সারাংশ</span>
+      </button>
+      <button
+        type="button"
+        data-tab="calendar"
+        class="main-tab-mob min-h-[42px] px-2 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer flex items-center justify-center gap-1"
+      >
+        <span>📅</span> <span>ক্যালেন্ডার</span>
+      </button>
+      <button
+        type="button"
+        data-tab="tour"
+        class="main-tab-mob min-h-[42px] px-2 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer flex items-center justify-center gap-1"
+      >
+        <span>🎒</span> <span>ট্যুর প্ল্যান</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-6">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: SUMMARY                                                      -->
+    <!-- =================================================================== -->
+    <section id="tab-summary" class="tab-panel space-y-6">
+
+      <!-- Top 5 KPI Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
+        <div class="print-card bg-white rounded-2xl p-3 sm:p-4 border border-slate-200 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-500">মোট অনুমোদিত ছুটি</div>
+          <div class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1 leading-snug">৭০ দিন</div>
+          <div class="text-[11px] text-slate-500 mt-1 leading-snug">পর্ব ১ (১৩) + পর্ব ২ (২২) + পর্ব ৩ (৩৫)</div>
+        </div>
+        <div class="print-card bg-emerald-50/70 rounded-2xl p-3 sm:p-4 border border-emerald-200 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-emerald-800">আসলেই ছুটি (স্কুল বন্ধ)</div>
+          <div class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-1 leading-snug">৬৬ দিন</div>
+          <div class="text-[11px] text-emerald-700/90 mt-1 leading-snug">সাধারণ ২২ + আবশ্যিক ২৫ + স্কুলের হাতে ১৯</div>
+        </div>
+        <div class="print-card bg-amber-50/80 rounded-2xl p-3 sm:p-4 border border-amber-300 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-amber-900">ছুটি অথচ পালনীয়</div>
+          <div class="text-2xl sm:text-3xl font-bold text-amber-700 mt-1 leading-snug">৪ <span class="text-sm sm:text-base font-semibold">(+৩ রবি)</span></div>
+          <div class="text-[11px] text-amber-800 mt-1 leading-snug">৭০ দিনের মধ্যে ৪ দিন + রবিবারে ৩ দিন</div>
+        </div>
+        <div class="print-card bg-purple-50/70 rounded-2xl p-3 sm:p-4 border border-purple-200 shadow-sm">
+          <div class="text-[11px] sm:text-xs font-semibold text-purple-900">আবশ্যিক অবকাশ</div>
+          <div class="text-2xl sm:text-3xl font-bold text-purple-700 mt-1 leading-snug">২৫ দিন</div>
+          <div class="text-[11px] text-purple-800 mt-1 leading-snug">পূজাবকাশ (১২+৮=২০) + শীতাবকাশ (৫)</div>
+        </div>
+        <div class="print-card bg-sky-50/80 rounded-2xl p-3 sm:p-4 border border-sky-200 shadow-sm col-span-2 sm:col-span-1">
+          <div class="text-[11px] sm:text-xs font-semibold text-sky-900">বিদ্যালয়ের হাতে</div>
+          <div class="text-2xl sm:text-3xl font-bold text-sky-700 mt-1 leading-snug">১৯ দিন</div>
+          <div class="text-[11px] text-sky-800 mt-1 leading-snug">গ্রীষ্মাবকাশ (১৪) + প্রধান শিক্ষক (৫)</div>
+        </div>
+      </div>
+
+      <!-- Section-wise Analytical Table -->
+      <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">পর্বভিত্তিক (Section-wise) ছুটির পূর্ণাঙ্গ বিশ্লেষণ</h2>
+            <p class="text-xs text-slate-500">আসলেই ছুটি, ছুটি অথচ পালনীয়, বিদ্যালয়ের হাতে ও আবশ্যিক অবকাশের সুস্পষ্ট হিসাব</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-teal-100 text-teal-900 text-xs font-bold">সর্বোচ্চ সীমা: ৭০ দিন</span>
+        </div>
+        <!-- Mobile Stacked Cards for Section-wise Breakdown -->
+        <div class="md:hidden print:hidden divide-y divide-slate-100 text-xs">
+          <div class="p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm text-slate-900">পর্ব : প্রথম</div>
+                <div class="text-[11px] text-slate-500">জানুয়ারি – এপ্রিল, ২০২৭</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 font-bold text-xs">মোট ১৩ দিন</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="bg-emerald-50 rounded-lg px-2.5 py-1.5 border border-emerald-100"><span class="text-emerald-800">সাধারণ ছুটি:</span> <strong class="text-emerald-900">১০ দিন</strong></div>
+              <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-200"><span class="text-slate-600">আবশ্যিক অবকাশ:</span> <strong>০ দিন</strong></div>
+              <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-200"><span class="text-slate-600">বিদ্যালয়ের হাতে:</span> <strong>০ দিন</strong></div>
+              <div class="bg-amber-50 rounded-lg px-2.5 py-1.5 border border-amber-200"><span class="text-amber-900">পালনীয়:</span> <strong class="text-amber-950">৩ দিন</strong> <span class="block text-[10px] text-amber-800">১২, ২৩, ২৬ জানু</span></div>
+            </div>
+            <div class="text-[11px] text-slate-500">রবিবারে পড়া (গণনায় বাদ): ৩ দিন (২৪ জানু, ১৪ ফেব, ৪ এপ)</div>
+          </div>
+
+          <div class="p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm text-slate-900">পর্ব : দ্বিতীয়</div>
+                <div class="text-[11px] text-slate-500">মে – আগস্ট, ২০২৭</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 font-bold text-xs">মোট ২২ দিন</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="bg-emerald-50 rounded-lg px-2.5 py-1.5 border border-emerald-100"><span class="text-emerald-800">সাধারণ ছুটি:</span> <strong class="text-emerald-900">৭ দিন</strong></div>
+              <div class="bg-slate-50 rounded-lg px-2.5 py-1.5 border border-slate-200"><span class="text-slate-600">আবশ্যিক অবকাশ:</span> <strong>০ দিন</strong></div>
+              <div class="bg-sky-50 rounded-lg px-2.5 py-1.5 border border-sky-200"><span class="text-sky-800">বিদ্যালয়ের হাতে:</span> <strong class="text-sky-950">১৪ দিন</strong> <span class="block text-[10px] text-sky-700">গ্রীষ্মাবকাশ (২ দফায়)</span></div>
+              <div class="bg-amber-50 rounded-lg px-2.5 py-1.5 border border-amber-200"><span class="text-amber-900">পালনীয়:</span> <strong class="text-amber-950">১ (+১ রবি)</strong> <span class="block text-[10px] text-amber-800">৬ জুলা (+১৫ আগ রবি)</span></div>
+            </div>
+            <div class="text-[11px] text-slate-500">রবিবারে পড়া (গণনায় বাদ): ২ দিন (৯ মে, ১৫ আগ*)</div>
+          </div>
+
+          <div class="p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-bold text-sm text-slate-900">পর্ব : তৃতীয়</div>
+                <div class="text-[11px] text-slate-500">সেপ্টেম্বর – ডিসেম্বর, ২০২৭</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-900 font-bold text-xs">মোট ৩৫ দিন</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <div class="bg-emerald-50 rounded-lg px-2.5 py-1.5 border border-emerald-100"><span class="text-emerald-800">সাধারণ ছুটি:</span> <strong class="text-emerald-900">৫ দিন</strong></div>
+              <div class="bg-purple-50 rounded-lg px-2.5 py-1.5 border border-purple-200"><span class="text-purple-800">আবশ্যিক:</span> <strong class="text-purple-950">২৫ দিন</strong> <span class="block text-[10px] text-purple-700">পূজা ১২+৮, শীত ৫</span></div>
+              <div class="bg-sky-50 rounded-lg px-2.5 py-1.5 border border-sky-200"><span class="text-sky-800">বিদ্যালয়ের হাতে:</span> <strong class="text-sky-950">৫ দিন</strong> <span class="block text-[10px] text-sky-700">প্রধান শিক্ষকের হাতে</span></div>
+              <div class="bg-amber-50 rounded-lg px-2.5 py-1.5 border border-amber-200"><span class="text-amber-900">পালনীয়:</span> <strong class="text-amber-950">০ (+২ রবি)</strong> <span class="block text-[10px] text-amber-800">৫ ও ২৬ সেপ্ট (রবি)</span></div>
+            </div>
+            <div class="text-[11px] text-slate-500">রবিবারে পড়া (গণনায় বাদ): ১ দিন (১৪ নভে (+২ পালনীয়))</div>
+          </div>
+
+          <div class="p-3.5 bg-teal-50/80 border-t-2 border-teal-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-sm text-teal-950">সর্বমোট (জানু – ডিসে ২০২৭)</div>
+              <span class="px-2.5 py-1 rounded-lg bg-teal-200/80 text-teal-950 font-bold text-sm">৭০ দিন</span>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 font-semibold">
+              <div class="text-emerald-900">সাধারণ ছুটি: ২২ দিন</div>
+              <div class="text-purple-900">আবশ্যিক অবকাশ: ২৫ দিন</div>
+              <div class="text-sky-900">বিদ্যালয়ের হাতে: ১৯ দিন</div>
+              <div class="text-amber-900">পালনীয়: ৪ (+৩ রবি = ৭)</div>
+            </div>
+            <div class="text-[11px] text-slate-700">রবিবারে পড়া (গণনায় বাদ): ৬ দিন</div>
+          </div>
+        </div>
+
+        <div class="hidden md:block print:block overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-100/80 text-slate-700 border-b border-slate-200 text-xs sm:text-sm">
+              <tr>
+                <th class="px-4 py-3 font-bold">পর্ব ও সময়কাল</th>
+                <th class="px-3 py-3 font-bold text-center text-emerald-800">সাধারণ ছুটি<br /><span class="text-[10px] font-normal">(আসলেই ছুটি)</span></th>
+                <th class="px-3 py-3 font-bold text-center text-purple-800">আবশ্যিক অবকাশ<br /><span class="text-[10px] font-normal">(আসলেই ছুটি)</span></th>
+                <th class="px-3 py-3 font-bold text-center text-sky-800">বিদ্যালয়ের হাতে<br /><span class="text-[10px] font-normal">(আসলেই ছুটি)</span></th>
+                <th class="px-3 py-3 font-bold text-center text-amber-800">ছুটি অথচ পালনীয়<br /><span class="text-[10px] font-normal">(উপস্থিতি আবশ্যক)</span></th>
+                <th class="px-3 py-3 font-bold text-center text-slate-600">রবিবারে পড়া<br /><span class="text-[10px] font-normal">(গণনায় বাদ)</span></th>
+                <th class="px-4 py-3 font-bold text-center bg-slate-200/60 text-slate-900">মোট অনুমোদিত<br /><span class="text-[10px] font-normal">(৭০ দিনের হিসাব)</span></th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <div class="font-bold text-slate-900">পর্ব : প্রথম</div>
+                  <div class="text-xs text-slate-500">জানুয়ারি – এপ্রিল, ২০২৭</div>
+                </td>
+                <td class="px-3 py-3 text-center font-bold text-emerald-700">১০ দিন</td>
+                <td class="px-3 py-3 text-center text-slate-400">০ দিন</td>
+                <td class="px-3 py-3 text-center text-slate-400">০ দিন</td>
+                <td class="px-3 py-3 text-center font-bold text-amber-700">৩ দিন<div class="text-[10px] font-normal text-slate-500">১২, ২৩, ২৬ জানু</div></td>
+                <td class="px-3 py-3 text-center text-slate-600">৩ দিন<div class="text-[10px] text-slate-400">২৪ জানু, ১৪ ফেব, ৪ এপ</div></td>
+                <td class="px-4 py-3 text-center font-bold text-slate-900 bg-slate-50">১৩ দিন</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <div class="font-bold text-slate-900">পর্ব : দ্বিতীয়</div>
+                  <div class="text-xs text-slate-500">মে – আগস্ট, ২০২৭</div>
+                </td>
+                <td class="px-3 py-3 text-center font-bold text-emerald-700">৭ দিন</td>
+                <td class="px-3 py-3 text-center text-slate-400">০ দিন</td>
+                <td class="px-3 py-3 text-center font-bold text-sky-700">১৪ দিন<div class="text-[10px] font-normal text-slate-500">গ্রীষ্মাবকাশ (২ দফায়)</div></td>
+                <td class="px-3 py-3 text-center font-bold text-amber-700">১ দিন <span class="text-xs">(+১ রবি)</span><div class="text-[10px] font-normal text-slate-500">৬ জুলা (+১৫ আগ রবি)</div></td>
+                <td class="px-3 py-3 text-center text-slate-600">২ দিন<div class="text-[10px] text-slate-400">৯ মে, ১৫ আগ*</div></td>
+                <td class="px-4 py-3 text-center font-bold text-slate-900 bg-slate-50">২২ দিন</td>
+              </tr>
+              <tr class="hover:bg-slate-50">
+                <td class="px-4 py-3">
+                  <div class="font-bold text-slate-900">পর্ব : তৃতীয়</div>
+                  <div class="text-xs text-slate-500">সেপ্টেম্বর – ডিসেম্বর, ২০২৭</div>
+                </td>
+                <td class="px-3 py-3 text-center font-bold text-emerald-700">৫ দিন</td>
+                <td class="px-3 py-3 text-center font-bold text-purple-700">২৫ দিন<div class="text-[10px] font-normal text-slate-500">পূজা ১২+৮, শীত ৫</div></td>
+                <td class="px-3 py-3 text-center font-bold text-sky-700">৫ দিন<div class="text-[10px] font-normal text-slate-500">প্রধান শিক্ষকের হাতে</div></td>
+                <td class="px-3 py-3 text-center font-bold text-amber-700">০ দিন <span class="text-xs">(+২ রবি)</span><div class="text-[10px] font-normal text-slate-500">৫ ও ২৬ সেপ্ট (রবি)</div></td>
+                <td class="px-3 py-3 text-center text-slate-600">১ দিন<div class="text-[10px] text-slate-400">১৪ নভে (+২ পালনীয়)</div></td>
+                <td class="px-4 py-3 text-center font-bold text-slate-900 bg-slate-50">৩৫ দিন</td>
+              </tr>
+              <tr class="bg-teal-50/70 font-bold border-t-2 border-teal-200">
+                <td class="px-4 py-3.5 text-teal-950">সর্বমোট (জানু – ডিসে ২০২৭)</td>
+                <td class="px-3 py-3.5 text-center text-emerald-800">২২ দিন</td>
+                <td class="px-3 py-3.5 text-center text-purple-800">২৫ দিন</td>
+                <td class="px-3 py-3.5 text-center text-sky-800">১৯ দিন</td>
+                <td class="px-3 py-3.5 text-center text-amber-800">৪ দিন (+৩ রবি = ৭)</td>
+                <td class="px-3 py-3.5 text-center text-slate-700">৬ দিন</td>
+                <td class="px-4 py-3.5 text-center text-lg text-teal-950 bg-teal-100/70">৭০ দিন</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Visual Proportional Breakdown Bar -->
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 bg-slate-50/50 border-t border-slate-100">
+          <div class="text-xs font-bold text-slate-600 mb-2">৭০ দিনের অনুমোদিত ছুটির আনুপাতিক বণ্টন:</div>
+          <div class="w-full h-6 rounded-full overflow-hidden flex text-[11px] font-bold text-white shadow-inner">
+            <div style="width: 31.43%" class="bg-emerald-600 flex items-center justify-center" title="সাধারণ ছুটি: ২২ দিন">২২</div>
+            <div style="width: 35.71%" class="bg-purple-600 flex items-center justify-center" title="আবশ্যিক অবকাশ: ২৫ দিন">২৫</div>
+            <div style="width: 27.14%" class="bg-sky-600 flex items-center justify-center" title="বিদ্যালয়ের হাতে: ১৯ দিন">১৯</div>
+            <div style="width: 5.72%" class="bg-amber-500 text-slate-950 flex items-center justify-center" title="ছুটি অথচ পালনীয়: ৪ দিন">৪</div>
+          </div>
+          <div class="flex flex-wrap gap-x-4 gap-y-2 mt-2.5 text-[11px] sm:text-xs text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-600"></span> সাধারণ নির্ধারিত ছুটি (২২ দিন — ৩১.৪%)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600"></span> আবশ্যিক অবকাশ (২৫ দিন — ৩৫.৭%)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-600"></span> বিদ্যালয়ের হাতে (১৯ দিন — ২৭.১%)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span> ছুটি অথচ পালনীয় (৪ দিন — ৫.৭%)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filterable Full Itemized Holiday List -->
+      <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 sm:py-4 border-b border-slate-100 flex flex-col gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">প্রকৃতি অনুযায়ী ছুটির সম্পূর্ণ তালিকা</h2>
+            <p class="text-xs text-slate-500">নিচের বাটনগুলোতে ক্লিক করে নির্দিষ্ট শ্রেণির ছুটিগুলো আলাদা করে দেখুন</p>
+          </div>
+          <div class="no-print flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 pb-1 -mx-1 px-1" id="summaryFilterBtns">
+            <button type="button" data-cat="all" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer whitespace-nowrap">সবগুলো</button>
+            <button type="button" data-cat="general" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-pointer whitespace-nowrap">সাধারণ ছুটি (২২)</button>
+            <button type="button" data-cat="mandatory" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-800 border border-purple-200 cursor-pointer whitespace-nowrap">আবশ্যিক অবকাশ (২৫)</button>
+            <button type="button" data-cat="school" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200 cursor-pointer whitespace-nowrap">বিদ্যালয়ের হাতে (১৯)</button>
+            <button type="button" data-cat="observance" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-300 cursor-pointer whitespace-nowrap">পালনীয় দিন (৭)</button>
+            <button type="button" data-cat="sunday" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer whitespace-nowrap">রবিবার (৫)</button>
+            <button type="button" data-cat="sectional" class="sum-cat-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 cursor-pointer whitespace-nowrap">সম্প্রদায়গত/আঞ্চলিক</button>
+          </div>
+        </div>
+        <!-- Mobile Card List for Itemized Holidays -->
+        <div id="summaryCardList" class="md:hidden print:hidden divide-y divide-slate-100"></div>
+        <div class="hidden md:block print:block overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
+              <tr>
+                <th class="px-4 py-2.5 font-bold">পর্ব</th>
+                <th class="px-4 py-2.5 font-bold">তারিখ ও বার</th>
+                <th class="px-4 py-2.5 font-bold">ছুটির উপলক্ষ</th>
+                <th class="px-3 py-2.5 font-bold text-center">দিন</th>
+                <th class="px-4 py-2.5 font-bold">ছুটির প্রকৃতি ও মন্তব্য</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Important Official Rules & Circular Observations -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="print-card bg-amber-50/70 rounded-2xl border border-amber-200 p-4 sm:p-5">
+          <h3 class="text-base font-bold text-amber-950 mb-2 flex items-center gap-2">
+            <span>📌</span> 'বিদ্যালয়ে পালনীয়' দিনগুলির সরকারি নির্দেশিকা
+          </h3>
+          <ul class="text-xs sm:text-sm text-amber-950/90 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li><strong>৭টি পালনীয় দিন:</strong> ১২ জানু (বিবেকানন্দ জয়ন্তী), ২৩ জানু (নেতাজি জয়ন্তী), ২৬ জানু (সাধারণতন্ত্র দিবস), ৬ জুলাই (শ্যামাপ্রসাদ জয়ন্তী), ১৫ আগস্ট (স্বাধীনতা দিবস - রবি), ৫ সেপ্টেম্বর (শিক্ষক দিবস - রবি) এবং ২৬ সেপ্টেম্বর (বিদ্যাসাগর জয়ন্তী - রবি)।</li>
+            <li>কলকাতা গেজেট নোটিফিকেশন নং <strong>২১৪-এসই তাং ৮.৩.২০১৮</strong>-র রুল ৪ এর সাব-রুল ১৫(বি) অনুযায়ী সকল শিক্ষক, শিক্ষিকা, শিক্ষাকর্মী ও ছাত্রছাত্রীদের বিদ্যালয়ে উপস্থিত থেকে দিনটি পালন করতে হবে। ওই দিনগুলিতে পঠন-পাঠন বন্ধ থাকবে।</li>
+          </ul>
+        </div>
+
+        <div class="print-card bg-slate-100/80 rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <h3 class="text-base font-bold text-slate-900 mb-2 flex items-center gap-2">
+            <span>⚖️</span> পর্ষদের বিশেষ দ্রষ্টব্য ও গুরুত্বপূর্ণ পর্যবেক্ষণ
+          </h3>
+          <ul class="text-xs sm:text-sm text-slate-700 space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>ভৌগোলিক বৈশিষ্ট্য, আঞ্চলিক প্রথা বা প্রাকৃতিক দুর্যোগ অনুযায়ী বিদ্যালয় পরিচালন সমিতি/প্রশাসকের অনুমোদনে ছুটির দিন পরিবর্তিত হতে পারে, তবে <strong>বছরে মোট ছুটি কোনক্রমেই ৭০ দিনের বেশি হবে না</strong>।</li>
+            <li>সম্প্রদায়গত ছুটির দিনগুলিতে (১৫ জানু, ২০ ফেব্রু, ২৭ মার্চ, ৩০ জুন) কোনো বিদ্যালয়ে <strong>পার্বিক মূল্যায়ন রাখা যাবে না</strong>। করমপূজা রাজ্য সরকারের ঘোষিত দিনেই কার্যকর হবে।</li>
+            <li><strong>বিজ্ঞপ্তির মুদ্রণ ত্রুটি লক্ষণীয়:</strong> পর্ব ১-এ ঈদ-উল-ফিতরের তারিখ <strong>১০.০৩.২০২৭</strong>-এর পাশে <em>বৃহস্পতিবার</em> লেখা আছে, কিন্তু ২০২৭ সালের ক্যালেন্ডার অনুযায়ী ১০ মার্চ আসলে <strong>বুধবার</strong> (চাঁদ দেখার ওপর নির্ভরশীল)।</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: CALENDAR VIEW                                                -->
+    <!-- =================================================================== -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-5">
+      <!-- Calendar Controls & Legend -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">২০২৭ শিক্ষাবর্ষের সম্পূর্ণ ক্যালেন্ডার ভিউ</h2>
+            <p class="text-xs text-slate-500">যেকোনো রঙিন তারিখে ক্লিক করলে নিচে সেই ছুটির বিস্তারিত প্রকৃতি দেখা যাবে</p>
+          </div>
+          <div class="no-print flex flex-nowrap overflow-x-auto no-scrollbar md:flex-wrap gap-1.5 pb-1 -mx-1 px-1" id="calFilterBtns">
+            <button type="button" data-calfilter="all" class="cal-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer whitespace-nowrap">সব ছুটি</button>
+            <button type="button" data-calfilter="general" class="cal-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-900 cursor-pointer whitespace-nowrap">সাধারণ ছুটি</button>
+            <button type="button" data-calfilter="mandatory" class="cal-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-900 cursor-pointer whitespace-nowrap">আবশ্যিক অবকাশ</button>
+            <button type="button" data-calfilter="observance" class="cal-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-950 cursor-pointer whitespace-nowrap">পালনীয় দিন</button>
+            <button type="button" data-calfilter="sectional" class="cal-filter-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-900 cursor-pointer whitespace-nowrap">সম্প্রদায়গত/আঞ্চলিক</button>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-100 text-xs text-slate-700">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-500 inline-block"></span> সাধারণ ছুটি (আসলেই ছুটি)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-purple-600 inline-block"></span> আবশ্যিক অবকাশ (পূজা ও শীতাবকাশ)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 border border-amber-600 inline-block"></span> ছুটি অথচ বিদ্যালয়ে পালনীয়</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-rose-500 inline-block"></span> সম্প্রদায়গত / আঞ্চলিক ছুটি</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-sky-100 border border-sky-300 inline-block"></span> রবিবার / রবিবারে পড়া উৎসব</span>
+        </div>
+
+        <!-- Interactive Selected Day Inspector -->
+        <div id="dayInspector" class="no-print rounded-xl bg-teal-50/80 border border-teal-200 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div class="text-teal-950">
+            <span class="font-bold">🔍 নির্বাচিত তারিখ:</span>
+            <span id="inspectorContent">ক্যালেন্ডারের যেকোনো রঙিন তারিখে ক্লিক করে তার ছুটির প্রকৃতি ও বিবরণ দেখুন।</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flexible School-Controlled Vacations Notice -->
+      <div class="bg-sky-50 border border-sky-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-sky-950">
+        <div>
+          <strong>🏫 বিদ্যালয়ের হাতে থাকা ১৯ দিনের অনির্ধারিত ছুটি:</strong>
+          <span class="ml-1"><strong>গ্রীষ্মাবকাশ (১৪ দিন, রবিবার বাদে)</strong> — মে/জুন মাসে অঞ্চলভিত্তিক বিদ্যালয়ের সিদ্ধান্তে (প্রয়োজনে ২ দফায়) + <strong>প্রধান শিক্ষকের বিবেচনাধীন (সর্বাধিক ৫ দিন)</strong>।</span>
+        </div>
+      </div>
+
+      <!-- 12 Month Grid -->
+      <div id="calendarGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: BUDGET TOUR PLAN                                             -->
+    <!-- =================================================================== -->
+    <section id="tab-tour" class="tab-panel hidden space-y-5">
+
+      <!-- Warning about Palaniya Days + Interactive Budget Calculator Controls -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">WBBSE ২০২৭ বাজেট ট্যুর প্ল্যানার (কলকাতা থেকে ট্রেন ও বাসে)</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              বিদ্যালয়ের লম্বা অবকাশ (পূজাবকাশ, শীতাবকাশ, গ্রীষ্মাবকাশ) ও ছোট স্পেল অনুযায়ী কম খরচে ভারত ভ্রমণের বাস্তবসম্মত পরিকল্পনা।
+            </p>
+          </div>
+
+          <!-- Traveler Count Selector for Dynamic Family Budget -->
+          <div class="no-print flex flex-col sm:flex-row sm:items-center gap-2 bg-slate-100 p-2 rounded-xl w-full lg:w-auto">
+            <span class="text-xs font-bold text-slate-700 px-1">ভ্রমণকারী সংখ্যা:</span>
+            <div class="grid grid-cols-3 sm:flex gap-1.5">
+              <button type="button" data-pax="1" class="pax-btn min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 text-white cursor-pointer whitespace-nowrap">১ জন</button>
+              <button type="button" data-pax="2" class="pax-btn min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white cursor-pointer whitespace-nowrap">২ জন</button>
+              <button type="button" data-pax="4" class="pax-btn min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white cursor-pointer whitespace-nowrap">৪ জন (পরিবার)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Tier Filter -->
+        <div class="no-print flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-100">
+          <div class="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 -mx-1 px-1">
+            <span class="text-xs font-bold text-slate-500 shrink-0 mr-1">বাজেট:</span>
+            <button type="button" data-tier="all" class="tier-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer whitespace-nowrap">সব ট্যুর (৮টি স্পেল)</button>
+            <button type="button" data-tier="low" class="tier-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-pointer whitespace-nowrap">সুপার বাজেট (₹৬,০০০-এর নিচে)</button>
+            <button type="button" data-tier="mid" class="tier-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 cursor-pointer whitespace-nowrap">মাঝারি বাজেট (₹৬,০০০–₹১২,০০০)</button>
+            <button type="button" data-tier="grand" class="tier-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-900 border border-purple-200 cursor-pointer whitespace-nowrap">লম্বা অবকাশ (₹১২,০০০+)</button>
+          </div>
+          <button id="btnToggleTourItineraries" type="button" class="w-full sm:w-auto shrink-0 px-3 py-2 sm:py-1.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
+            সব রুটিন খুলুন
+          </button>
+        </div>
+
+        <!-- Critical Alert for School Staff -->
+        <div class="rounded-xl bg-amber-50 border border-amber-300 px-4 py-3 text-xs sm:text-sm text-amber-950 flex items-start gap-2.5">
+          <span class="text-base leading-none mt-0.5">⚠️</span>
+          <div>
+            <strong>বিদ্যালয় কর্মীদের জন্য জরুরি সতর্কতা:</strong> ১২ জানুয়ারি, ২৩ জানুয়ারি, ২৬ জানুয়ারি, ৬ জুলাই, ১৫ আগস্ট, ৫ সেপ্টেম্বর ও ২৬ সেপ্টেম্বর — এই ৭টি দিন <strong>বিদ্যালয়ে উপস্থিত থেকে পালনীয়</strong>। তাই এই তারিখগুলো বাদ দিয়েই নিচের সব ট্যুর প্ল্যান সাজানো হয়েছে!
+          </div>
+        </div>
+      </div>
+
+      <!-- Tour Cards Container -->
+      <div id="tourCardsContainer" class="space-y-5"></div>
+
+      <!-- Budget Saving Tips Footer -->
+      <div class="print-card bg-teal-900 text-white rounded-2xl p-5">
+        <h3 class="text-base font-bold text-amber-300 mb-3">💡 কম খরচে ঘোরার ৫টি কার্যকরী টিপস</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs text-teal-100 leading-relaxed">
+          <div class="bg-white/10 rounded-xl p-3">
+            <strong class="text-white block mb-1">১. ৬০ দিন আগে IRCTC বুকিং</strong>
+            পূজাবকাশ ও শীতাবকাশের জন্য ঠিক ৬০ দিন আগে সকাল ৮টায় স্লিপার (SL) বা 3E কোচ বুক করলে যাতায়াত খরচ ৪০% পর্যন্ত বাঁচে।
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <strong class="text-white block mb-1">২. সরকারি হলিডে হোম ও ইউথ হোস্টেল</strong>
+            পুরী, দার্জিলিং, ডুয়ার্স, শিমলা, বারাণসী ও হরিদ্বারে রাজ্য সরকারের ইউথ হোস্টেল বা পর্ষদ/শিক্ষক সংগঠনের হলিডে হোমে ₹৬০০–₹১,২০০ টাকায় ঘর মেলে।
+          </div>
+          <div class="bg-white/10 rounded-xl p-3">
+            <strong class="text-white block mb-1">৩. শেয়ার্ড গাড়ি ও হোমস্টে</strong>
+            সিকিম, দার্জিলিং, মেঘালয় বা ডুয়ার্সে ৪–৬ জনের গ্রুপে গাড়ি শেয়ার করলে ও লোকাল হোমস্টেতে (খাওয়াসহ ₹১,১০০–₹১,৪০০/দিন) থাকলে বাজেট অর্ধেক হয়ে যায়।
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Floating Selected Date Toast (only shown after tapping a calendar date on small screens) -->
+  <div id="mobileDaySheet" class="no-print md:hidden hidden fixed inset-x-3 bottom-3 z-40 rounded-2xl bg-slate-900/95 text-white p-3.5 shadow-2xl border border-white/15 backdrop-blur-md">
+    <div class="flex items-start justify-between gap-2">
+      <div id="mobileDaySheetContent" class="text-xs leading-relaxed min-w-0"></div>
+      <button id="closeMobileDaySheet" type="button" class="shrink-0 w-7 h-7 rounded-full bg-white/15 text-white text-sm font-bold flex items-center justify-center cursor-pointer" aria-label="বন্ধ করুন">✕</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED WBBSE 2027 DATA (Notification No. DS/Aca/347/A/25/7)
+    // =========================================================================
+    const HOLIDAY_ITEMS = [
+      // পব : প্রথম (জানুয়ারি - এপ্রিল)
+      { sec: 'পর্ব ১', date: '2027-01-01', dateBn: '০১.০১.২০২৭', dow: 'শুক্রবার', name: 'ইংরেজি নববর্ষ', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-01-12', dateBn: '১২.০১.২০২৭', dow: 'মঙ্গলবার', name: 'স্বামী বিবেকানন্দ জয়ন্তী', days: 1, cat: 'observance', note: 'ছুটি (বিদ্যালয়ে উপস্থিত থেকে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ১', date: '2027-01-23', dateBn: '২৩.০১.২০২৭', dow: 'শনিবার', name: 'নেতাজী সুভাষ জয়ন্তী', days: 1, cat: 'observance', note: 'ছুটি (বিদ্যালয়ে উপস্থিত থেকে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ১', date: '2027-01-24', dateBn: '২৪.০১.২০২৭', dow: 'রবিবার', name: 'সবে-ই-বরাত', days: 0, cat: 'sunday', note: 'রবিবার (৭০ দিনের গণনায় বাদ)' },
+      { sec: 'পর্ব ১', date: '2027-01-26', dateBn: '২৬.০১.২০২৭', dow: 'মঙ্গলবার', name: 'সাধারণতন্ত্র দিবস', days: 1, cat: 'observance', note: 'ছুটি (বিদ্যালয়ে উপস্থিত থেকে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ১', date: '2027-02-11', dateBn: '১১.০২.২০২৭', dow: 'বৃহস্পতিবার', name: 'সরস্বতী পূজা', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-02-14', dateBn: '১৪.০২.২০২৭', dow: 'রবিবার', name: 'ঠাকুর পঞ্চানন বর্মার জন্মদিবস', days: 0, cat: 'sunday', note: 'রবিবার (গণনায় বাদ)' },
+      { sec: 'পর্ব ১', date: '2027-03-06', dateBn: '০৬.০৩.২০২৭', dow: 'শনিবার', name: 'শিবরাত্রি', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-03-10', dateBn: '১০.০৩.২০২৭', dow: 'বুধবার*', name: 'ঈদ-উল-ফিতর', days: 1, cat: 'general', note: 'ছুটি (*বিজ্ঞপ্তিতে বৃহস্পতিবার ছাপা হলেও ১০ মার্চ বুধবার)' },
+      { sec: 'পর্ব ১', date: '2027-03-22', dateBn: '২২.০৩.২০২৭', dow: 'সোমবার', name: 'দোলযাত্রা', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-03-23', dateBn: '২৩.০৩.২০২৭', dow: 'মঙ্গলবার', name: 'হোলি (দোলযাত্রার পরের দিন)', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-03-26', dateBn: '২৬.০৩.২০২৭', dow: 'শুক্রবার', name: 'গুড ফ্রাইডে', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-04-04', dateBn: '০৪.০৪.২০২৭', dow: 'রবিবার', name: 'শ্রীশ্রী হরিচাঁদ ঠাকুরের জন্মদিবস', days: 0, cat: 'sunday', note: 'রবিবার (মধু কৃষ্ণ ত্রয়োদশী তিথি)' },
+      { sec: 'পর্ব ১', date: '2027-04-14', dateBn: '১৪.০৪.২০২৭', dow: 'বুধবার', name: 'ডঃ বি. আর. আম্বেদকরের জন্মদিবস', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-04-15', dateBn: '১৫.০৪.২০২৭', dow: 'বৃহস্পতিবার', name: 'বাংলা নববর্ষ ও রামনবমী', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ১', date: '2027-04-19', dateBn: '১৯.০৪.২০২৭', dow: 'সোমবার', name: 'মহাবীর জয়ন্তী', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+
+      // পর্ব : দ্বিতীয় (মে - আগস্ট)
+      { sec: 'পর্ব ২', date: '2027-05-01', dateBn: '০১.০৫.২০২৭', dow: 'শনিবার', name: 'মে দিবস', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ২', date: '2027-05-09', dateBn: '০৯.০৫.২০২৭', dow: 'রবিবার', name: 'রবীন্দ্র জয়ন্তী', days: 0, cat: 'sunday', note: 'রবিবার (গণনায় বাদ)' },
+      { sec: 'পর্ব ২', date: '2027-05-17', dateBn: '১৭.০৫.২০২৭', dow: 'সোমবার', name: 'ঈদ-উদ-জ্জোহা (বকরি ঈদ)', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ২', date: null, dateBn: 'অঞ্চলভিত্তিক সিদ্ধান্ত', dow: 'প্রয়োজনে ২ দফায়', name: 'গ্রীষ্মাবকাশ', days: 14, cat: 'school', note: 'বিদ্যালয়ের হাতে — ১৪ দিন (রবিবার বাদে)' },
+      { sec: 'পর্ব ২', date: '2027-05-20', dateBn: '২০.০৫.২০২৭', dow: 'বৃহস্পতিবার', name: 'বুদ্ধ পূর্ণিমা ও পণ্ডিত রঘুনাথ মুর্মুর জন্মদিবস', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ২', date: '2027-06-16', dateBn: '১৬.০৬.২০২৭', dow: 'বুধবার', name: 'মহরম', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ২', date: '2027-07-05', dateBn: '০৫.০৭.২০২৭', dow: 'সোমবার', name: 'রথযাত্রা', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ২', date: '2027-07-06', dateBn: '০৬.০৭.২০২৭', dow: 'মঙ্গলবার', name: 'ডঃ শ্যামাপ্রসাদ মুখার্জীর জন্মদিবস', days: 1, cat: 'observance', note: 'ছুটি (বিদ্যালয়ে উপস্থিত থেকে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ২', date: '2027-08-15', dateBn: '১৫.০৮.২০২৭', dow: 'রবিবার', name: 'স্বাধীনতা দিবস ও ফতেয়া দোয়াজ দাহম', days: 0, cat: 'observance', note: 'রবিবার (স্বাধীনতা দিবস — বিদ্যালয়ে উপস্থিত থেকে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ২', date: '2027-08-17', dateBn: '১৭.০৮.২০২৭', dow: 'মঙ্গলবার', name: 'রাখী বন্ধন ও মা মনসা পূজা', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ২', date: '2027-08-25', dateBn: '২৫.০৮.২০২৭', dow: 'বুধবার', name: 'জন্মাষ্টমী', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+
+      // পর্ব : তৃতীয় (সেপ্টেম্বর - ডিসেম্বর)
+      { sec: 'পর্ব ৩', date: '2027-09-05', dateBn: '০৫.০৯.২০২৭', dow: 'রবিবার', name: 'ডঃ সর্বপল্লী রাধাকৃষ্ণণের জন্মদিন (শিক্ষক দিবস)', days: 0, cat: 'observance', note: 'রবিবার (বিদ্যালয়ে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ৩', date: '2027-09-17', dateBn: '১৭.০৯.২০২৭', dow: 'শুক্রবার', name: 'বিশ্বকর্মা পূজা', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ৩', date: '2027-09-26', dateBn: '২৬.০৯.২০২৭', dow: 'রবিবার', name: 'পণ্ডিত ঈশ্বরচন্দ্র বিদ্যাসাগরের জন্মদিন', days: 0, cat: 'observance', note: 'রবিবার (বিদ্যালয়ে অবশ্যই পালনীয়)' },
+      { sec: 'পর্ব ৩', date: '2027-09-29', dateBn: '২৯.০৯.২০২৭', dow: 'বুধবার', name: 'মহালয়া', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ৩', date: '2027-10-02', dateBn: '০২.১০.২০২৭', dow: 'শনিবার', name: 'গান্ধী জয়ন্তী', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ৩', date: '2027-10-04..2027-10-16', dateBn: '০৪.১০ – ১৬.১০.২০২৭', dow: 'সোম – শনি', name: 'পূজাবকাশ (প্রথম দফা)', days: 12, cat: 'mandatory', note: 'ছুটি (আবশ্যিক) — রবিবার বাদে ১২ দিন' },
+      { sec: 'পর্ব ৩', date: '2027-10-28..2027-11-05', dateBn: '২৮.১০ – ০৫.১১.২০২৭', dow: 'বৃহঃ – শুক্র', name: 'পূজাবকাশ (দ্বিতীয় দফা: কালীপূজা–ছট)', days: 8, cat: 'mandatory', note: 'ছুটি (আবশ্যিক) — রবিবার বাদে ৮ দিন' },
+      { sec: 'পর্ব ৩', date: '2027-11-14', dateBn: '১৪.১১.২০২৭', dow: 'রবিবার', name: 'গুরু নানক জয়ন্তী, রাসপূর্ণিমা ও পার্শ্বনাথ রথযাত্রা', days: 0, cat: 'sunday', note: 'রবিবার (গণনায় বাদ)' },
+      { sec: 'পর্ব ৩', date: '2027-11-15', dateBn: '১৫.১১.২০২৭', dow: 'সোমবার', name: 'বিরসা মুন্ডার জন্মদিবস', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ৩', date: '2027-12-25', dateBn: '২৫.১২.২০২৭', dow: 'শনিবার', name: 'বড়দিন', days: 1, cat: 'general', note: 'ছুটি (আসলেই ছুটি)' },
+      { sec: 'পর্ব ৩', date: '2027-12-27..2027-12-31', dateBn: '২৭.১২ – ৩১.১২.২০২৭', dow: 'সোম – শুক্র', name: 'শীতাবকাশ', days: 5, cat: 'mandatory', note: 'ছুটি (আবশ্যিক) — ৫ দিন' },
+      { sec: 'পর্ব ৩', date: null, dateBn: 'সারা বছর (প্রয়োজন মতো)', dow: '—', name: 'প্রধান শিক্ষকের বিবেচনাধীন ছুটি', days: 5, cat: 'school', note: 'বিদ্যালয়ের হাতে — সর্বাধিক ৫ দিন' },
+
+      // সম্প্রদায়গত ও আঞ্চলিক ছুটি
+      { sec: 'সম্প্রদায়গত', date: '2027-01-15', dateBn: '১৫.০১.২০২৭', dow: 'শুক্রবার', name: 'গুরু গোবিন্দ সিং-এর প্রকাশ পূরব', days: 0, cat: 'sectional', note: 'শুধুমাত্র শিখ সম্প্রদায়ের জন্য (পার্বিক মূল্যায়ন নিষিদ্ধ)' },
+      { sec: 'সম্প্রদায়গত', date: '2027-02-20', dateBn: '২০.০২.২০২৭', dow: 'শনিবার', name: 'বীর চিলারাই জয়ন্তী ও গুরু রবিদাস জয়ন্তী', days: 0, cat: 'sectional', note: 'উত্তরবঙ্গ জেলাসমূহ ও গুরু রবিদাস অনুগামীদের জন্য' },
+      { sec: 'সম্প্রদায়গত', date: '2027-03-27', dateBn: '২৭.০৩.২০২৭', dow: 'শনিবার', name: 'ইস্টার স্যাটারডে', days: 0, cat: 'sectional', note: 'শুধুমাত্র খ্রিষ্টান সম্প্রদায়ের জন্য' },
+      { sec: 'সম্প্রদায়গত', date: '2027-06-30', dateBn: '৩০.০৬.২০২৭', dow: 'বুধবার', name: 'হুল দিবস', days: 0, cat: 'sectional', note: 'শুধুমাত্র আদিবাসী সাঁওতাল সম্প্রদায়ের জন্য' },
+      { sec: 'আঞ্চলিক', date: '2027-07-13', dateBn: '১৩.০৭.২০২৭', dow: 'মঙ্গলবার', name: 'কবি ভানুভক্তের জন্মদিন', days: 0, cat: 'sectional', note: 'কেবলমাত্র দার্জিলিং ও কালিম্পং জেলার জন্য' }
+    ];
+
+    // Expand date ranges into a date-keyed dictionary for Calendar View
+    const DATE_MAP = {};
+    function addDateInfo(iso, obj) {
+      if (!DATE_MAP[iso]) DATE_MAP[iso] = [];
+      DATE_MAP[iso].push(obj);
+    }
+
+    HOLIDAY_ITEMS.forEach(item => {
+      if (!item.date) return;
+      if (item.date.includes('..')) {
+        const [s, e] = item.date.split('..');
+        let cur = new Date(s + 'T00:00:00');
+        const end = new Date(e + 'T00:00:00');
+        while (cur <= end) {
+          const iso = cur.toISOString().slice(0, 10);
+          if (cur.getDay() !== 0) {
+            addDateInfo(iso, item);
+          } else {
+            addDateInfo(iso, {
+              sec: item.sec,
+              date: iso,
+              dateBn: iso,
+              dow: 'রবিবার',
+              name: item.name + ' (রবিবার)',
+              days: 0,
+              cat: 'sunday',
+              note: 'অবকাশের মধ্যবর্তী রবিবার'
+            });
+          }
+          cur.setDate(cur.getDate() + 1);
+        }
+      } else {
+        addDateInfo(item.date, item);
+      }
+    });
+
+    // =========================================================================
+    // 2. BUDGET TOUR PLAN DATA (Calibrated for WBBSE 2027 & Kolkata Train/Bus)
+    // =========================================================================
+    const BUDGET_TOURS = [
+      {
+        id: 't1',
+        badge: '🏆 বছরের সেরা মেগা অবকাশ',
+        spellTitle: 'পূজাবকাশ (দফা ১): ২ অক্টো (শনি) – ১৭ অক্টো (রবি)',
+        daysText: 'টানা ১৬ দিন',
+        extraLeave: '০ অতিরিক্ত ছুটি! (গান্ধী জয়ন্তী + আবশ্যিক পূজাবকাশ)',
+        tier: 'grand',
+        options: [
+          {
+            name: 'উত্তরাখণ্ড বাজেট সার্কিট (হরিদ্বার – ঋষিকেশ – মুসৌরি – নৈনিতাল)',
+            region: 'উত্তর ভারত • গঙ্গা ও হিমালয়',
+            transit: 'হাওড়া → হরিদ্বার (12369 কুম্ভ / 12327 উপাসনা / 13009 দুন এক্সপ্রেস, ~২৭ ঘণ্টা)',
+            minCost: 10500,
+            maxCost: 13500,
+            breakdown: { train: '₹১,৪০০ (SL) / ₹৩,২০০ (3E)', hotel: '₹৪,৫০০ (শেয়ার্ড/হলিডে হোম)', food: '₹২,৫০০', local: '₹২,১০০ (বাস/শেয়ার্ড ট্যাক্সি)' },
+            itinerary: [
+              'দিন ১–২: ২ অক্টো দুপুরে/রাতে হাওড়া থেকে ট্রেন; ৩ অক্টো হরিদ্বার পৌঁছে সন্ধ্যায় হর কি পৌড়ি আরতি।',
+              'দিন ৩–৪: ঋষিকেশ — রাম ঝুলা, জানকী সেতু, বিটলস আশ্রম ও কম খরচে গঙ্গা রাফটিং।',
+              'দিন ৫–৬: সরকারি বাসে মুসৌরি (কেম্পটি ফলস, গান হিল, মল রোড ও ল্যান্ডাউর)।',
+              'দিন ৭–৯: নৈনিতাল যাত্রা; নৈনি লেক, ভীমতাল, সাততাল, নওকুচিয়াতাল ও কৌসানি।',
+              'দিন ১০–১২: কাঠগোদাম/হরিদ্বার থেকে ফিরতি ট্রেনে কলকাতা প্রত্যাবর্তন (হাতে আরও ৩–৪ দিন বিশ্রাম!)।'
+            ]
+          },
+          {
+            name: 'রাজস্থান বাজেট গ্র্যান্ড ট্যুর (জয়পুর – পুষ্কর – উদয়পুর – চিতোরগড়)',
+            region: 'পশ্চিম ভারত • দুর্গ, হ্রদ ও সংস্কৃতি',
+            transit: 'শিয়ালদহ 12987 আজমের SF / হাওড়া 12307 যোধপুর এক্সপ্রেস (~২৪ ঘণ্টা)',
+            minCost: 12000,
+            maxCost: 15500,
+            breakdown: { train: '₹১,৫০০ (SL) / ₹৩,৫০০ (3E)', hotel: '₹৫,০০০ (বাজেট গেস্টহাউস)', food: '₹৩,০০০', local: '₹২,৫০০ (RSRTC বাস/অটো)' },
+            itinerary: [
+              'দিন ১–২: ২ অক্টো রাতে শিয়ালদহ/হাওড়া থেকে ট্রেন; ৩ অক্টো রাতে জয়পুর পৌঁছানো।',
+              'দিন ৩–৪: জয়পুর — আম্বের ফোর্ট, হাওয়া মহল, জল মহল, সিটি প্যালেস ও যন্তরমন্তর।',
+              'দিন ৫–৬: আজমের শরিফ ও পুষ্কর (ব্রহ্মা মন্দির ও পুষ্কর লেক)।',
+              'দিন ৭–৯: ট্রেনে উদয়পুর — পিচোলা লেক, সিটি প্যালেস, সজ্জনগড় ও চিতোরগড় দুর্গ।',
+              'দিন ১০–১২: জয়পুর/আজমের হয়ে ফিরতি ট্রেনে কলকাতায় ফেরা।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't2',
+        badge: '🔥 বিনা ছুটিতে ৯ দিন',
+        spellTitle: 'পূজাবকাশ (দফা ২): ২৮ অক্টো (বৃহঃ) – ৫ নভে (শুক্র)',
+        daysText: 'টানা ৯ দিন',
+        extraLeave: '০ অতিরিক্ত ছুটি! (আবশ্যিক পূজাবকাশ ৮ দিন + ৩১ অক্টো রবি)',
+        tier: 'mid',
+        options: [
+          {
+            name: 'উত্তর সিকিম ও গ্যাংটক বাজেট প্যাক (লাচুং – ইয়ুমথাং – ছাঙ্গু)',
+            region: 'পূর্ব হিমালয় • কাঞ্চনজঙ্ঘা ও বরফ',
+            transit: 'শিয়ালদহ 12343 দার্জিলিং মেল / 12377 পদাতিক (NJP ~১০ ঘণ্টা)',
+            minCost: 9500,
+            maxCost: 12000,
+            breakdown: { train: '₹৯০০ (SL) / ₹২,০০০ (3E)', hotel: '₹৩,৮০০ (হোমস্টে, খাওয়াসহ)', food: '₹১,৮০০', local: '₹৩,০০০ (শেয়ার্ড সুমো প্যাক)' },
+            itinerary: [
+              'দিন ১: ২৭ অক্টো রাতে শিয়ালদহ থেকে NJP; ২৮ অক্টো দুপুরে শেয়ার্ড গাড়িতে গ্যাংটক।',
+              'দিন ২: ছাঙ্গু লেক ও বাবা মন্দির (শেয়ার্ড ট্যুর)।',
+              'দিন ৩–৪: লাচুং, ইয়ুমথাং ভ্যালি ও জিরো পয়েন্ট (২ রাত ৩ দিনের বাজেট শেয়ার্ড প্যাকেজ)।',
+              'দিন ৫: গ্যাংটক লোকাল মনাস্ট্রি ও এম.জি. মার্গ।',
+              'দিন ৬: NJP থেকে রাতের ট্রেনে কলকাতা (বা আরও ২ দিন পেলিং জুড়ে নিতে পারেন)।'
+            ]
+          },
+          {
+            name: 'ভাইজ্যাগ – আরাকু ভ্যালি – ল্যাম্বসিংহি (অন্ধ্রপ্রদেশ)',
+            region: 'দক্ষিণ-পূর্ব ভারত • কফি ভ্যালি ও সমুদ্র',
+            transit: 'শালিমার 12841 করমণ্ডল / হাওড়া 12703 ফলকনুমা (~১৩.৫ ঘণ্টা)',
+            minCost: 7500,
+            maxCost: 10000,
+            breakdown: { train: '₹১,০০০ (SL) / ₹২,৪০০ (3E)', hotel: '₹৩,০০০ (APTDCL/বাজেট হোটেল)', food: '₹২,০০০', local: '₹১,৫০০ (ট্রেন/সরকারি বাস)' },
+            itinerary: [
+              'দিন ১: ২৭ অক্টো বিকেলে ট্রেন; ২৮ অক্টো ভোরে বিশাখাপত্তনম পৌঁছে আরাকু ভ্যালি প্যাসেঞ্জার/ভিস্টাডোম।',
+              'দিন ২–৩: বোররা গুহা, কফি মিউজিয়াম, চপারাই ওয়াটারফলস ও ল্যাম্বসিংহি (অন্ধ্রের কাশ্মীর)।',
+              'দিন ৪–৫: ভাইজ্যাগ ফিরে কৈলাসগিরি, সাবমেরিন মিউজিয়াম, আর.কে. বিচ ও ঋষিকোন্ডা বিচ।',
+              'দিন ৬: সীমাচলম মন্দির দেখে ফিরতি ট্রেনে কলকাতা।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't3',
+        badge: '☀️ গ্রীষ্মাবকাশ (বিদ্যালয়ের সিদ্ধান্তে)',
+        spellTitle: 'গ্রীষ্মাবকাশ: মে–জুন (১৪ দিন রবিবার বাদে = ১৬ দিন)',
+        daysText: 'টানা ১৬ দিন (বা ২ দফায়)',
+        extraLeave: '০ অতিরিক্ত ছুটি! (অঞ্চলভিত্তিক স্কুলের ছুটি + বকরিদ/বুদ্ধ পূর্ণিমা)',
+        tier: 'mid',
+        options: [
+          {
+            name: 'দার্জিলিং ও অফবিট কালিম্পং (সিটং – লামাহাটা – রিশপ – লাভা)',
+            region: 'উত্তরবঙ্গ • হোমস্টে ও ঠাণ্ডা পাহাড়',
+            transit: 'শিয়ালদহ রাতের ট্রেন (NJP ~১০ ঘণ্টা) অথবা ধর্মতলা NBSTC/ভলভো বাস',
+            minCost: 7500,
+            maxCost: 10500,
+            breakdown: { train: '₹৯০০ (SL) / ₹১,৮০০ (বাস)', hotel: '₹৪,২০০ (হোমস্টে থাকা+খাওয়া)', food: '₹৮০০ (অতিরিক্ত)', local: '₹১,৬০০ (শেয়ার্ড গাড়ি)' },
+            itinerary: [
+              'দিন ১–২: NJP থেকে সিটং ও লামাহাটা পাইন ফরেস্ট (কম খরচে অর্গানিক হোমস্টে)।',
+              'দিন ৩–৪: দার্জিলিং মল রোড, টাইগার হিল, বাতাসিয়া লুপ ও মিরিক লেক।',
+              'দিন ৫–৬: কালিম্পং হয়ে লাভা মনাস্ট্রি ও রিশপ (কাঞ্চনজঙ্ঘা ভিউ)।',
+              'দিন ৭: NJP থেকে রাতের ট্রেনে কলকাতা।'
+            ]
+          },
+          {
+            name: 'শিমলা – মানালি – কসোল বাজেট হিমাচল (যদি ১০+ দিন টানা ছুটি থাকে)',
+            region: 'উত্তর ভারত • উচ্চ হিমালয় ও বরফ',
+            transit: 'হাওড়া 12311 নেতাজি এক্সপ্রেস (কালকা ~২৯ ঘণ্টা) + HRTC সরকারি বাস',
+            minCost: 13000,
+            maxCost: 17000,
+            breakdown: { train: '₹১,৬০০ (SL) / ₹৩,৭০০ (3E)', hotel: '₹৫,৫০০ (বাজেট হোটেল/হোস্টেল)', food: '₹৩,২০০', local: '₹২,৭০০ (HRTC বাস ও শেয়ার্ড)' },
+            itinerary: [
+              'দিন ১–২: হাওড়া থেকে নেতাজি এক্সপ্রেসে কালকা; টয় ট্রেন/বাসে শিমলা।',
+              'দিন ৩–৪: শিমলা, কুফরি ও সরকারি বাসে মানালি যাত্রা।',
+              'দিন ৫–৭: মানালি (হিড়িম্বা, ওল্ড মানালি), সোলাং ভ্যালি, অটল টানেল ও সিসু।',
+              'দিন ৮–১০: কসোল ও মণিকরণ হয়ে চণ্ডীগড়/কালকা থেকে ফিরতি নেতাজি এক্সপ্রেস।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't4',
+        badge: '❄️ বিনা ছুটিতে ৭ দিন',
+        spellTitle: 'শীতাবকাশ: ২৫ ডিসে (শনি) – ৩১ ডিসে (শুক্র)',
+        daysText: 'টানা ৭ দিন',
+        extraLeave: '০ অতিরিক্ত ছুটি! (বড়দিন + রবি + ৫ দিন আবশ্যিক শীতাবকাশ)',
+        tier: 'mid',
+        options: [
+          {
+            name: 'ওড়িশা শীতকালীন গ্র্যান্ড বাজেট (পুরী – চিল্কা – গোপালপুর – দারিংবাড়ি)',
+            region: 'পূর্ব ভারত • সমুদ্র, লেক ও পাহাড়',
+            transit: 'হাওড়া 12837 পুরী SF / 12703 ফলকনুমা (ব্রহ্মপুর ~৯ ঘণ্টা)',
+            minCost: 7000,
+            maxCost: 9500,
+            breakdown: { train: '₹৭৫০ (SL) / ₹১,৬০০ (3E)', hotel: '₹৩,২০০ (বাজেট হোটেল/হলিডে হোম)', food: '₹১,৮০০', local: '₹১,২৫০ (বাস/শেয়ার্ড অটো)' },
+            itinerary: [
+              'দিন ১–২: ব্রহ্মপুর নেমে দারিংবাড়ি (ওড়িশার কাশ্মীর) — পাইন বন, কফি গার্ডেন ও ঝর্ণা।',
+              'দিন ৩: তপ্তপানি উষ্ণ প্রস্রবণ হয়ে গোপালপুর-অন-সি নির্জন সৈকত।',
+              'দিন ৪–৫: রম্ভা চিল্কায় পরিযায়ী পাখি দেখে পুরী; জগন্নাথ মন্দির ও সমুদ্রস্নান।',
+              'দিন ৬: কোণার্ক সূর্য মন্দির ও চন্দ্রভাগা বিচ ঘুরে রাতের ট্রেনে ৩১ ডিসে সকালে হাওড়া।'
+            ]
+          },
+          {
+            name: 'পশ্চিম ও পূর্ব সিকিম বাজেট কম্বো (পেলিং – রাবাংলা – জুলুক)',
+            region: 'পূর্ব হিমালয় • শীতের ঝকঝকে কাঞ্চনজঙ্ঘা',
+            transit: 'শিয়ালদহ রাতের ট্রেন (NJP ~১০ ঘণ্টা)',
+            minCost: 8500,
+            maxCost: 11500,
+            breakdown: { train: '₹৯০০ (SL)', hotel: '₹৩,৮০০ (হোমস্টে)', food: '₹১,৫০০', local: '₹২,৩০০ (শেয়ার্ড গাড়ি)' },
+            itinerary: [
+              'দিন ১–২: NJP থেকে পেলিং; স্কাইওয়াক, পেমায়াংৎসে মনাস্ট্রি ও খেচেওপালরি লেক।',
+              'দিন ৩: রাবাংলা বুদ্ধ পার্ক ও নামচি চারধাম।',
+              'দিন ৪–৫: আরিতার ও জুলুক সিল্ক রুট (থাম্বি ভিউ পয়েন্টে সূর্যোদয় ও বরফের সম্ভাবনা)।',
+              'দিন ৬: রিশিখোলা হয়ে NJP থেকে রাতের ট্রেনে কলকাতা।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't5',
+        badge: '🌸 বসন্ত স্পেল (২ দিন CL)',
+        spellTitle: 'দোলযাত্রা ও গুড ফ্রাইডে: ২১ মার্চ (রবি) – ২৬ মার্চ (শুক্র)',
+        daysText: 'টানা ৬ দিন',
+        extraLeave: '২ দিন CL (২৪ মার্চ বুধ ও ২৫ মার্চ বৃহঃ)',
+        tier: 'mid',
+        options: [
+          {
+            name: 'মেঘালয় বাজেট ট্রিপ (শিলং – চেরাপুঞ্জি – মাওলিনং – ডাউকি)',
+            region: 'উত্তর-পূর্ব ভারত • পাহাড় ও স্বচ্ছ নদী',
+            transit: 'হাওড়া 12345 সরাইঘাট এক্সপ্রেস (১৭.৫ ঘণ্টা) বা 27575 বন্দে ভারত স্লিপার (১৪ ঘণ্টা)',
+            minCost: 9000,
+            maxCost: 11800,
+            breakdown: { train: '₹১,২০০ (SL) / ₹৩,০০০ (3E)', hotel: '₹৩,৫০০ (হোমস্টে/বাজেট লজ)', food: '₹২,০০০', local: '₹২,৩০০ (MTDC বাস/শেয়ার্ড সুমো)' },
+            itinerary: [
+              'দিন ১: ২০ মার্চ সন্ধ্যায় হাওড়া থেকে ট্রেন; ২১ মার্চ গুয়াহাটি নেমে শেয়ার্ড সুমোতে শিলং।',
+              'দিন ২: ডাউকি স্বচ্ছ নদী (বোটিং) ও মাওলিনং গ্রাম।',
+              'দিন ৩–৪: চেরাপুঞ্জির নোহকালিকাই ফলস, মাওসমাই গুহা ও লিভিং রুট ব্রিজ।',
+              'দিন ৫–৬: কামাখ্যা দর্শন করে ফিরতি সরাইঘাট এক্সপ্রেসে কলকাতা।'
+            ]
+          },
+          {
+            name: 'বারাণসী – সারনাথ – অযোধ্যা বাজেট তীর্থ ও ঐতিহ্য',
+            region: 'উত্তর ভারত • গঙ্গা ও মন্দির নগরী',
+            transit: 'হাওড়া 12333 বিভূতি এক্সপ্রেস / 13005 পাঞ্জাব মেল (~১৩.৫ ঘণ্টা)',
+            minCost: 7000,
+            maxCost: 9500,
+            breakdown: { train: '₹৯০০ (SL) / ₹২,১০০ (3E)', hotel: '₹২,৮০০ (ধর্মশালা/গেস্টহাউস)', food: '₹১,৮০০', local: '₹১,৫০০ (ই-রিকশা/লোকাল ট্রেন)' },
+            itinerary: [
+              'দিন ১: ২০ মার্চ রাতে হাওড়া থেকে বিভূতি এক্সপ্রেস; ২১ মার্চ সকালে বারাণসী।',
+              'দিন ২: কাশী বিশ্বনাথ, গঙ্গা নৌকাবিহার, সারনাথ ও সন্ধ্যা আরতি।',
+              'দিন ৩–৪: ট্রেনে অযোধ্যা — রাম জন্মভূমি, হনুমানগড়ী ও সরযূ আরতি।',
+              'দিন ৫: বারাণসী ফিরে রাতের ট্রেনে কলকাতা।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't6',
+        badge: '🌿 নববর্ষ স্পেল (২ দিন CL)',
+        spellTitle: 'বাংলা নববর্ষ ও মহাবীর জয়ন্তী: ১৪ এপ্রিল (বুধ) – ১৯ এপ্রিল (সোম)',
+        daysText: 'টানা ৬ দিন',
+        extraLeave: '২ দিন CL (১৬ এপ্রিল শুক্র ও ১৭ এপ্রিল শনি)',
+        tier: 'mid',
+        options: [
+          {
+            name: 'ডুয়ার্স ও কালিম্পং বাজেট জঙ্গল-পাহাড় (গরুমারা – ঝালং – বিন্দু – লাভা)',
+            region: 'উত্তরবঙ্গ • জঙ্গল সাফারি ও চা বাগান',
+            transit: 'শিয়ালদহ 13149 কাঞ্চনকন্যা এক্সপ্রেস (নিউ মাল জংশন ~১১ ঘণ্টা)',
+            minCost: 6500,
+            maxCost: 9000,
+            breakdown: { train: '₹৮০০ (SL)', hotel: '₹৩,২০০ (হোমস্টে/রিসর্ট)', food: '₹১,২০০', local: '₹১,৩০০ (সাফারি ও শেয়ার্ড)' },
+            itinerary: [
+              'দিন ১–২: নিউ মাল জংশন নেমে লাটাগুড়ি/মূর্তি; গরুমারা জিপ সাফারি ও চাপরামারি।',
+              'দিন ৩: ঝালং, বিন্দু, সামসিং ও সুনতালেখোলা।',
+              'দিন ৪–৫: লাভা ও রিশপ (গরম থেকে স্বস্তি)।',
+              'দিন ৬: NJP/নিউ মাল থেকে রাতের ট্রেনে কলকাতা।'
+            ]
+          },
+          {
+            name: 'বুদ্ধগয়া – রাজগীর – নালন্দা – দেওঘর বাজেট সার্কিট',
+            region: 'বিহার–ঝাড়খণ্ড • ইতিহাস ও রোপওয়ে',
+            transit: 'হাওড়া 12311 নেতাজি / 12307 যোধপুর এক্সপ্রেস (গয়া ~৭ ঘণ্টা)',
+            minCost: 5500,
+            maxCost: 7800,
+            breakdown: { train: '₹৬৫০ (SL)', hotel: '₹২,২০০', food: '₹১,৫০০', local: '₹১,১৫০ (বাস/অটো)' },
+            itinerary: [
+              'দিন ১–২: বুদ্ধগয়া মহাবোধি মন্দির ও বিভিন্ন দেশের মনাস্ট্রি।',
+              'দিন ৩–৪: রাজগীর গ্লাস ব্রিজ, রোপওয়ে, নালন্দা বিশ্ববিদ্যালয় ও পাওয়াপুরী।',
+              'দিন ৫: দেওঘর (বাবা বৈদ্যনাথ ধাম ও ত্রিকূট পাহাড়) ঘুরে জসিডিহ থেকে হাওড়া।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't7',
+        badge: '💰 সুপার বাজেট (১ দিন CL)',
+        spellTitle: 'ইংরেজি নববর্ষ স্পেল: ১ জানু (শুক্র) – ৩ জানু (রবি)',
+        daysText: 'টানা ৩ দিন',
+        extraLeave: '১ দিন CL (২ জানু শনি)',
+        tier: 'low',
+        options: [
+          {
+            name: 'শান্তিনিকেতন – কঙ্কালীতলা – ম্যাসাঞ্জোর (সস্তায় শীতের আমেজ)',
+            region: 'বীরভূম–ঝাড়খণ্ড • সংস্কৃতি ও ড্যাম',
+            transit: 'হাওড়া শান্তিনিকেতন / গণদেবতা এক্সপ্রেস (২.৫–৩ ঘণ্টা) বা ধর্মতলা SBSTC বাস',
+            minCost: 3500,
+            maxCost: 5000,
+            breakdown: { train: '₹২৫০ (যাতায়াত)', hotel: '₹১,৬০০ (লজ/হোমস্টে)', food: '₹৯০০', local: '₹৭৫০ (টোটো/বাস)' },
+            itinerary: [
+              'দিন ১: সকালে বোলপুর পৌঁছে বিশ্বভারতী, রবীন্দ্র ভবন ও বিকেলে সোনাঝুরি খোয়াই হাট।',
+              'দিন ২: কঙ্কালীতলা সতীপীঠ হয়ে ম্যাসাঞ্জোর ড্যাম ও বক্রেশ্বর উষ্ণ প্রস্রবণ।',
+              'দিন ৩: সৃজনী শিল্পগ্রাম ও বল্লভপুর ডিয়ার পার্ক ঘুরে বিকেলের ট্রেনে কলকাতা।'
+            ]
+          },
+          {
+            name: 'সুন্দরবন বাজেট ম্যানগ্রোভ বোট ট্যুর (গদখালি – সজনেখালি – দোবাঁকি)',
+            region: 'দক্ষিণ ২৪ পরগনা • ইউনেস্কো ম্যানগ্রোভ',
+            transit: 'শিয়ালদহ দক্ষিণ → ক্যানিং লোকাল (১.৫ ঘণ্টা, ভাড়া ₹১৫!) + অটো',
+            minCost: 3800,
+            maxCost: 5200,
+            breakdown: { train: '₹২০০ (লোকাল+অটো)', hotel: '₹৩,৬০০ (২ রাত ৩ দিন ফুল প্যাকেজ থাকা-খাওয়া-বোট)', food: 'প্যাকেজে অন্তর্ভুক্ত', local: 'প্যাকেজে অন্তর্ভুক্ত' },
+            itinerary: [
+              'দিন ১: ক্যানিং হয়ে গদখালি; বোটে গোসাবা (হ্যামিলটন বাংলো) ও পাখিরালয় দ্বীপ।',
+              'দিন ২: সারাদিন বোট সাফারি — সজনেখালি, সুধন্যখালি ও দোবাঁকি ক্যানোপি ওয়াক।',
+              'দিন ৩: গ্রাম ভ্রমণ ও ঝড়খালি ঘুরে বিকালে ক্যানিং লোকাল ধরে কলকাতা।'
+            ]
+          }
+        ]
+      },
+      {
+        id: 't8',
+        badge: '💰 সুপার বাজেট (১ দিন CL)',
+        spellTitle: 'বিশ্বকর্মা পূজা স্পেল: ১৭ সেপ্টে (শুক্র) – ১৯ সেপ্টে (রবি)',
+        daysText: 'টানা ৩ দিন',
+        extraLeave: '১ দিন CL (১৮ সেপ্টে শনি)',
+        tier: 'low',
+        options: [
+          {
+            name: 'পুরুলিয়া অযোধ্যা পাহাড় ও মুকুটমণিপুর (কাশফুল ও ঝর্ণা)',
+            region: 'রাঢ় বাংলা • পাহাড় ও ড্যাম',
+            transit: 'হাওড়া 12883 রূপসী বাংলা এক্সপ্রেস (০৬:২৫→১১:৫০, ৫.৫ ঘণ্টা) বা SBSTC বাস',
+            minCost: 3800,
+            maxCost: 5400,
+            breakdown: { train: '₹৩৫০ (2S)', hotel: '₹১,৬০০ (যুব আবাস/হোমস্টে)', food: '₹৯৫০', local: '₹৯০০ (শেয়ার্ড গাড়ি)' },
+            itinerary: [
+              'দিন ১: পুরুলিয়া নেমে অযোধ্যা হিলটপ; আপার-লোয়ার ড্যাম, মার্বেল লেক ও বামনি ফলস।',
+              'দিন ২: চড়িদা ছৌ মুখোশ গ্রাম ও মুরগুমা ড্যাম হয়ে মুকুটমণিপুর কংসাবতী বাঁধ।',
+              'দিন ৩: বিষ্ণুপুরের টেরাকোটা মন্দির ঘুরে বিকেলের ট্রেনে হাওড়া।'
+            ]
+          },
+          {
+            name: 'চাঁদিপুর – পঞ্চলিঙ্গেশ্বর – তালসারি (ওড়িশা বাজেট সি-বিচ)',
+            region: 'পূর্ব ভারত • ভ্যানিশিং বিচ ও পাহাড়',
+            transit: 'হাওড়া 12821 ধৌলি এক্সপ্রেস (বালেশ্বর মাত্র ৩.৫ ঘণ্টা)',
+            minCost: 4000,
+            maxCost: 5600,
+            breakdown: { train: '₹৩৫০ (2S)', hotel: '₹১,৮০০ (OTDC/বাজেট লজ)', food: '₹১,০০০', local: '₹৮৫০ (অটো)' },
+            itinerary: [
+              'দিন ১: সকালে বালেশ্বর নেমে চাঁদিপুর সমুদ্র সৈকতে ভাটার সময় হাঁটা ও সি-ফুড।',
+              'দিন ২: পঞ্চলিঙ্গেশ্বর পাহাড়, নীলগিরি রাজবাড়ি ও দেবকুণ্ড ঝর্ণা।',
+              'দিন ৩: তালসারি ও উদয়পুর বিচ ঘুরে বিকেলে দিঘা বা বালেশ্বর থেকে কলকাতা।'
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & HELPERS
+    // =========================================================================
+    const state = {
+      activeTab: 'summary',
+      summaryCat: 'all',
+      calFilter: 'all',
+      tourTier: 'all',
+      pax: 1,
+      expandAllTours: false,
+      selectedTourOpt: {},
+      expandedTours: new Set(['t1', 't2'])
+    };
+
+    function toBn(num) {
+      const d = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return String(num).replace(/\d/g, ch => d[Number(ch)]);
+    }
+
+    function formatINR(num) {
+      return '₹' + toBn(num.toLocaleString('en-IN'));
+    }
+
+    function catBadge(cat) {
+      const map = {
+        general: { label: 'সাধারণ ছুটি (আসলেই ছুটি)', cls: 'bg-emerald-100 text-emerald-900 border-emerald-300' },
+        mandatory: { label: 'আবশ্যিক অবকাশ (আসলেই ছুটি)', cls: 'bg-purple-100 text-purple-900 border-purple-300' },
+        school: { label: 'বিদ্যালয়ের হাতে (আসলেই ছুটি)', cls: 'bg-sky-100 text-sky-900 border-sky-300' },
+        observance: { label: 'ছুটি অথচ বিদ্যালয়ে পালনীয়', cls: 'bg-amber-100 text-amber-950 border-amber-400' },
+        sunday: { label: 'রবিবারে পড়া (গণনায় বাদ)', cls: 'bg-slate-100 text-slate-700 border-slate-300' },
+        sectional: { label: 'সম্প্রদায়গত / আঞ্চলিক ছুটি', cls: 'bg-rose-100 text-rose-900 border-rose-300' }
+      };
+      const info = map[cat] || map.general;
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${info.cls}">${info.label}</span>`;
+    }
+
+    // =========================================================================
+    // 4. RENDER TAB 1: SUMMARY TABLE
+    // =========================================================================
+    function renderSummaryTable() {
+      const tbody = document.getElementById('summaryTableBody');
+      const cardList = document.getElementById('summaryCardList');
+      const filtered = HOLIDAY_ITEMS.filter(item => state.summaryCat === 'all' || item.cat === state.summaryCat);
+      tbody.innerHTML = filtered.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="px-4 py-2.5 text-xs font-bold text-slate-500 whitespace-nowrap">${item.sec}</td>
+          <td class="px-4 py-2.5 whitespace-nowrap">
+            <div class="font-semibold text-slate-900">${item.dateBn}</div>
+            <div class="text-[11px] text-slate-500">${item.dow}</div>
+          </td>
+          <td class="px-4 py-2.5 font-semibold text-slate-800">${item.name}</td>
+          <td class="px-3 py-2.5 text-center font-bold ${item.days > 0 ? 'text-teal-800' : 'text-slate-400'}">
+            ${item.days > 0 ? toBn(item.days) + ' দিন' : '—'}
+          </td>
+          <td class="px-4 py-2.5">
+            <div class="mb-1">${catBadge(item.cat)}</div>
+            <div class="text-xs text-slate-600">${item.note}</div>
+          </td>
+        </tr>
+      `).join('');
+      if (cardList) {
+        cardList.innerHTML = filtered.map(item => `
+          <div class="p-3.5 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold text-slate-500">${item.sec} • ${item.dateBn} (${item.dow})</div>
+                <div class="font-bold text-sm text-slate-900 leading-snug mt-0.5">${item.name}</div>
+              </div>
+              <span class="shrink-0 px-2 py-0.5 rounded-lg text-xs font-bold ${item.days > 0 ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-slate-100 text-slate-500'}">
+                ${item.days > 0 ? toBn(item.days) + ' দিন' : '—'}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+              ${catBadge(item.cat)}
+              <span class="text-[11px] text-slate-600 leading-snug">${item.note}</span>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. RENDER TAB 2: 12-MONTH CALENDAR VIEW (2027)
+    // =========================================================================
+    const BN_MONTHS = [
+      'জানুয়ারি ২০২৭', 'ফেব্রুয়ারি ২০২৭', 'মার্চ ২০২৭', 'এপ্রিল ২০২৭',
+      'মে ২০২৭', 'জুন ২০২৭', 'জুলাই ২০২৭', 'আগস্ট ২০২৭',
+      'সেপ্টেম্বর ২০২৭', 'অক্টোবর ২০২৭', 'নভেম্বর ২০২৭', 'ডিসেম্বর ২০২৭'
+    ];
+    const BN_DOW_SHORT = ['রবি', 'সোম', 'মঙ্গল', 'বুধ', 'বৃহঃ', 'শুক্র', 'শনি'];
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      let html = '';
+
+      for (let m = 0; m < 12; m++) {
+        const firstDay = new Date(2027, m, 1).getDay();
+        const daysInMonth = new Date(2027, m + 1, 0).getDate();
+        const monthEvents = [];
+
+        let cellsHtml = '';
+        for (let b = 0; b < firstDay; b++) {
+          cellsHtml += `<div class="h-10 sm:h-8"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const mm = String(m + 1).padStart(2, '0');
+          const dd = String(d).padStart(2, '0');
+          const iso = `2027-${mm}-${dd}`;
+          const dow = new Date(2027, m, d).getDay();
+          const entries = DATE_MAP[iso] || [];
+
+          // Determine primary visual category for cell
+          let primary = entries[0] || null;
+          if (entries.length > 1) {
+            primary = entries.find(e => e.cat === 'observance') || entries.find(e => e.cat === 'mandatory') || entries[0];
+          }
+
+          const matchesFilter = !primary || state.calFilter === 'all' || primary.cat === state.calFilter;
+
+          let cellCls = 'text-slate-700 bg-white';
+          let clickable = false;
+
+          if (primary && matchesFilter) {
+            clickable = true;
+            if (primary.cat === 'general') cellCls = 'bg-emerald-500 text-white font-bold shadow-xs';
+            else if (primary.cat === 'mandatory') cellCls = 'bg-purple-600 text-white font-bold shadow-xs';
+            else if (primary.cat === 'observance') cellCls = 'bg-amber-400 text-slate-950 font-bold border border-amber-600';
+            else if (primary.cat === 'sectional') cellCls = 'bg-rose-500 text-white font-bold';
+            else if (primary.cat === 'sunday') cellCls = 'bg-sky-200 text-sky-950 font-bold border border-sky-400';
+
+            // Add concise list item for month footer (collapse consecutive vacation days)
+            if (primary.cat !== 'mandatory' || d === 4 || d === 28 || (m === 11 && d === 27)) {
+              monthEvents.push({ d, primary });
+            }
+          } else if (dow === 0) {
+            cellCls = 'bg-sky-50 text-sky-700 font-semibold';
+          } else if (primary && !matchesFilter) {
+            cellCls = 'bg-slate-100 text-slate-400';
+          }
+
+          cellsHtml += `
+            <button
+              type="button"
+              ${clickable ? `data-iso="${iso}" data-clickable="true"` : 'disabled'}
+              class="cal-cell h-10 sm:h-8 rounded-lg text-sm sm:text-xs flex items-center justify-center relative ${cellCls} ${clickable ? 'cursor-pointer' : 'cursor-default'}"
+              title="${primary ? primary.name + ' — ' + primary.note : ''}"
+            >
+              ${toBn(d)}
+            </button>
+          `;
+        }
+
+        // Build month-bottom holiday list
+        const eventListHtml = monthEvents.length > 0
+          ? monthEvents.map(({ d, primary }) => {
+              const dotCls = primary.cat === 'general' ? 'bg-emerald-500'
+                : primary.cat === 'mandatory' ? 'bg-purple-600'
+                : primary.cat === 'observance' ? 'bg-amber-500'
+                : primary.cat === 'sectional' ? 'bg-rose-500'
+                : 'bg-sky-500';
+              const dateLabel = primary.cat === 'mandatory' ? primary.dateBn : `${toBn(d)} তাং`;
+              return `
+                <li class="flex items-start gap-1.5 text-[11px] leading-snug text-slate-700">
+                  <span class="w-2 h-2 rounded-full ${dotCls} shrink-0 mt-1"></span>
+                  <span><strong>${dateLabel}:</strong> ${primary.name} <span class="text-slate-500">(${primary.cat === 'observance' ? 'পালনীয়' : primary.cat === 'mandatory' ? 'আবশ্যিক' : primary.cat === 'sectional' ? 'সম্প্রদায়গত' : primary.cat === 'sunday' ? 'রবিবার' : 'ছুটি'})</span></span>
+                </li>
+              `;
+            }).join('')
+          : `<li class="text-[11px] text-slate-400 italic">${m === 4 || m === 5 ? 'এই মাসে অঞ্চলভিত্তিক গ্রীষ্মাবকাশ (১৪ দিন) প্রযোজ্য।' : 'নির্বাচিত ফিল্টারে কোনো নির্দিষ্ট তারিখ নেই।'}</li>`;
+
+        html += `
+          <div class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between">
+              <span class="font-bold text-sm">${BN_MONTHS[m]}</span>
+              <span class="text-[11px] text-teal-300 font-semibold">${m < 4 ? 'পর্ব ১' : m < 8 ? 'পর্ব ২' : 'পর্ব ৩'}</span>
+            </div>
+            <div class="p-3">
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-500 mb-1.5">
+                ${BN_DOW_SHORT.map((dn, idx) => `<div class="${idx === 0 ? 'text-sky-700' : ''}">${dn}</div>`).join('')}
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${cellsHtml}
+              </div>
+            </div>
+            <div class="px-3.5 py-2.5 bg-slate-50 border-t border-slate-100 mt-auto">
+              <ul class="space-y-1">
+                ${eventListHtml}
+              </ul>
+            </div>
+          </div>
+        `;
+      }
+
+      grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 6. RENDER TAB 3: BUDGET TOUR PLAN
+    // =========================================================================
+    function renderTours() {
+      const container = document.getElementById('tourCardsContainer');
+      const filtered = BUDGET_TOURS.filter(t => state.tourTier === 'all' || t.tier === state.tourTier);
+
+      container.innerHTML = filtered.map(tour => {
+        const optIdx = state.selectedTourOpt[tour.id] || 0;
+        const opt = tour.options[optIdx];
+        const isExpanded = state.expandAllTours || state.expandedTours.has(tour.id);
+        const pax = state.pax;
+        const totalMin = opt.minCost * pax;
+        const totalMax = opt.maxCost * pax;
+
+        const tabsHtml = tour.options.map((o, i) => `
+          <button
+            type="button"
+            data-taction="switch-opt"
+            data-tid="${tour.id}"
+            data-idx="${i}"
+            class="w-full sm:w-auto text-left sm:text-center min-h-[40px] px-3 py-2 sm:py-1.5 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+              i === optIdx
+                ? 'bg-teal-700 text-white border-teal-700 shadow-xs'
+                : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+            }"
+          >
+            অপশন ${toBn(i + 1)}: ${o.name.split('(')[0].trim()}
+          </button>
+        `).join('');
+
+        return `
+          <article class="print-card bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 sm:p-5 bg-gradient-to-r from-teal-50/70 via-white to-amber-50/50 border-b border-slate-100">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-slate-950">${tour.badge}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-900">${tour.extraLeave}</span>
+                  </div>
+                  <h3 class="text-lg font-bold text-slate-900">${tour.spellTitle}</h3>
+                </div>
+                <div class="text-left sm:text-right shrink-0">
+                  <div class="text-xl font-bold text-teal-800">${tour.daysText}</div>
+                  <div class="text-xs font-bold text-amber-800 bg-amber-100/80 px-2.5 py-1 rounded-lg inline-block mt-1">
+                    ${pax === 1 ? 'জনপ্রতি বাজেট:' : `${toBn(pax)} জনের মোট বাজেট:`} ${formatINR(totalMin)} – ${formatINR(totalMax)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 space-y-4">
+              <div class="no-print flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-2">${tabsHtml}</div>
+                <button
+                  type="button"
+                  data-taction="toggle-itinerary"
+                  data-tid="${tour.id}"
+                  class="text-xs font-bold text-teal-700 hover:text-teal-900 underline underline-offset-2 cursor-pointer"
+                >
+                  ${isExpanded ? 'দিনভিত্তিক রুটিন লুকান ▲' : 'বিস্তারিত রুটিন দেখুন ▼'}
+                </button>
+              </div>
+
+              <div class="rounded-xl border border-slate-200 bg-slate-50/50 p-4 space-y-3">
+                <div>
+                  <div class="text-xs font-bold text-teal-700">${opt.region}</div>
+                  <h4 class="text-base sm:text-lg font-bold text-slate-900">${opt.name}</h4>
+                  <div class="text-xs sm:text-sm text-slate-700 mt-1 break-words leading-relaxed">
+                    <strong>🚆 কলকাতা থেকে যাতায়াত:</strong> ${opt.transit}
+                  </div>
+                </div>
+
+                <!-- Itemized Budget Breakdown Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  <div class="bg-white rounded-lg p-2.5 border border-slate-200">
+                    <div class="text-slate-500">ট্রেন / বাস (জনপ্রতি)</div>
+                    <div class="font-bold text-slate-900 mt-0.5">${opt.breakdown.train}</div>
+                  </div>
+                  <div class="bg-white rounded-lg p-2.5 border border-slate-200">
+                    <div class="text-slate-500">হোটেল / হোমস্টে</div>
+                    <div class="font-bold text-slate-900 mt-0.5">${opt.breakdown.hotel}</div>
+                  </div>
+                  <div class="bg-white rounded-lg p-2.5 border border-slate-200">
+                    <div class="text-slate-500">খাওয়া-দাওয়া</div>
+                    <div class="font-bold text-slate-900 mt-0.5">${opt.breakdown.food}</div>
+                  </div>
+                  <div class="bg-white rounded-lg p-2.5 border border-slate-200">
+                    <div class="text-slate-500">লোকাল সাইটসিয়িং</div>
+                    <div class="font-bold text-slate-900 mt-0.5">${opt.breakdown.local}</div>
+                  </div>
+                </div>
+
+                <!-- Day-by-Day Itinerary -->
+                <div class="itinerary-box pt-3 border-t border-slate-200 ${isExpanded ? '' : 'hidden'}">
+                  <div class="text-xs font-bold text-slate-500 uppercase mb-2">দিনভিত্তিক ভ্রমণসূচি:</div>
+                  <ul class="space-y-1.5 text-sm text-slate-700">
+                    ${opt.itinerary.map((step, idx) => `
+                      <li class="flex items-start gap-2">
+                        <span class="shrink-0 w-5 h-5 rounded-full bg-teal-100 text-teal-900 text-xs font-bold flex items-center justify-center mt-0.5">${toBn(idx + 1)}</span>
+                        <span>${step}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. INTERACTIVE EVENT LISTENERS
+    // =========================================================================
+    // Main 3-Tab Switching (syncs desktop header tabs and sticky mobile tabs)
+    function switchMainTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.main-tab').forEach(b => {
+        const active = b.dataset.tab === state.activeTab;
+        b.className = active
+          ? 'main-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white text-teal-900 shadow-sm transition cursor-pointer flex items-center gap-2'
+          : 'main-tab px-4 py-2.5 rounded-xl text-sm font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer flex items-center gap-2';
+      });
+      document.querySelectorAll('.main-tab-mob').forEach(b => {
+        const active = b.dataset.tab === state.activeTab;
+        b.className = active
+          ? 'main-tab-mob min-h-[42px] px-2 py-1.5 rounded-xl text-xs font-bold bg-white text-teal-900 shadow-sm transition cursor-pointer flex items-center justify-center gap-1'
+          : 'main-tab-mob min-h-[42px] px-2 py-1.5 rounded-xl text-xs font-bold bg-white/10 text-white hover:bg-white/20 transition cursor-pointer flex items-center justify-center gap-1';
+      });
+      ['summary', 'calendar', 'tour'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== state.activeTab);
+      });
+      if (state.activeTab !== 'calendar') {
+        const sheet = document.getElementById('mobileDaySheet');
+        if (sheet) sheet.classList.add('hidden');
+      }
+      if (window.innerWidth < 640) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+    document.querySelectorAll('.main-tab, .main-tab-mob').forEach(btn => {
+      btn.addEventListener('click', () => switchMainTab(btn.dataset.tab));
+    });
+
+    // Summary Category Filter
+    document.querySelectorAll('.sum-cat-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.summaryCat = btn.dataset.cat;
+        document.querySelectorAll('.sum-cat-btn').forEach(b => {
+          b.classList.toggle('ring-2', b.dataset.cat === state.summaryCat);
+          b.classList.toggle('ring-slate-900', b.dataset.cat === state.summaryCat);
+        });
+        renderSummaryTable();
+      });
+    });
+
+    // Calendar Category Filter
+    document.querySelectorAll('.cal-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.calFilter = btn.dataset.calfilter;
+        document.querySelectorAll('.cal-filter-btn').forEach(b => {
+          b.classList.toggle('ring-2', b.dataset.calfilter === state.calFilter);
+          b.classList.toggle('ring-slate-900', b.dataset.calfilter === state.calFilter);
+        });
+        renderCalendar();
+      });
+    });
+
+    // Calendar Day Click Inspector + Mobile Floating Toast
+    document.getElementById('calendarGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-iso]');
+      if (!btn) return;
+      const iso = btn.dataset.iso;
+      const list = DATE_MAP[iso] || [];
+      if (list.length === 0) return;
+      document.querySelectorAll('#calendarGrid .cal-cell-selected').forEach(el => el.classList.remove('cal-cell-selected'));
+      btn.classList.add('cal-cell-selected');
+      const html = list.map(item =>
+        `<strong>${item.dateBn} (${item.dow})</strong> — ${item.name} • ${catBadge(item.cat)} <span class="text-slate-600 text-xs">[${item.note}]</span>`
+      ).join(' | ');
+      document.getElementById('inspectorContent').innerHTML = html;
+      const sheet = document.getElementById('mobileDaySheet');
+      const sheetContent = document.getElementById('mobileDaySheetContent');
+      if (sheet && sheetContent) {
+        sheetContent.innerHTML = list.map(item =>
+          `<div class="space-y-1"><div><strong class="text-amber-300">${item.dateBn} (${item.dow})</strong> — <strong>${item.name}</strong></div><div class="flex flex-wrap items-center gap-1.5">${catBadge(item.cat)}<span class="text-slate-200 text-[11px]">${item.note}</span></div></div>`
+        ).join('<div class="border-t border-white/15 my-2"></div>');
+        sheet.classList.remove('hidden');
+      }
+    });
+    const closeSheetBtn = document.getElementById('closeMobileDaySheet');
+    if (closeSheetBtn) {
+      closeSheetBtn.addEventListener('click', () => {
+        document.getElementById('mobileDaySheet').classList.add('hidden');
+      });
+    }
+
+    // Tour Pax Selector
+    document.querySelectorAll('.pax-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.pax = Number(btn.dataset.pax);
+        document.querySelectorAll('.pax-btn').forEach(b => {
+          const active = Number(b.dataset.pax) === state.pax;
+          b.className = active
+            ? 'pax-btn min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 text-white cursor-pointer whitespace-nowrap'
+            : 'pax-btn min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold text-slate-700 hover:bg-white cursor-pointer whitespace-nowrap';
+        });
+        renderTours();
+      });
+    });
+
+    // Tour Tier Filter
+    document.querySelectorAll('.tier-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tourTier = btn.dataset.tier;
+        document.querySelectorAll('.tier-btn').forEach(b => {
+          b.classList.toggle('ring-2', b.dataset.tier === state.tourTier);
+          b.classList.toggle('ring-slate-900', b.dataset.tier === state.tourTier);
+        });
+        renderTours();
+      });
+    });
+
+    // Tour Expand All
+    document.getElementById('btnToggleTourItineraries').addEventListener('click', () => {
+      state.expandAllTours = !state.expandAllTours;
+      document.getElementById('btnToggleTourItineraries').textContent = state.expandAllTours ? 'সব রুটিন বন্ধ করুন' : 'সব রুটিন খুলুন';
+      renderTours();
+    });
+
+    // Tour Card Delegation
+    document.getElementById('tourCardsContainer').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-taction]');
+      if (!btn) return;
+      const action = btn.dataset.taction;
+      const tid = btn.dataset.tid;
+      if (action === 'switch-opt') {
+        state.selectedTourOpt[tid] = Number(btn.dataset.idx);
+        state.expandedTours.add(tid);
+        renderTours();
+      } else if (action === 'toggle-itinerary') {
+        if (state.expandAllTours) {
+          state.expandAllTours = false;
+          document.getElementById('btnToggleTourItineraries').textContent = 'সব রুটিন খুলুন';
+          BUDGET_TOURS.forEach(t => { if (t.id !== tid) state.expandedTours.add(t.id); });
+          state.expandedTours.delete(tid);
+        } else if (state.expandedTours.has(tid)) {
+          state.expandedTours.delete(tid);
+        } else {
+          state.expandedTours.add(tid);
+        }
+        renderTours();
+      }
+    });
+
+    // Print Button
+    document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+    // Initial Render
+    renderSummaryTable();
+    renderCalendar();
+    renderTours();
+  </script>
+  <script src="navbar.js"></script>
+</body>
+</html>
