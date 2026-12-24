@@ -57,13 +57,6 @@
       transform: translateY(-3px);
       box-shadow: 0 16px 30px -14px rgba(15, 23, 42, 0.2);
     }
-    #subpage-iframe {
-      width: 100%;
-      height: calc(100vh - 108px);
-      border: 0;
-      background: #ffffff;
-      display: block;
-    }
     @media print {
       .no-print { display: none !important; }
     }
@@ -156,10 +149,7 @@
       </div>
     </div>
 
-    <!-- Live Hosted Sub-Page Frame -->
-    <div id="subpage-frame-wrap" class="hidden flex-1 bg-white">
-      <iframe id="subpage-iframe" title="Active Portal Module"></iframe>
-    </div>
+
 
     <!-- Preview Placeholder Panel (Only when previewed locally outside GitHub Pages) -->
     <div id="subpage-preview-panel" class="hidden flex-1 flex items-center justify-center p-6">
@@ -179,7 +169,7 @@
             </button>
           </div>
           <p class="mt-2 text-xs text-slate-500">
-            GitHub Pages-এ এই নামে ফাইলটি আপলোড থাকলে এখানে সরাসরি ফুল পেজটি ওপেন হবে—এবং উপরের <strong>Navigation Bar</strong> ও <strong>← Home</strong> বাটন সবসময় স্থির থাকবে।
+            GitHub Pages-এ এই নামে ফাইলটি আপলোড করলে ক্লিক করলেই <strong>কোনো iframe ছাড়াই সরাসরি ফুল-স্ক্রিনে</strong> খুলবে। ওই ফাইলের <code>&lt;/body&gt;</code>-এর আগে <code>&lt;script src="navbar.js"&gt;&lt;/script&gt;</code> রাখলেই একই নেভিগেশন বার ও Home বাটন দেখাবে।
           </p>
         </div>
 
@@ -300,7 +290,7 @@
               </div>
 
               <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-slate-200">
-                <span>📌 সাব-পেজেও নেভিগেশন বার থাকবে</span>
+                <span>⚡ 100% Zero-iFrame • Direct Print &amp; PDF</span>
                 <button type="button" data-page-open="holiday-tour-plan.html" class="font-bold text-amber-300 hover:underline">
                   Holiday Plan →
                 </button>
@@ -460,7 +450,17 @@
         </div>
         <button id="close-schema-modal" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2 py-1">✕</button>
       </div>
-      <div class="p-4 sm:p-6 overflow-y-auto flex-1">
+      <div class="p-4 sm:p-6 overflow-y-auto flex-1 space-y-4">
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div>
+            <div class="text-xs font-extrabold text-amber-950">⚡ Zero-iFrame Shared Navbar (প্রতিটি সাব-পেজের &lt;/body&gt;-এর আগে ১ লাইন দিন)</div>
+            <code class="mt-1 inline-block text-xs font-bold text-blue-950 bg-white px-2.5 py-1 rounded-lg border border-amber-200">&lt;script src="navbar.js"&gt;&lt;/script&gt;</code>
+          </div>
+          <button id="copy-navbar-snippet-btn" type="button"
+            class="shrink-0 px-3.5 py-2 rounded-lg bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold transition">
+            📋 Copy 1-Line Code
+          </button>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -768,13 +768,12 @@
       document.body.removeChild(ta);
     }
 
-    // Switch back to Home View (keeps everything instant)
+    // Switch back to Home View
     function showHomeView(updateHash = true) {
       currentOpenFile = null;
       document.getElementById('subpage-shell').classList.add('hidden');
       document.getElementById('home-view').classList.remove('hidden');
       document.getElementById('site-footer').classList.remove('hidden');
-      document.getElementById('subpage-iframe').src = 'about:blank';
       document.title = "Mastery Broadcast — Education & Teachers' Digital Portal";
       renderDesktopNav();
       if (updateHash && window.location.hash) {
@@ -783,49 +782,43 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // Open a Sub-Page INSIDE the Persistent Navigation Shell
+    // 100% Zero-iFrame Direct Navigation on GitHub Pages (Preview panel only in local sandbox)
     function openPageItem(file, updateHash = true) {
       const item = ALL_PAGES.find(p => p.file === file);
       if (!item) return;
+
+      if (isHostedEnvironment()) {
+        window.location.href = resolvePageUrl(item.file);
+        return;
+      }
 
       currentOpenFile = item.file;
       document.getElementById('home-view').classList.add('hidden');
       document.getElementById('site-footer').classList.add('hidden');
       document.getElementById('subpage-shell').classList.remove('hidden');
+      document.getElementById('subpage-preview-panel').classList.remove('hidden');
 
       document.getElementById('active-page-icon').textContent = item.icon || '📄';
       document.getElementById('active-page-crumb').textContent = item.breadcrumb || '';
       document.getElementById('active-page-title').textContent = item.label;
       document.title = `${item.label} — Mastery Broadcast`;
 
-      const fullUrl = resolvePageUrl(item.file);
       const fsLink = document.getElementById('open-fullscreen-tab-link');
-      fsLink.href = isHostedEnvironment() ? fullUrl : (item.externalUrl || '#');
+      fsLink.href = item.externalUrl || '#';
 
-      const frameWrap = document.getElementById('subpage-frame-wrap');
-      const iframe = document.getElementById('subpage-iframe');
-      const previewPanel = document.getElementById('subpage-preview-panel');
+      document.getElementById('preview-icon').textContent = item.icon || '📄';
+      document.getElementById('preview-crumb').textContent = item.breadcrumb || '';
+      document.getElementById('preview-title').textContent = item.label;
+      document.getElementById('preview-desc').textContent = item.desc;
+      document.getElementById('preview-filename').textContent = item.file;
+      document.getElementById('preview-copy-btn').dataset.copyVal = item.file;
 
-      if (isHostedEnvironment()) {
-        previewPanel.classList.add('hidden');
-        frameWrap.classList.remove('hidden');
-        iframe.src = fullUrl;
+      const extBtn = document.getElementById('preview-ext-link');
+      if (item.externalUrl) {
+        extBtn.href = item.externalUrl;
+        extBtn.classList.remove('hidden');
       } else {
-        frameWrap.classList.add('hidden');
-        previewPanel.classList.remove('hidden');
-        document.getElementById('preview-icon').textContent = item.icon || '📄';
-        document.getElementById('preview-crumb').textContent = item.breadcrumb || '';
-        document.getElementById('preview-title').textContent = item.label;
-        document.getElementById('preview-desc').textContent = item.desc;
-        document.getElementById('preview-filename').textContent = item.file;
-        document.getElementById('preview-copy-btn').dataset.copyVal = item.file;
-        const extBtn = document.getElementById('preview-ext-link');
-        if (item.externalUrl) {
-          extBtn.href = item.externalUrl;
-          extBtn.classList.remove('hidden');
-        } else {
-          extBtn.classList.add('hidden');
-        }
+        extBtn.classList.add('hidden');
       }
 
       if (updateHash) {
@@ -1096,13 +1089,11 @@
     document.getElementById('preview-back-btn').addEventListener('click', () => showHomeView(true));
 
     document.getElementById('reload-subpage-btn').addEventListener('click', () => {
-      if (currentOpenFile && isHostedEnvironment()) {
-        const iframe = document.getElementById('subpage-iframe');
-        iframe.src = resolvePageUrl(currentOpenFile);
-        showToast('পেজ রিলোড হচ্ছে...');
-      } else {
-        showToast('লাইভ GitHub Pages-এ পেজটি রিলোড হবে।');
-      }
+      showToast('লাইভ GitHub Pages-এ প্রতিটি পেজ সরাসরি (Zero-iFrame) ফুল-স্ক্রিনে ওপেন হবে।');
+    });
+
+    document.getElementById('copy-navbar-snippet-btn').addEventListener('click', () => {
+      copyTextSafe('<script src="navbar.js"><\/script>');
     });
 
     document.getElementById('preview-copy-btn').addEventListener('click', (e) => {
