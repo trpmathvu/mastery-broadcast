@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indian Income Tax Calculator — FY 2026-27 (AY 2027-28) | Old vs New Regime</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Bengali', 'Hind Siliguri', sans-serif;
+    }
+    body {
+      font-family: var(--font-sans);
+      background-color: #f4f7fa;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    .glass-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 60%, #064e3b 100%);
+    }
+    .tab-btn-active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+    .tab-btn-inactive {
+      background-color: #ffffff;
+      color: #475569;
+      border: 1px solid #e2e8f0;
+    }
+    .tab-btn-inactive:hover {
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .res-tab-active {
+      border-bottom: 2px solid #059669;
+      color: #059669;
+      font-weight: 600;
+    }
+    .res-tab-inactive {
+      border-bottom: 2px solid transparent;
+      color: #64748b;
+    }
+    .res-tab-inactive:hover {
+      color: #0f172a;
+    }
+    .toast-enter {
+      animation: toastSlide 0.25s ease-out forwards;
+    }
+    @keyframes toastSlide {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .print-full { width: 100% !important; max-width: 100% !important; display: block !important; }
+      .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
+      .sticky { position: static !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="glass-header text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center shrink-0">
+            <i data-lucide="calculator" class="w-5 h-5 text-emerald-300"></i>
+          </div>
+          <div>
+            <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight leading-tight">
+              আয়কর ক্যালকুলেটর (Income Tax Calculator)
+            </h1>
+            <p id="app-subtitle" class="text-xs sm:text-sm text-slate-300">
+              FY 2026-27 (AY 2027-28) ও FY 2025-26 • নতুন বনাম পুরনো কর ব্যবস্থা তুলনা
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-lang" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="languages" class="w-4 h-4 text-emerald-300"></i>
+            <span id="lang-label">English</span>
+          </button>
+          <button id="btn-save" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="save" class="w-4 h-4 text-sky-300"></i>
+            <span data-i18n="saveDraft">সেভ</span>
+          </button>
+          <button id="btn-copy" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-medium transition">
+            <i data-lucide="copy" class="w-4 h-4 text-amber-300"></i>
+            <span data-i18n="copySummary">কপি</span>
+          </button>
+          <button id="btn-print" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span data-i18n="printPdf">প্রিন্ট / PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-only Header -->
+  <div class="hidden print:block px-6 pt-4 pb-2 border-b border-slate-300">
+    <h1 class="text-xl font-bold text-slate-900">Income Tax Computation Statement</h1>
+    <p id="print-meta" class="text-xs text-slate-600 mt-1"></p>
+  </div>
+
+  <!-- Quick Presets & Profile Bar -->
+  <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 no-print">
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-3.5 sm:p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <i data-lucide="sparkles" class="w-4 h-4 text-emerald-600"></i>
+          <span data-i18n="quickPresets">দ্রুত উদাহরণ (Quick Presets):</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-preset="salaried125" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200/70 transition" data-i18n="preset1">বেতনভুক ₹12.5L</button>
+          <button type="button" data-preset="salaried18" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200/70 transition" data-i18n="preset2">বেতনভুক ₹18L + হোম লোন</button>
+          <button type="button" data-preset="senior10" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200/70 transition" data-i18n="preset3">সিনিয়র সিটিজেন ₹10L</button>
+          <button type="button" data-preset="investor55" class="preset-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-purple-50 text-purple-700 hover:bg-purple-100 border border-purple-200/70 transition" data-i18n="preset4">উচ্চ আয় ₹55L + শেয়ার লাভ</button>
+          <button id="btn-reset" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-rose-50 hover:text-rose-600 border border-slate-200 transition inline-flex items-center gap-1">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span data-i18n="reset">রিসেট</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Profile Selectors Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+        <div>
+          <label for="fy" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblFY">আর্থিক বছর (FY)</label>
+          <select id="fy" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+            <option value="2026-27">FY 2026-27 (AY 2027-28)</option>
+            <option value="2025-26">FY 2025-26 (AY 2026-27)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="taxpayerType" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblType">করদাতার ধরন</label>
+          <select id="taxpayerType" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+            <option value="salaried" data-i18n="optSalaried">বেতনভুক / পেনশনার</option>
+            <option value="business" data-i18n="optBusiness">ব্যবসা / স্বনির্ভর (Self-Employed)</option>
+            <option value="family_pension" data-i18n="optFamilyPension">ফ্যামিলি পেনশনার</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ageGroup" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblAge">বয়স সীমা</label>
+          <select id="ageGroup" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+            <option value="below60" data-i18n="optBelow60">৬০ বছরের নিচে (&lt;60)</option>
+            <option value="senior" data-i18n="optSenior">সিনিয়র সিটিজেন (৬০–৭৯)</option>
+            <option value="superSenior" data-i18n="optSuperSenior">সুপার সিনিয়র (৮০+)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="employerType" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblEmployer">চাকরির খাত (80CCD(2))</label>
+          <select id="employerType" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+            <option value="govt" data-i18n="optGovt">সরকারি (Govt — 14%)</option>
+            <option value="private" data-i18n="optPrivate">বেসরকারি (Private — 14% New / 10% Old)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="resStatus" class="block text-xs font-semibold text-slate-600 mb-1" data-i18n="lblRes">আবাসিক স্থিতি</label>
+          <select id="resStatus" class="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-sm font-medium text-slate-800 focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none">
+            <option value="resident" data-i18n="optResident">ভারতীয় বাসিন্দা (Resident)</option>
+            <option value="nri" data-i18n="optNri">অনাবাসী ভারতীয় (NRI)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start print-full">
+
+      <!-- LEFT COLUMN: Input Workspace (7 cols) -->
+      <div class="lg:col-span-7 space-y-4 no-print">
+
+        <!-- Input Navigation Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="tablist">
+          <button type="button" data-input-tab="income" class="input-tab-btn tab-btn-active flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+            <span data-i18n="tabIncome">১. আয়</span>
+          </button>
+          <button type="button" data-input-tab="deductions" class="input-tab-btn tab-btn-inactive flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span data-i18n="tabDeductions">২. ছাড় (80C–80U)</span>
+          </button>
+          <button type="button" data-input-tab="house" class="input-tab-btn tab-btn-inactive flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="home" class="w-4 h-4 shrink-0"></i>
+            <span data-i18n="tabHouse">৩. HRA ও বাড়ি</span>
+          </button>
+          <button type="button" data-input-tab="tds" class="input-tab-btn tab-btn-inactive flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="receipt" class="w-4 h-4 shrink-0"></i>
+            <span data-i18n="tabTds">৪. TDS ও অগ্রিম কর</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: INCOME -->
+        <div id="panel-income" class="input-panel space-y-4">
+          <!-- Primary Income Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="indian-rupee" class="w-4 h-4"></i>
+                </span>
+                <span data-i18n="secPrimaryIncome">মূল আয় (Salary / Business / Pension)</span>
+              </h2>
+              <span id="badge-std-ded" class="text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Std. Ded: ₹75k New / ₹50k Old
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="grossSalary" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblGrossSalary">বার্ষিক মোট বেতন / পেনশন (Gross Annual)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="grossSalary" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintGrossSalary">HRA, DA, বোনাস সহ সম্পূর্ণ বার্ষিক আয়</p>
+              </div>
+
+              <div>
+                <label for="businessIncome" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblBusiness">ব্যবসা / পেশাগত নিট লাভ (Business / Freelance)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="businessIncome" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintBusiness">খরচ বাদ দিয়ে নিট লাভ (44AD/44ADA সহ)</p>
+              </div>
+
+              <div>
+                <label for="profTax" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblProfTax">প্রফেশনাল ট্যাক্স — Sec 16(iii) (সর্বোচ্চ ₹2,500)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="profTax" type="number" min="0" max="2500" step="100" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintOldOnly">শুধুমাত্র পুরনো কর ব্যবস্থায় (Old Regime) প্রযোজ্য</p>
+              </div>
+
+              <div>
+                <label for="otherExempt" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblOtherExempt">LTA ও অন্যান্য করমুক্ত ভাতা (Old Regime)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="otherExempt" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintLta">যেমন: LTA, চিলড্রেন এডুকেশন অ্যালাউন্স</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Other Sources Income Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+              <span class="w-7 h-7 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
+                <i data-lucide="landmark" class="w-4 h-4"></i>
+              </span>
+              <span data-i18n="secOtherIncome">অন্যান্য উৎস থেকে আয় (Interest, Dividend, Family Pension)</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="savingsInt" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblSavingsInt">সেভিংস অ্যাকাউন্টের সুদ (Savings Interest)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="savingsInt" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hint80tta">Old Regime-এ 80TTA (₹10k) / 80TTB (₹50k) স্বয়ংক্রিয়ভাবে গণনা হবে</p>
+              </div>
+
+              <div>
+                <label for="fdInt" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblFdInt">FD / RD / পোস্ট অফিসের সুদ</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="fdInt" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="dividendIncome" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblDividend">ডিভিডেন্ড ও অন্যান্য আয় (Dividend / Other)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="dividendIncome" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="familyPension" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblFamilyPension">ফ্যামিলি পেনশন (Sec 57(iia) ছাড় সহ)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="familyPension" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintFamilyPension">উভয় ব্যবস্থায় ১/৩ অংশ বা সর্বোচ্চ ₹25,000 ছাড়</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Capital Gains Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
+                  <i data-lucide="trending-up" class="w-4 h-4"></i>
+                </span>
+                <span data-i18n="secCapGains">মূলধনী লাভ (Capital Gains — Special Rate)</span>
+              </h2>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200" data-i18n="badgeNo87A">
+                87A / 156 রিবেট প্রযোজ্য নয়
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="stcgEquity" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblStcg">শেয়ার / MF STCG (Sec 111A @ 20%)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="stcgEquity" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="ltcgEquity" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblLtcgEq">শেয়ার / MF LTCG (Sec 112A @ 12.5%)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="ltcgEquity" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintLtcgExempt">₹1,25,000 পর্যন্ত করমুক্ত</p>
+              </div>
+
+              <div>
+                <label for="ltcgOther" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblLtcgOther">অন্যান্য LTCG — জমি/সোনা (Sec 112 @ 12.5%)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="ltcgOther" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: DEDUCTIONS -->
+        <div id="panel-deductions" class="input-panel hidden space-y-4">
+          <!-- Both Regimes Deductions -->
+          <div class="bg-white rounded-2xl border border-emerald-200/90 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                </span>
+                <span data-i18n="secNewDed">উভয় কর ব্যবস্থায় প্রযোজ্য ছাড় (New &amp; Old Both)</span>
+              </h2>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800" data-i18n="badgeBoth">নতুন ব্যবস্থাতেও প্রযোজ্য</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="empNps" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblEmpNps">নিয়োগকর্তার NPS অবদান — Sec 80CCD(2)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="empNps" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+                <p id="hint-nps-cap" class="text-[11px] text-slate-500 mt-1">New-এ Basic+DA এর সর্বোচ্চ 14%</p>
+              </div>
+
+              <div>
+                <label for="agniveer" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblAgniveer">অগ্নিবীর কর্পাস ফান্ড — Sec 80CCH</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="agniveer" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Old Regime Chapter VI-A Deductions -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                  <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+                </span>
+                <span data-i18n="secOldDed">পুরনো কর ব্যবস্থার ছাড় (Chapter VI-A — Old Regime Only)</span>
+              </h2>
+              <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200" data-i18n="badgeOldOnly">শুধুমাত্র Old Regime</span>
+            </div>
+
+            <!-- 80C with progress bar -->
+            <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+              <div class="flex items-center justify-between mb-1">
+                <label for="sec80c" class="text-xs font-bold text-slate-800" data-i18n="lbl80c">Sec 80C (EPF, GPF, PPF, LIC, ELSS, টিউশন ফি, হোম লোন মূলধন)</label>
+                <span id="sec80c-status" class="text-xs font-semibold text-indigo-600 tabular-nums">₹1,50,000 / ₹1,50,000</span>
+              </div>
+              <div class="relative mb-2">
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                <input id="sec80c" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+              </div>
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                <div id="sec80c-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 100%"></div>
+              </div>
+              <p id="sec80c-headroom" class="text-[11px] text-slate-500 mt-1"></p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sec80ccd1b" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl80ccd1b">অতিরিক্ত NPS — Sec 80CCD(1B) (সর্বোচ্চ ₹50,000)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="sec80ccd1b" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="sec80dSelf" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl80dSelf">স্বাস্থ্য বীমা (নিজে ও পরিবার) — Sec 80D</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="sec80dSelf" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                </div>
+                <p id="hint-80d-self" class="text-[11px] text-slate-500 mt-1">সর্বোচ্চ ₹25,000 (সিনিয়র হলে ₹50,000)</p>
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label for="sec80dParents" class="text-xs font-semibold text-slate-700" data-i18n="lbl80dParents">স্বাস্থ্য বীমা (পিতামাতা) — Sec 80D</label>
+                  <label class="inline-flex items-center gap-1 text-[11px] text-slate-600 cursor-pointer">
+                    <input id="parentsSenior" type="checkbox" class="calc-input rounded text-indigo-600 focus:ring-indigo-500" />
+                    <span data-i18n="lblParentsSenior">৬০+ বছর?</span>
+                  </label>
+                </div>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="sec80dParents" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                </div>
+                <p id="hint-80d-parents" class="text-[11px] text-slate-500 mt-1">সর্বোচ্চ ₹25,000 (৬০+ হলে ₹50,000)</p>
+              </div>
+
+              <div>
+                <label for="sec80e" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl80e">শিক্ষা ঋণের সুদ — Sec 80E (কোনো সীমা নেই)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="sec80e" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="sec80g" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl80g">অনুদান (যোগ্য ছাড়যোগ্য অংশ) — Sec 80G</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="sec80g" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="sec80ddU" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lbl80ddu">প্রতিবন্ধকতা ছাড় — Sec 80DD / 80U</label>
+                <select id="sec80ddU" class="calc-input w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none">
+                  <option value="0" data-i18n="optDisNone">প্রযোজ্য নয় (₹0)</option>
+                  <option value="75000" data-i18n="optDis40">সাধারণ প্রতিবন্ধকতা 40%–79% (₹75,000)</option>
+                  <option value="125000" data-i18n="optDis80">গুরুতর প্রতিবন্ধকতা 80%+ (₹1,25,000)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Auto 80TTA / 80TTB display -->
+            <div class="mt-4 p-3 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-center justify-between text-xs">
+              <span class="font-medium text-indigo-900" id="auto-tt-label">স্বয়ংক্রিয় Sec 80TTA (সেভিংস সুদে ছাড়):</span>
+              <span class="font-bold text-indigo-700 tabular-nums text-sm" id="auto-tt-val">₹10,000</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: HRA & HOUSE PROPERTY -->
+        <div id="panel-house" class="input-panel hidden space-y-4">
+          <!-- HRA Calculator Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+                  <i data-lucide="building-2" class="w-4 h-4"></i>
+                </span>
+                <span data-i18n="secHra">HRA ছাড় ক্যালকুলেটর — Sec 10(13A)</span>
+              </h2>
+              <span id="hra-live-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 tabular-nums">
+                ছাড়: ₹0
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="basicDa" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblBasicDa">বার্ষিক বেসিক পে + ডিএ (Basic + DA)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="basicDa" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintBasicDa">HRA এবং Employer NPS (80CCD(2)) উভয়ের জন্য ব্যবহৃত</p>
+              </div>
+
+              <div>
+                <label for="hraReceived" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblHraRec">প্রাপ্ত বার্ষিক HRA (HRA Received)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="hraReceived" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="rentPaid" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblRentPaid">প্রদত্ত বার্ষিক বাড়ি ভাড়া (Annual Rent Paid)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="rentPaid" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div class="flex flex-col justify-center">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5" data-i18n="lblCityType">শহরের ধরন (Metro: কলকাতা/দিল্লি/মুম্বাই/চেন্নাই)</label>
+                <div class="flex items-center gap-2">
+                  <label class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:bg-amber-50 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900 text-xs font-semibold transition">
+                    <input type="radio" name="cityType" value="metro" class="calc-input accent-amber-600" checked />
+                    <span data-i18n="optMetro">মেট্রো (50%)</span>
+                  </label>
+                  <label class="flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border border-slate-200 cursor-pointer has-[:checked]:bg-amber-50 has-[:checked]:border-amber-400 has-[:checked]:text-amber-900 text-xs font-semibold transition">
+                    <input type="radio" name="cityType" value="nonmetro" class="calc-input accent-amber-600" />
+                    <span data-i18n="optNonMetro">নন-মেট্রো (40%)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- HRA 3-test mini breakdown -->
+            <div class="mt-4 grid grid-cols-3 gap-2 text-center bg-slate-50 rounded-xl p-2.5 border border-slate-200/70">
+              <div>
+                <div class="text-[10px] text-slate-500" data-i18n="hraTest1">প্রাপ্ত HRA</div>
+                <div id="hra-t1" class="text-xs font-bold text-slate-800 tabular-nums">₹0</div>
+              </div>
+              <div class="border-x border-slate-200">
+                <div class="text-[10px] text-slate-500" data-i18n="hraTest2">ভাড়া − 10% বেসিক</div>
+                <div id="hra-t2" class="text-xs font-bold text-slate-800 tabular-nums">₹0</div>
+              </div>
+              <div>
+                <div class="text-[10px] text-slate-500" id="hra-t3-lbl">50% বেসিক+DA</div>
+                <div id="hra-t3" class="text-xs font-bold text-slate-800 tabular-nums">₹0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Home Loan & House Property Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+              <span class="w-7 h-7 rounded-lg bg-teal-100 text-teal-700 flex items-center justify-center">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+              </span>
+              <span data-i18n="secHomeLoan">হোম লোন ও বাড়ি ভাড়া আয় (House Property — Sec 24(b))</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="selfLoanInt" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblSelfLoan">নিজের বাড়ির হোম লোন সুদ (সর্বোচ্চ ₹2,00,000)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="selfLoanInt" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintSelfLoan">শুধুমাত্র Old Regime-এ ছাড়যোগ্য</p>
+              </div>
+
+              <div>
+                <label for="letOutRent" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblLetOutRent">ভাড়া দেওয়া বাড়ি থেকে বার্ষিক আয় (Let-out Rent)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="letOutRent" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="municipalTax" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblMuniTax">পৌর কর (Municipal Tax — Let-out)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="municipalTax" type="number" min="0" step="500" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="letOutLoanInt" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblLetOutLoan">ভাড়া দেওয়া বাড়ির হোম লোন সুদ</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="letOutLoanInt" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 outline-none" />
+                </div>
+                <p class="text-[11px] text-slate-500 mt-1" data-i18n="hintLetOutLoan">30% স্ট্যান্ডার্ড ছাড় স্বয়ংক্রিয়ভাবে বাদ যাবে</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: TDS & ADVANCE TAX -->
+        <div id="panel-tds" class="input-panel hidden space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+              <span class="w-7 h-7 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+              </span>
+              <span data-i18n="secTds">ইতিমধ্যে প্রদত্ত কর (TDS / TCS / Advance Tax)</span>
+            </h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="tdsPaid" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblTdsPaid">মোট কাটা TDS (বেতন / ব্যাংক থেকে)</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="tdsPaid" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label for="advTaxPaid" class="block text-xs font-semibold text-slate-700 mb-1" data-i18n="lblAdvPaid">অগ্রিম কর / সেলফ-অ্যাসেসমেন্ট ট্যাক্স</label>
+                <div class="relative">
+                  <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-semibold text-sm">₹</span>
+                  <input id="advTaxPaid" type="number" min="0" step="1000" class="calc-input w-full pl-7 pr-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900 tabular-nums focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Balance Payable / Refund Summary -->
+            <div id="tds-balance-card" class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-semibold text-slate-500 uppercase tracking-wide" id="tds-balance-title">অবশিষ্ট প্রদেয় কর (সেরা ব্যবস্থা অনুযায়ী)</div>
+                  <div class="text-xs text-slate-500 mt-0.5" id="tds-monthly-note"></div>
+                </div>
+                <div id="tds-balance-amount" class="text-2xl font-extrabold tabular-nums text-slate-900">₹0</div>
+              </div>
+            </div>
+
+            <!-- Advance Tax Installment Schedule -->
+            <div id="adv-schedule-wrap" class="mt-4 hidden">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2" data-i18n="advScheduleTitle">অগ্রিম করের কিস্তির সময়সূচী (নেট ট্যাক্স &gt; ₹10,000)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500">15 Jun (15%)</div>
+                  <div id="adv-q1" class="text-sm font-bold text-slate-800 tabular-nums mt-0.5">₹0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500">15 Sep (45%)</div>
+                  <div id="adv-q2" class="text-sm font-bold text-slate-800 tabular-nums mt-0.5">₹0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500">15 Dec (75%)</div>
+                  <div id="adv-q3" class="text-sm font-bold text-slate-800 tabular-nums mt-0.5">₹0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <div class="text-[11px] font-semibold text-slate-500">15 Mar (100%)</div>
+                  <div id="adv-q4" class="text-sm font-bold text-slate-800 tabular-nums mt-0.5">₹0</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Sticky Results & Analytics Dashboard (5 cols) -->
+      <div class="lg:col-span-5 lg:sticky lg:top-4 space-y-4 print-full">
+
+        <!-- Winner Recommendation Banner -->
+        <div id="verdict-card" class="rounded-2xl p-4 sm:p-5 text-white shadow-md transition-all" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-bold uppercase tracking-wider mb-2">
+                <i data-lucide="award" class="w-3.5 h-3.5"></i>
+                <span id="verdict-badge">সেরা কর ব্যবস্থা (Recommended)</span>
+              </div>
+              <h2 id="verdict-title" class="text-lg sm:text-xl font-extrabold leading-snug">
+                নতুন কর ব্যবস্থা (New Regime) লাভজনক
+              </h2>
+              <p id="verdict-sub" class="text-xs sm:text-sm text-emerald-50/90 mt-1">
+                আপনি পুরনো ব্যবস্থার তুলনায় ₹0 সাশ্রয় করবেন।
+              </p>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-[11px] uppercase tracking-wider text-white/80" data-i18n="lblSavings">সর্বমোট সাশ্রয়</div>
+              <div id="verdict-savings" class="text-xl sm:text-2xl font-extrabold tabular-nums mt-0.5">₹0</div>
+            </div>
+          </div>
+
+          <!-- Quick KPI Row -->
+          <div class="grid grid-cols-3 gap-2 mt-4 pt-3.5 border-t border-white/20 text-center">
+            <div>
+              <div class="text-[11px] text-white/80" data-i18n="kpiNewTax">নতুন ব্যবস্থায় কর</div>
+              <div id="kpi-new-tax" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">₹0</div>
+            </div>
+            <div class="border-x border-white/20">
+              <div class="text-[11px] text-white/80" data-i18n="kpiOldTax">পুরনো ব্যবস্থায় কর</div>
+              <div id="kpi-old-tax" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">₹0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-white/80" data-i18n="kpiEffRate">কার্যকর কর হার</div>
+              <div id="kpi-eff-rate" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">0.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Result View Tabs Card -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="flex border-b border-slate-200 px-3 sm:px-4 no-print" role="tablist">
+            <button type="button" data-res-tab="compare" class="res-tab-btn res-tab-active flex-1 py-3 text-xs sm:text-sm text-center transition" data-i18n="resCompare">তুলনামূলক হিসাব</button>
+            <button type="button" data-res-tab="slabs" class="res-tab-btn res-tab-inactive flex-1 py-3 text-xs sm:text-sm text-center transition" data-i18n="resSlabs">স্ল্যাব বিভাজন</button>
+            <button type="button" data-res-tab="charts" class="res-tab-btn res-tab-inactive flex-1 py-3 text-xs sm:text-sm text-center transition" data-i18n="resCharts">চার্ট ও বিশ্লেষণ</button>
+          </div>
+
+          <!-- RES TAB 1: Side-by-Side Comparison Table -->
+          <div id="res-panel-compare" class="res-panel p-4">
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="text-left py-2 font-semibold" data-i18n="colItem">বিবরণ (Particulars)</th>
+                    <th class="text-right py-2 font-semibold text-emerald-700" data-i18n="colNew">নতুন (New)</th>
+                    <th class="text-right py-2 font-semibold text-indigo-700" data-i18n="colOld">পুরনো (Old)</th>
+                  </tr>
+                </thead>
+                <tbody id="compare-tbody" class="divide-y divide-slate-100 tabular-nums">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Monthly Take-Home & Breakeven Insight -->
+            <div class="mt-4 space-y-2.5">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-xs sm:text-sm">
+                <span class="text-slate-600 font-medium" data-i18n="lblMonthlyTakeHome">আনুমানিক মাসিক নিট আয় (সেরা ব্যবস্থায়)</span>
+                <span id="monthly-takehome" class="font-extrabold text-slate-900 tabular-nums">₹0 / মাস</span>
+              </div>
+              <div id="breakeven-box" class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/80 text-xs text-amber-900 flex items-start gap-2">
+                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                <span id="breakeven-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RES TAB 2: Slab-by-Slab Breakdown -->
+          <div id="res-panel-slabs" class="res-panel hidden p-4 space-y-4">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2 flex items-center justify-between">
+                <span data-i18n="slabNewTitle">নতুন কর ব্যবস্থা (New Regime Slabs)</span>
+                <span id="slab-new-total" class="tabular-nums">₹0</span>
+              </h3>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-xs">
+                  <thead class="bg-emerald-50/70 text-emerald-900">
+                    <tr>
+                      <th class="text-left px-3 py-2 font-semibold" data-i18n="colSlab">আয়ের স্ল্যাব</th>
+                      <th class="text-center px-2 py-2 font-semibold" data-i18n="colRate">হার</th>
+                      <th class="text-right px-3 py-2 font-semibold" data-i18n="colTax">কর</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slab-new-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-2 flex items-center justify-between">
+                <span data-i18n="slabOldTitle">পুরনো কর ব্যবস্থা (Old Regime Slabs)</span>
+                <span id="slab-old-total" class="tabular-nums">₹0</span>
+              </h3>
+              <div class="overflow-x-auto rounded-xl border border-slate-200">
+                <table class="w-full text-xs">
+                  <thead class="bg-indigo-50/70 text-indigo-900">
+                    <tr>
+                      <th class="text-left px-3 py-2 font-semibold" data-i18n="colSlab">আয়ের স্ল্যাব</th>
+                      <th class="text-center px-2 py-2 font-semibold" data-i18n="colRate">হার</th>
+                      <th class="text-right px-3 py-2 font-semibold" data-i18n="colTax">কর</th>
+                    </tr>
+                  </thead>
+                  <tbody id="slab-old-tbody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- RES TAB 3: Charts & Insights -->
+          <div id="res-panel-charts" class="res-panel hidden p-4 space-y-5">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2" data-i18n="chartCompareTitle">নতুন বনাম পুরনো ব্যবস্থা: করযোগ্য আয় ও মোট কর</h3>
+              <div class="relative h-56 w-full">
+                <canvas id="compareChart"></canvas>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2" data-i18n="chartSplitTitle">বার্ষিক আয়ের বণ্টন (সেরা ব্যবস্থা অনুযায়ী)</h3>
+              <div class="relative h-56 w-full">
+                <canvas id="splitChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclaimer Footer Note -->
+        <p class="text-[11px] text-slate-500 leading-relaxed px-1" data-i18n="disclaimer">
+          দ্রষ্টব্য: এই ক্যালকুলেটরটি ভারতের আয়কর আইন (FY 2026-27 / Tax Year 2026-27 ও FY 2025-26) অনুযায়ী আনুমানিক হিসাবের জন্য তৈরি। রিবেট (Sec 87A / Sec 156), মার্জিনাল রিলিফ, সারচার্জ ও ৪% সেস অন্তর্ভুক্ত রয়েছে। চূড়ান্ত ITR দাখিলের আগে একজন চার্টার্ড অ্যাকাউন্ট্যান্টের পরামর্শ নেওয়া শ্রেয়।
+        </p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none no-print"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- Translations (Bengali & English) ----------
+      const I18N = {
+        bn: {
+          title: 'আয়কর ক্যালকুলেটর (Income Tax Calculator)',
+          subtitle: 'FY 2026-27 (AY 2027-28) ও FY 2025-26 • নতুন বনাম পুরনো কর ব্যবস্থা তুলনা',
+          langBtn: 'English',
+          saveDraft: 'সেভ',
+          copySummary: 'কপি',
+          printPdf: 'প্রিন্ট / PDF',
+          quickPresets: 'দ্রুত উদাহরণ (Quick Presets):',
+          preset1: 'বেতনভুক ₹12.5L',
+          preset2: 'বেতনভুক ₹18L + হোম লোন',
+          preset3: 'সিনিয়র সিটিজেন ₹10L',
+          preset4: 'উচ্চ আয় ₹55L + শেয়ার লাভ',
+          reset: 'রিসেট',
+          lblFY: 'আর্থিক বছর (FY)',
+          lblType: 'করদাতার ধরন',
+          optSalaried: 'বেতনভুক / পেনশনার',
+          optBusiness: 'ব্যবসা / স্বনির্ভর (Self-Employed)',
+          optFamilyPension: 'ফ্যামিলি পেনশনার',
+          lblAge: 'বয়স সীমা',
+          optBelow60: '৬০ বছরের নিচে (<60)',
+          optSenior: 'সিনিয়র সিটিজেন (৬০–৭৯)',
+          optSuperSenior: 'সুপার সিনিয়র (৮০+)',
+          lblEmployer: 'চাকরির খাত (80CCD(2))',
+          optGovt: 'সরকারি (Govt — 14%)',
+          optPrivate: 'বেসরকারি (Private — 14% New / 10% Old)',
+          lblRes: 'আবাসিক স্থিতি',
+          optResident: 'ভারতীয় বাসিন্দা (Resident)',
+          optNri: 'অনাবাসী ভারতীয় (NRI)',
+          tabIncome: '১. আয়',
+          tabDeductions: '২. ছাড় (80C–80U)',
+          tabHouse: '৩. HRA ও বাড়ি',
+          tabTds: '৪. TDS ও অগ্রিম কর',
+          secPrimaryIncome: 'মূল আয় (Salary / Business / Pension)',
+          lblGrossSalary: 'বার্ষিক মোট বেতন / পেনশন (Gross Annual)',
+          hintGrossSalary: 'HRA, DA, বোনাস সহ সম্পূর্ণ বার্ষিক আয়',
+          lblBusiness: 'ব্যবসা / পেশাগত নিট লাভ (Business / Freelance)',
+          hintBusiness: 'খরচ বাদ দিয়ে নিট লাভ (44AD/44ADA সহ)',
+          lblProfTax: 'প্রফেশনাল ট্যাক্স — Sec 16(iii) (সর্বোচ্চ ₹2,500)',
+          hintOldOnly: 'শুধুমাত্র পুরনো কর ব্যবস্থায় (Old Regime) প্রযোজ্য',
+          lblOtherExempt: 'LTA ও অন্যান্য করমুক্ত ভাতা (Old Regime)',
+          hintLta: 'যেমন: LTA, চিলড্রেন এডুকেশন অ্যালাউন্স',
+          secOtherIncome: 'অন্যান্য উৎস থেকে আয় (Interest, Dividend, Family Pension)',
+          lblSavingsInt: 'সেভিংস অ্যাকাউন্টের সুদ (Savings Interest)',
+          hint80tta: 'Old Regime-এ 80TTA (₹10k) / 80TTB (₹50k) স্বয়ংক্রিয়ভাবে গণনা হবে',
+          lblFdInt: 'FD / RD / পোস্ট অফিসের সুদ',
+          lblDividend: 'ডিভিডেন্ড ও অন্যান্য আয় (Dividend / Other)',
+          lblFamilyPension: 'ফ্যামিলি পেনশন (Sec 57(iia) ছাড় সহ)',
+          hintFamilyPension: 'উভয় ব্যবস্থায় ১/৩ অংশ বা সর্বোচ্চ ₹25,000 ছাড়',
+          secCapGains: 'মূলধনী লাভ (Capital Gains — Special Rate)',
+          badgeNo87A: '87A / 156 রিবেট প্রযোজ্য নয়',
+          lblStcg: 'শেয়ার / MF STCG (Sec 111A @ 20%)',
+          lblLtcgEq: 'শেয়ার / MF LTCG (Sec 112A @ 12.5%)',
+          hintLtcgExempt: '₹1,25,000 পর্যন্ত করমুক্ত',
+          lblLtcgOther: 'অন্যান্য LTCG — জমি/সোনা (Sec 112 @ 12.5%)',
+          secNewDed: 'উভয় কর ব্যবস্থায় প্রযোজ্য ছাড় (New & Old Both)',
+          badgeBoth: 'নতুন ব্যবস্থাতেও প্রযোজ্য',
+          lblEmpNps: 'নিয়োগকর্তার NPS অবদান — Sec 80CCD(2)',
+          lblAgniveer: 'অগ্নিবীর কর্পাস ফান্ড — Sec 80CCH',
+          secOldDed: 'পুরনো কর ব্যবস্থার ছাড় (Chapter VI-A — Old Regime Only)',
+          badgeOldOnly: 'শুধুমাত্র Old Regime',
+          lbl80c: 'Sec 80C (EPF, GPF, PPF, LIC, ELSS, টিউশন ফি, হোম লোন মূলধন)',
+          lbl80ccd1b: 'অতিরিক্ত NPS — Sec 80CCD(1B) (সর্বোচ্চ ₹50,000)',
+          lbl80dSelf: 'স্বাস্থ্য বীমা (নিজে ও পরিবার) — Sec 80D',
+          lbl80dParents: 'স্বাস্থ্য বীমা (পিতামাতা) — Sec 80D',
+          lblParentsSenior: '৬০+ বছর?',
+          lbl80e: 'শিক্ষা ঋণের সুদ — Sec 80E (কোনো সীমা নেই)',
+          lbl80g: 'অনুদান (যোগ্য ছাড়যোগ্য অংশ) — Sec 80G',
+          lbl80ddu: 'প্রতিবন্ধকতা ছাড় — Sec 80DD / 80U',
+          optDisNone: 'প্রযোজ্য নয় (₹0)',
+          optDis40: 'সাধারণ প্রতিবন্ধকতা 40%–79% (₹75,000)',
+          optDis80: 'গুরুতর প্রতিবন্ধকতা 80%+ (₹1,25,000)',
+          secHra: 'HRA ছাড় ক্যালকুলেটর — Sec 10(13A)',
+          lblBasicDa: 'বার্ষিক বেসিক পে + ডিএ (Basic + DA)',
+          hintBasicDa: 'HRA এবং Employer NPS (80CCD(2)) উভয়ের জন্য ব্যবহৃত',
+          lblHraRec: 'প্রাপ্ত বার্ষিক HRA (HRA Received)',
+          lblRentPaid: 'প্রদত্ত বার্ষিক বাড়ি ভাড়া (Annual Rent Paid)',
+          lblCityType: 'শহরের ধরন (Metro: কলকাতা/দিল্লি/মুম্বাই/চেন্নাই)',
+          optMetro: 'মেট্রো (50%)',
+          optNonMetro: 'নন-মেট্রো (40%)',
+          hraTest1: 'প্রাপ্ত HRA',
+          hraTest2: 'ভাড়া − 10% বেসিক',
+          secHomeLoan: 'হোম লোন ও বাড়ি ভাড়া আয় (House Property — Sec 24(b))',
+          lblSelfLoan: 'নিজের বাড়ির হোম লোন সুদ (সর্বোচ্চ ₹2,00,000)',
+          hintSelfLoan: 'শুধুমাত্র Old Regime-এ ছাড়যোগ্য',
+          lblLetOutRent: 'ভাড়া দেওয়া বাড়ি থেকে বার্ষিক আয় (Let-out Rent)',
+          lblMuniTax: 'পৌর কর (Municipal Tax — Let-out)',
+          lblLetOutLoan: 'ভাড়া দেওয়া বাড়ির হোম লোন সুদ',
+          hintLetOutLoan: '30% স্ট্যান্ডার্ড ছাড় স্বয়ংক্রিয়ভাবে বাদ যাবে',
+          secTds: 'ইতিমধ্যে প্রদত্ত কর (TDS / TCS / Advance Tax)',
+          lblTdsPaid: 'মোট কাটা TDS (বেতন / ব্যাংক থেকে)',
+          lblAdvPaid: 'অগ্রিম কর / সেলফ-অ্যাসেসমেন্ট ট্যাক্স',
+          advScheduleTitle: 'অগ্রিম করের কিস্তির সময়সূচী (নেট ট্যাক্স > ₹10,000)',
+          lblSavings: 'সর্বমোট সাশ্রয়',
+          kpiNewTax: 'নতুন ব্যবস্থায় কর',
+          kpiOldTax: 'পুরনো ব্যবস্থায় কর',
+          kpiEffRate: 'কার্যকর কর হার',
+          resCompare: 'তুলনামূলক হিসাব',
+          resSlabs: 'স্ল্যাব বিভাজন',
+          resCharts: 'চার্ট ও বিশ্লেষণ',
+          colItem: 'বিবরণ (Particulars)',
+          colNew: 'নতুন (New)',
+          colOld: 'পুরনো (Old)',
+          lblMonthlyTakeHome: 'আনুমানিক মাসিক নিট আয় (সেরা ব্যবস্থায়)',
+          slabNewTitle: 'নতুন কর ব্যবস্থা (New Regime Slabs)',
+          slabOldTitle: 'পুরনো কর ব্যবস্থা (Old Regime Slabs)',
+          colSlab: 'আয়ের স্ল্যাব',
+          colRate: 'হার',
+          colTax: 'কর',
+          chartCompareTitle: 'নতুন বনাম পুরনো ব্যবস্থা: করযোগ্য আয় ও মোট কর',
+          chartSplitTitle: 'বার্ষিক আয়ের বণ্টন (সেরা ব্যবস্থা অনুযায়ী)',
+          disclaimer: 'দ্রষ্টব্য: এই ক্যালকুলেটরটি ভারতের আয়কর আইন (FY 2026-27 / Tax Year 2026-27 ও FY 2025-26) অনুযায়ী আনুমানিক হিসাবের জন্য তৈরি। রিবেট (Sec 87A / Sec 156), মার্জিনাল রিলিফ, সারচার্জ ও ৪% সেস অন্তর্ভুক্ত রয়েছে। চূড়ান্ত ITR দাখিলের আগে একজন চার্টার্ড অ্যাকাউন্ট্যান্টের পরামর্শ নেওয়া শ্রেয়।',
+          rows: {
+            gross: 'মোট বার্ষিক আয় (Gross Income)',
+            stdExempt: 'স্ট্যান্ডার্ড ডিডাকশন ও ভাতা ছাড়',
+            hpAdj: 'হাউস প্রপার্টি আয় / ক্ষতি সমন্বয়',
+            ch6a: 'অধ্যায় VI-A ছাড় (80C–80U)',
+            taxableNormal: 'করযোগ্য সাধারণ আয় (Slab)',
+            taxableSpecial: 'বিশেষ হারের আয় (Capital Gains)',
+            slabTax: 'স্ল্যাব অনুযায়ী আয়কর',
+            rebate: 'রিবেট (Sec 87A / 156) ও মার্জিনাল রিলিফ',
+            specialTax: 'মূলধনী লাভ কর (STCG / LTCG)',
+            surcharge: 'সারচার্জ (Surcharge)',
+            cess: 'স্বাস্থ্য ও শিক্ষা সেস (4%)',
+            totalTax: 'মোট প্রদেয় আয়কর (Total Tax)'
+          },
+          verdictNew: 'নতুন কর ব্যবস্থা (New Regime) লাভজনক',
+          verdictOld: 'পুরনো কর ব্যবস্থা (Old Regime) লাভজনক',
+          verdictTie: 'উভয় কর ব্যবস্থায় সমান কর',
+          verdictZero: 'আপনার কোনো আয়কর দিতে হবে না!',
+          perMonth: '/ মাস',
+          savedToast: 'আপনার হিসাব ব্রাউজারে সেভ করা হয়েছে।',
+          copiedToast: 'আয়কর হিসাবের সারাংশ কপি করা হয়েছে!',
+          resetToast: 'সব তথ্য রিসেট করা হয়েছে।',
+          presetToast: 'নমুনা প্রোফাইল লোড করা হয়েছে।',
+          balancePayable: 'অবশিষ্ট প্রদেয় কর (Tax Payable)',
+          balanceRefund: 'প্রাপ্য রিফান্ড (Tax Refund)',
+          balanceSettled: 'সমস্ত কর পরিশোধিত (Nil Balance)',
+          monthlyTdsAvg: 'গড় মাসিক TDS প্রয়োজন:',
+          chartLabels: {
+            newRegime: 'নতুন ব্যবস্থা',
+            oldRegime: 'পুরনো ব্যবস্থা',
+            taxableInc: 'করযোগ্য আয়',
+            totalTax: 'মোট কর',
+            takeHome: 'নিট হাতে আয়',
+            deductions: 'ছাড় ও বিনিয়োগ',
+            taxPaid: 'আয়কর'
+          }
+        },
+        en: {
+          title: 'Indian Income Tax Calculator',
+          subtitle: 'FY 2026-27 (AY 2027-28) & FY 2025-26 • New vs Old Tax Regime',
+          langBtn: 'বাংলা',
+          saveDraft: 'Save',
+          copySummary: 'Copy',
+          printPdf: 'Print / PDF',
+          quickPresets: 'Quick Presets:',
+          preset1: 'Salaried ₹12.5L',
+          preset2: 'Salaried ₹18L + Home Loan',
+          preset3: 'Senior Citizen ₹10L',
+          preset4: 'High Earner ₹55L + CG',
+          reset: 'Reset',
+          lblFY: 'Financial Year (FY)',
+          lblType: 'Taxpayer Category',
+          optSalaried: 'Salaried / Pensioner',
+          optBusiness: 'Business / Self-Employed',
+          optFamilyPension: 'Family Pensioner',
+          lblAge: 'Age Category',
+          optBelow60: 'Below 60 Years',
+          optSenior: 'Senior Citizen (60–79)',
+          optSuperSenior: 'Super Senior (80+)',
+          lblEmployer: 'Employer Sector (80CCD(2))',
+          optGovt: 'Government (14%)',
+          optPrivate: 'Private (14% New / 10% Old)',
+          lblRes: 'Residential Status',
+          optResident: 'Resident Indian',
+          optNri: 'Non-Resident (NRI)',
+          tabIncome: '1. Income',
+          tabDeductions: '2. Deductions',
+          tabHouse: '3. HRA & House',
+          tabTds: '4. TDS & Adv. Tax',
+          secPrimaryIncome: 'Primary Income (Salary / Business / Pension)',
+          lblGrossSalary: 'Gross Annual Salary / Pension',
+          hintGrossSalary: 'Total annual package including Basic, DA, HRA & bonus',
+          lblBusiness: 'Business / Professional Net Profit',
+          hintBusiness: 'Net profit after expenses (including 44AD/44ADA)',
+          lblProfTax: 'Professional Tax — Sec 16(iii) (Max ₹2,500)',
+          hintOldOnly: 'Allowed under Old Tax Regime only',
+          lblOtherExempt: 'LTA & Other Exempt Allowances (Old Regime)',
+          hintLta: 'e.g., LTA, Children Education Allowance',
+          secOtherIncome: 'Income from Other Sources',
+          lblSavingsInt: 'Savings Account Interest',
+          hint80tta: '80TTA (₹10k) / 80TTB (₹50k) auto-applied in Old Regime',
+          lblFdInt: 'FD / RD / Post Office Interest',
+          lblDividend: 'Dividend & Other Income',
+          lblFamilyPension: 'Family Pension (Sec 57(iia) applied)',
+          hintFamilyPension: 'Deduction of 1/3rd or ₹25,000 (lower) in both regimes',
+          secCapGains: 'Capital Gains (Special Rate Income)',
+          badgeNo87A: 'Excluded from 87A / 156 Rebate',
+          lblStcg: 'Equity / MF STCG (Sec 111A @ 20%)',
+          lblLtcgEq: 'Equity / MF LTCG (Sec 112A @ 12.5%)',
+          hintLtcgExempt: 'First ₹1,25,000 is exempt',
+          lblLtcgOther: 'Other LTCG — Property/Gold (Sec 112 @ 12.5%)',
+          secNewDed: 'Deductions Allowed in Both Regimes',
+          badgeBoth: 'Allowed in New Regime too',
+          lblEmpNps: 'Employer NPS Contribution — Sec 80CCD(2)',
+          lblAgniveer: 'Agniveer Corpus Fund — Sec 80CCH',
+          secOldDed: 'Old Regime Deductions (Chapter VI-A)',
+          badgeOldOnly: 'Old Regime Only',
+          lbl80c: 'Sec 80C (EPF, GPF, PPF, LIC, ELSS, Tuition Fee, Home Loan Principal)',
+          lbl80ccd1b: 'Additional NPS — Sec 80CCD(1B) (Max ₹50,000)',
+          lbl80dSelf: 'Health Insurance (Self & Family) — Sec 80D',
+          lbl80dParents: 'Health Insurance (Parents) — Sec 80D',
+          lblParentsSenior: 'Senior 60+?',
+          lbl80e: 'Education Loan Interest — Sec 80E (No Cap)',
+          lbl80g: 'Donations (Eligible Deductible Amt) — Sec 80G',
+          lbl80ddu: 'Disability Deduction — Sec 80DD / 80U',
+          optDisNone: 'Not Applicable (₹0)',
+          optDis40: 'Normal Disability 40%–79% (₹75,000)',
+          optDis80: 'Severe Disability 80%+ (₹1,25,000)',
+          secHra: 'HRA Exemption Calculator — Sec 10(13A)',
+          lblBasicDa: 'Annual Basic Pay + DA',
+          hintBasicDa: 'Used for both HRA exemption and Employer NPS cap',
+          lblHraRec: 'Annual HRA Received',
+          lblRentPaid: 'Annual Rent Paid',
+          lblCityType: 'City Type (Metro: Kolkata/Delhi/Mumbai/Chennai)',
+          optMetro: 'Metro (50%)',
+          optNonMetro: 'Non-Metro (40%)',
+          hraTest1: 'Actual HRA',
+          hraTest2: 'Rent − 10% Basic',
+          secHomeLoan: 'Home Loan & House Property — Sec 24(b)',
+          lblSelfLoan: 'Self-Occupied Home Loan Interest (Max ₹2,00,000)',
+          hintSelfLoan: 'Allowed under Old Regime only',
+          lblLetOutRent: 'Annual Rental Income (Let-out Property)',
+          lblMuniTax: 'Municipal Taxes Paid (Let-out)',
+          lblLetOutLoan: 'Home Loan Interest (Let-out Property)',
+          hintLetOutLoan: '30% standard deduction on NAV applied automatically',
+          secTds: 'Taxes Already Paid (TDS / Advance Tax)',
+          lblTdsPaid: 'Total TDS Deducted (Salary / Bank)',
+          lblAdvPaid: 'Advance Tax / Self-Assessment Paid',
+          advScheduleTitle: 'Advance Tax Installment Schedule (Net Tax > ₹10,000)',
+          lblSavings: 'Total Savings',
+          kpiNewTax: 'New Regime Tax',
+          kpiOldTax: 'Old Regime Tax',
+          kpiEffRate: 'Effective Rate',
+          resCompare: 'Comparison',
+          resSlabs: 'Slab Breakdown',
+          resCharts: 'Charts & Split',
+          colItem: 'Particulars',
+          colNew: 'New Regime',
+          colOld: 'Old Regime',
+          lblMonthlyTakeHome: 'Est. Monthly Net Take-Home (Best Regime)',
+          slabNewTitle: 'New Tax Regime Slabs',
+          slabOldTitle: 'Old Tax Regime Slabs',
+          colSlab: 'Income Slab',
+          colRate: 'Rate',
+          colTax: 'Tax',
+          chartCompareTitle: 'New vs Old Regime: Taxable Income & Total Tax',
+          chartSplitTitle: 'Annual Income Allocation (Best Regime)',
+          disclaimer: 'Note: This calculator provides estimates under Indian Income Tax laws (FY 2026-27 / Tax Year 2026-27 & FY 2025-26), including Sec 87A / 156 rebate, marginal relief, surcharge, and 4% cess. Consult a Chartered Accountant before filing your ITR.',
+          rows: {
+            gross: 'Gross Total Income',
+            stdExempt: 'Standard Deduction & Exemptions',
+            hpAdj: 'House Property Income / Loss Adj.',
+            ch6a: 'Chapter VI-A Deductions (80C–80U)',
+            taxableNormal: 'Taxable Normal Income (Slab)',
+            taxableSpecial: 'Special Rate Income (Capital Gains)',
+            slabTax: 'Income Tax on Slab Income',
+            rebate: 'Rebate (Sec 87A / 156) & Marginal Relief',
+            specialTax: 'Capital Gains Tax (STCG / LTCG)',
+            surcharge: 'Surcharge (after Marginal Relief)',
+            cess: 'Health & Education Cess (4%)',
+            totalTax: 'Total Tax Liability'
+          },
+          verdictNew: 'New Tax Regime Saves You More',
+          verdictOld: 'Old Tax Regime Saves You More',
+          verdictTie: 'Both Regimes Have Equal Tax',
+          verdictZero: 'Zero Income Tax Liability!',
+          perMonth: '/ month',
+          savedToast: 'Draft saved in your browser.',
+          copiedToast: 'Tax computation summary copied to clipboard!',
+          resetToast: 'All inputs have been reset.',
+          presetToast: 'Sample profile loaded.',
+          balancePayable: 'Balance Tax Payable',
+          balanceRefund: 'Estimated Tax Refund',
+          balanceSettled: 'Tax Fully Paid (Nil Balance)',
+          monthlyTdsAvg: 'Avg. Monthly TDS Needed:',
+          chartLabels: {
+            newRegime: 'New Regime',
+            oldRegime: 'Old Regime',
+            taxableInc: 'Taxable Income',
+            totalTax: 'Total Tax',
+            takeHome: 'Net Take-Home',
+            deductions: 'Deductions & Exempt',
+            taxPaid: 'Income Tax'
+          }
+        }
+      };
+
+      // ---------- State & Presets ----------
+      const DEFAULT_STATE = {
+        fy: '2026-27',
+        taxpayerType: 'salaried',
+        ageGroup: 'below60',
+        employerType: 'govt',
+        resStatus: 'resident',
+        grossSalary: 1450000,
+        businessIncome: 0,
+        profTax: 2400,
+        otherExempt: 0,
+        savingsInt: 12000,
+        fdInt: 18000,
+        dividendIncome: 0,
+        familyPension: 0,
+        stcgEquity: 0,
+        ltcgEquity: 0,
+        ltcgOther: 0,
+        empNps: 0,
+        agniveer: 0,
+        sec80c: 150000,
+        sec80ccd1b: 50000,
+        sec80dSelf: 25000,
+        sec80dParents: 0,
+        parentsSenior: false,
+        sec80e: 0,
+        sec80g: 0,
+        sec80ddU: 0,
+        basicDa: 720000,
+        hraReceived: 240000,
+        rentPaid: 216000,
+        cityType: 'metro',
+        selfLoanInt: 0,
+        letOutRent: 0,
+        municipalTax: 0,
+        letOutLoanInt: 0,
+        tdsPaid: 60000,
+        advTaxPaid: 0
+      };
+
+      const PRESETS = {
+        salaried125: {
+          ...DEFAULT_STATE,
+          grossSalary: 1250000,
+          basicDa: 600000,
+          hraReceived: 180000,
+          rentPaid: 144000,
+          savingsInt: 8000,
+          fdInt: 0,
+          sec80c: 150000,
+          sec80ccd1b: 0,
+          sec80dSelf: 20000,
+          tdsPaid: 0
+        },
+        salaried18: {
+          ...DEFAULT_STATE,
+          grossSalary: 1800000,
+          basicDa: 900000,
+          hraReceived: 300000,
+          rentPaid: 288000,
+          selfLoanInt: 200000,
+          sec80c: 150000,
+          sec80ccd1b: 50000,
+          sec80dSelf: 25000,
+          sec80dParents: 45000,
+          parentsSenior: true,
+          savingsInt: 10000,
+          fdInt: 15000,
+          tdsPaid: 120000
+        },
+        senior10: {
+          ...DEFAULT_STATE,
+          taxpayerType: 'salaried',
+          ageGroup: 'senior',
+          grossSalary: 720000,
+          basicDa: 0,
+          hraReceived: 0,
+          rentPaid: 0,
+          profTax: 0,
+          savingsInt: 35000,
+          fdInt: 245000,
+          sec80c: 150000,
+          sec80ccd1b: 0,
+          sec80dSelf: 45000,
+          tdsPaid: 10000
+        },
+        investor55: {
+          ...DEFAULT_STATE,
+          employerType: 'private',
+          grossSalary: 4800000,
+          basicDa: 2000000,
+          hraReceived: 600000,
+          rentPaid: 480000,
+          empNps: 200000,
+          savingsInt: 25000,
+          fdInt: 75000,
+          dividendIncome: 100000,
+          stcgEquity: 200000,
+          ltcgEquity: 400000,
+          sec80c: 150000,
+          sec80ccd1b: 50000,
+          sec80dSelf: 25000,
+          sec80dParents: 50000,
+          parentsSenior: true,
+          tdsPaid: 950000
+        }
+      };
+
+      const ZERO_STATE = {
+        ...DEFAULT_STATE,
+        grossSalary: 0,
+        businessIncome: 0,
+        profTax: 0,
+        otherExempt: 0,
+        savingsInt: 0,
+        fdInt: 0,
+        dividendIncome: 0,
+        familyPension: 0,
+        stcgEquity: 0,
+        ltcgEquity: 0,
+        ltcgOther: 0,
+        empNps: 0,
+        agniveer: 0,
+        sec80c: 0,
+        sec80ccd1b: 0,
+        sec80dSelf: 0,
+        sec80dParents: 0,
+        parentsSenior: false,
+        sec80e: 0,
+        sec80g: 0,
+        sec80ddU: 0,
+        basicDa: 0,
+        hraReceived: 0,
+        rentPaid: 0,
+        selfLoanInt: 0,
+        letOutRent: 0,
+        municipalTax: 0,
+        letOutLoanInt: 0,
+        tdsPaid: 0,
+        advTaxPaid: 0
+      };
+
+      let lang = 'bn';
+      let state = { ...DEFAULT_STATE };
+      let compareChart = null;
+      let splitChart = null;
+      let lastResult = null;
+
+      // ---------- Formatting Helpers ----------
+      const inrFmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+      function fmtINR(val) {
+        const n = Math.round(Number(val) || 0);
+        return (n < 0 ? '−₹' : '₹') + inrFmt.format(Math.abs(n));
+      }
+
+      function numVal(id) {
+        const el = document.getElementById(id);
+        if (!el) return 0;
+        const v = parseFloat(el.value);
+        return isNaN(v) || v < 0 ? 0 : v;
+      }
+
+      function showToast(msg, type) {
+        const wrap = document.getElementById('toast-container');
+        if (!wrap) return;
+        const t = document.createElement('div');
+        const bg = type === 'error' ? 'bg-rose-600' : 'bg-slate-900';
+        t.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl text-white text-xs sm:text-sm font-medium shadow-lg flex items-center gap-2 ${bg}`;
+        t.textContent = msg;
+        wrap.appendChild(t);
+        setTimeout(() => {
+          t.style.opacity = '0';
+          t.style.transition = 'opacity 0.25s';
+          setTimeout(() => t.remove(), 260);
+        }, 2600);
+      }
+
+      // ---------- Tax Calculation Engine (Verified FY 2026-27 & FY 2025-26) ----------
+      function computeSlabTax(income, slabs) {
+        let tax = 0;
+        const breakdown = [];
+        for (let i = 0; i < slabs.length; i++) {
+          const s = slabs[i];
+          const upper = s.max === Infinity ? income : Math.min(income, s.max);
+          const taxableInSlab = Math.max(0, upper - s.min);
+          const slabTax = taxableInSlab * s.rate;
+          tax += slabTax;
+          breakdown.push({
+            label: s.label,
+            rate: s.rate,
+            taxableInSlab,
+            tax: slabTax
+          });
+        }
+        return { tax, breakdown };
+      }
+
+      function getNewSlabs() {
+        return [
+          { min: 0, max: 400000, rate: 0, label: '₹0 – ₹4,00,000' },
+          { min: 400000, max: 800000, rate: 0.05, label: '₹4,00,001 – ₹8,00,000' },
+          { min: 800000, max: 1200000, rate: 0.10, label: '₹8,00,001 – ₹12,00,000' },
+          { min: 1200000, max: 1600000, rate: 0.15, label: '₹12,00,001 – ₹16,00,000' },
+          { min: 1600000, max: 2000000, rate: 0.20, label: '₹16,00,001 – ₹20,00,000' },
+          { min: 2000000, max: 2400000, rate: 0.25, label: '₹20,00,001 – ₹24,00,000' },
+          { min: 2400000, max: Infinity, rate: 0.30, label: 'Above ₹24,00,000' }
+        ];
+      }
+
+      function getOldSlabs(ageGroup, resStatus) {
+        // NRIs get basic exemption of ₹2.5L regardless of age
+        if (resStatus === 'nri' || ageGroup === 'below60') {
+          return [
+            { min: 0, max: 250000, rate: 0, label: '₹0 – ₹2,50,000' },
+            { min: 250000, max: 500000, rate: 0.05, label: '₹2,50,001 – ₹5,00,000' },
+            { min: 500000, max: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+            { min: 1000000, max: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+          ];
+        }
+        if (ageGroup === 'senior') {
+          return [
+            { min: 0, max: 300000, rate: 0, label: '₹0 – ₹3,00,000' },
+            { min: 300000, max: 500000, rate: 0.05, label: '₹3,00,001 – ₹5,00,000' },
+            { min: 500000, max: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+            { min: 1000000, max: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+          ];
+        }
+        return [
+          { min: 0, max: 500000, rate: 0, label: '₹0 – ₹5,00,000' },
+          { min: 500000, max: 1000000, rate: 0.20, label: '₹5,00,001 – ₹10,00,000' },
+          { min: 1000000, max: Infinity, rate: 0.30, label: 'Above ₹10,00,000' }
+        ];
+      }
+
+      function computeSurchargeWithMarginalRelief(totalIncome, normalTaxAfterRebate, equityCgTax, otherCgTax, isNewRegime) {
+        if (totalIncome <= 5000000) return 0;
+
+        const baseTotalTax = normalTaxAfterRebate + equityCgTax + otherCgTax;
+        if (baseTotalTax <= 0) return 0;
+
+        let normalRate = 0;
+        let threshold = 5000000;
+        let prevRate = 0;
+
+        if (totalIncome > 50000000) {
+          normalRate = isNewRegime ? 0.25 : 0.37;
+          threshold = 50000000;
+          prevRate = 0.25;
+        } else if (totalIncome > 20000000) {
+          normalRate = 0.25;
+          threshold = 20000000;
+          prevRate = 0.15;
+        } else if (totalIncome > 10000000) {
+          normalRate = 0.15;
+          threshold = 10000000;
+          prevRate = 0.10;
+        } else {
+          normalRate = 0.10;
+          threshold = 5000000;
+          prevRate = 0;
+        }
+
+        // Surcharge on equity capital gains (111A/112A) & Sec 112 LTCG is capped at 15%
+        const cgRate = Math.min(normalRate, 0.15);
+        let rawSurcharge = (normalTaxAfterRebate * normalRate) + ((equityCgTax + otherCgTax) * cgRate);
+
+        // Approximate marginal relief at surcharge threshold:
+        // Total tax + surcharge should not exceed (tax at threshold + surcharge at threshold + income above threshold)
+        const excessIncome = totalIncome - threshold;
+        const approxTaxAtThreshold = Math.max(0, baseTotalTax - excessIncome * 0.30);
+        const taxPlusSurchargeAtThreshold = approxTaxAtThreshold * (1 + prevRate);
+        const maxAllowedTotal = taxPlusSurchargeAtThreshold + excessIncome;
+
+        if (baseTotalTax + rawSurcharge > maxAllowedTotal) {
+          rawSurcharge = Math.max(0, maxAllowedTotal - baseTotalTax);
+        }
+        return rawSurcharge;
+      }
+
+      function calculateTax(s) {
+        const isSalaried = s.taxpayerType === 'salaried';
+        const isMetro = s.cityType === 'metro';
+
+        // 1. HRA Exemption (Old Regime only)
+        const hraT1 = s.hraReceived;
+        const hraT2 = Math.max(0, s.rentPaid - 0.10 * s.basicDa);
+        const hraT3 = (isMetro ? 0.50 : 0.40) * s.basicDa;
+        const hraExempt = isSalaried ? Math.max(0, Math.min(hraT1, hraT2, hraT3)) : 0;
+
+        // 2. House Property
+        const nav = Math.max(0, s.letOutRent - s.municipalTax);
+        const letOutNet = nav - (0.30 * nav) - s.letOutLoanInt;
+        const selfOccupiedLoss = Math.min(200000, s.selfLoanInt);
+
+        // Old Regime: combined HP loss set-off capped at ₹2,00,000
+        const hpOld = Math.max(-200000, letOutNet - selfOccupiedLoss);
+        // New Regime: let-out interest allowed against rent, but no loss set-off against other heads
+        const hpNew = Math.max(0, letOutNet);
+
+        // 3. Family Pension Deduction (Sec 57(iia)): lower of 1/3 or ₹25,000 in both regimes
+        const fpDed = s.familyPension > 0 ? Math.min(25000, s.familyPension / 3) : 0;
+
+        // 4. Gross Income
+        const salaryIncome = s.grossSalary;
+        const otherSourcesGross = s.savingsInt + s.fdInt + s.dividendIncome + s.familyPension;
+        const capGainsGross = s.stcgEquity + s.ltcgEquity + s.ltcgOther;
+        const grossTotalIncome = salaryIncome + s.businessIncome + Math.max(0, s.letOutRent) + otherSourcesGross + capGainsGross;
+
+        // 5. Standard Deduction & Salary Exemptions
+        const stdNew = isSalaried ? Math.min(75000, salaryIncome) : 0;
+        const stdOld = isSalaried ? Math.min(50000, salaryIncome) : 0;
+        const profTaxOld = isSalaried ? Math.min(2500, s.profTax) : 0;
+        const otherExemptOld = isSalaried ? s.otherExempt : 0;
+
+        const exemptionsNew = stdNew + fpDed;
+        const exemptionsOld = stdOld + hraExempt + profTaxOld + otherExemptOld + fpDed;
+
+        // 6. Chapter VI-A Deductions
+        const empNpsCapNew = s.basicDa > 0 ? 0.14 * s.basicDa : s.empNps;
+        const empNpsCapOld = s.basicDa > 0 ? (s.employerType === 'govt' ? 0.14 : 0.10) * s.basicDa : s.empNps;
+        const empNpsNew = Math.min(s.empNps, empNpsCapNew);
+        const empNpsOld = Math.min(s.empNps, empNpsCapOld);
+
+        const ch6aNew = empNpsNew + s.agniveer;
+
+        const ded80c = Math.min(150000, s.sec80c);
+        const ded80ccd1b = Math.min(50000, s.sec80ccd1b);
+        const max80dSelf = s.ageGroup === 'below60' ? 25000 : 50000;
+        const max80dParents = s.parentsSenior ? 50000 : 25000;
+        const ded80d = Math.min(max80dSelf, s.sec80dSelf) + Math.min(max80dParents, s.sec80dParents);
+        const ded80tt = s.ageGroup === 'below60'
+          ? Math.min(10000, s.savingsInt)
+          : Math.min(50000, s.savingsInt + s.fdInt);
+        const ded80ddu = Number(s.sec80ddU) || 0;
+
+        const ch6aOld = ded80c + ded80ccd1b + empNpsOld + ded80d + s.sec80e + s.sec80g + ded80tt + ded80ddu + s.agniveer;
+
+        // 7. Taxable Normal Income & Special Rate Tax
+        const normalGrossBeforeHp = salaryIncome + s.businessIncome + otherSourcesGross;
+        const taxableNormalNew = Math.max(0, normalGrossBeforeHp + hpNew - exemptionsNew - ch6aNew);
+        const taxableNormalOld = Math.max(0, normalGrossBeforeHp + hpOld - exemptionsOld - ch6aOld);
+
+        const stcgTax = s.stcgEquity * 0.20;
+        const ltcgEqTaxable = Math.max(0, s.ltcgEquity - 125000);
+        const ltcgEqTax = ltcgEqTaxable * 0.125;
+        const ltcgOtherTax = s.ltcgOther * 0.125;
+        const specialTaxTotal = stcgTax + ltcgEqTax + ltcgOtherTax;
+
+        const totalTaxableNew = taxableNormalNew + capGainsGross;
+        const totalTaxableOld = taxableNormalOld + capGainsGross;
+
+        // 8. Slab Tax
+        const newSlabRes = computeSlabTax(taxableNormalNew, getNewSlabs());
+        const oldSlabRes = computeSlabTax(taxableNormalOld, getOldSlabs(s.ageGroup, s.resStatus));
+
+        // 9. Rebate u/s 87A (Sec 156) + Marginal Relief (Resident only, on normal slab tax only)
+        let rebateNew = 0;
+        if (s.resStatus === 'resident') {
+          if (taxableNormalNew <= 1200000) {
+            rebateNew = Math.min(60000, newSlabRes.tax);
+          } else {
+            // Marginal relief above ₹12,00,000 under New Regime
+            const excessOver12L = taxableNormalNew - 1200000;
+            if (newSlabRes.tax > excessOver12L) {
+              rebateNew = newSlabRes.tax - excessOver12L;
+            }
+          }
+        }
+
+        let rebateOld = 0;
+        if (s.resStatus === 'resident' && totalTaxableOld <= 500000) {
+          rebateOld = Math.min(12500, oldSlabRes.tax);
+        }
+
+        const normalTaxAfterRebateNew = Math.max(0, newSlabRes.tax - rebateNew);
+        const normalTaxAfterRebateOld = Math.max(0, oldSlabRes.tax - rebateOld);
+
+        // 10. Surcharge
+        const surchargeNew = computeSurchargeWithMarginalRelief(
+          totalTaxableNew, normalTaxAfterRebateNew, stcgTax + ltcgEqTax, ltcgOtherTax, true
+        );
+        const surchargeOld = computeSurchargeWithMarginalRelief(
+          totalTaxableOld, normalTaxAfterRebateOld, stcgTax + ltcgEqTax, ltcgOtherTax, false
+        );
+
+        // 11. Health & Education Cess (4%)
+        const preCessNew = normalTaxAfterRebateNew + specialTaxTotal + surchargeNew;
+        const preCessOld = normalTaxAfterRebateOld + specialTaxTotal + surchargeOld;
+        const cessNew = preCessNew * 0.04;
+        const cessOld = preCessOld * 0.04;
+
+        const totalTaxNew = Math.round(preCessNew + cessNew);
+        const totalTaxOld = Math.round(preCessOld + cessOld);
+
+        // 12. Winner & Breakeven Deduction Analysis
+        let winner = 'tie';
+        if (totalTaxNew < totalTaxOld) winner = 'new';
+        else if (totalTaxOld < totalTaxNew) winner = 'old';
+
+        const savings = Math.abs(totalTaxNew - totalTaxOld);
+        const bestTax = Math.min(totalTaxNew, totalTaxOld);
+        const effRate = grossTotalIncome > 0 ? (bestTax / grossTotalIncome) * 100 : 0;
+
+        // Calculate extra Old Regime deduction needed if New Regime wins
+        let extraOldDedNeeded = 0;
+        if (winner === 'new' && totalTaxOld > totalTaxNew && taxableNormalOld > 250000) {
+          let low = 0;
+          let high = taxableNormalOld;
+          for (let iter = 0; iter < 28; iter++) {
+            const mid = (low + high) / 2;
+            const testInc = Math.max(0, taxableNormalOld - mid);
+            const tSlab = computeSlabTax(testInc, getOldSlabs(s.ageGroup, s.resStatus)).tax;
+            const tReb = (s.resStatus === 'resident' && (testInc + capGainsGross) <= 500000) ? Math.min(12500, tSlab) : 0;
+            const tNorm = Math.max(0, tSlab - tReb);
+            const tSur = computeSurchargeWithMarginalRelief(testInc + capGainsGross, tNorm, stcgTax + ltcgEqTax, ltcgOtherTax, false);
+            const tTotal = Math.round((tNorm + specialTaxTotal + tSur) * 1.04);
+            if (tTotal <= totalTaxNew) {
+              high = mid;
+            } else {
+              low = mid;
+            }
+          }
+          extraOldDedNeeded = Math.ceil(high / 100) * 100;
+        }
+
+        return {
+          grossTotalIncome,
+          hra: { exempt: hraExempt, t1: hraT1, t2: hraT2, t3: hraT3, isMetro },
+          ded80tt,
+          ded80c,
+          max80dSelf,
+          max80dParents,
+          capGainsGross,
+          specialTaxTotal,
+          newRegime: {
+            exemptions: exemptionsNew,
+            hp: hpNew,
+            ch6a: ch6aNew,
+            taxableNormal: taxableNormalNew,
+            totalTaxable: totalTaxableNew,
+            slabTax: newSlabRes.tax,
+            slabs: newSlabRes.breakdown,
+            rebate: rebateNew,
+            surcharge: surchargeNew,
+            cess: cessNew,
+            totalTax: totalTaxNew
+          },
+          oldRegime: {
+            exemptions: exemptionsOld,
+            hp: hpOld,
+            ch6a: ch6aOld,
+            taxableNormal: taxableNormalOld,
+            totalTaxable: totalTaxableOld,
+            slabTax: oldSlabRes.tax,
+            slabs: oldSlabRes.breakdown,
+            rebate: rebateOld,
+            surcharge: surchargeOld,
+            cess: cessOld,
+            totalTax: totalTaxOld
+          },
+          winner,
+          savings,
+          bestTax,
+          effRate,
+          extraOldDedNeeded
+        };
+      }
+
+      // ---------- DOM Sync ----------
+      function writeStateToInputs() {
+        const selectIds = ['fy', 'taxpayerType', 'ageGroup', 'employerType', 'resStatus', 'sec80ddU'];
+        selectIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = String(state[id]);
+        });
+
+        const numIds = [
+          'grossSalary', 'businessIncome', 'profTax', 'otherExempt',
+          'savingsInt', 'fdInt', 'dividendIncome', 'familyPension',
+          'stcgEquity', 'ltcgEquity', 'ltcgOther',
+          'empNps', 'agniveer', 'sec80c', 'sec80ccd1b',
+          'sec80dSelf', 'sec80dParents', 'sec80e', 'sec80g',
+          'basicDa', 'hraReceived', 'rentPaid',
+          'selfLoanInt', 'letOutRent', 'municipalTax', 'letOutLoanInt',
+          'tdsPaid', 'advTaxPaid'
+        ];
+        numIds.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.value = state[id] === 0 ? '' : String(state[id]);
+        });
+
+        const ps = document.getElementById('parentsSenior');
+        if (ps) ps.checked = Boolean(state.parentsSenior);
+
+        const radios = document.querySelectorAll('input[name="cityType"]');
+        radios.forEach((r) => {
+          r.checked = r.value === state.cityType;
+        });
+      }
+
+      function readInputsToState() {
+        state.fy = document.getElementById('fy').value;
+        state.taxpayerType = document.getElementById('taxpayerType').value;
+        state.ageGroup = document.getElementById('ageGroup').value;
+        state.employerType = document.getElementById('employerType').value;
+        state.resStatus = document.getElementById('resStatus').value;
+        state.sec80ddU = Number(document.getElementById('sec80ddU').value) || 0;
+
+        const numIds = [
+          'grossSalary', 'businessIncome', 'profTax', 'otherExempt',
+          'savingsInt', 'fdInt', 'dividendIncome', 'familyPension',
+          'stcgEquity', 'ltcgEquity', 'ltcgOther',
+          'empNps', 'agniveer', 'sec80c', 'sec80ccd1b',
+          'sec80dSelf', 'sec80dParents', 'sec80e', 'sec80g',
+          'basicDa', 'hraReceived', 'rentPaid',
+          'selfLoanInt', 'letOutRent', 'municipalTax', 'letOutLoanInt',
+          'tdsPaid', 'advTaxPaid'
+        ];
+        numIds.forEach((id) => {
+          state[id] = numVal(id);
+        });
+
+        state.parentsSenior = document.getElementById('parentsSenior').checked;
+        const checkedCity = document.querySelector('input[name="cityType"]:checked');
+        state.cityType = checkedCity ? checkedCity.value : 'metro';
+      }
+
+      function applyLanguage() {
+        const t = I18N[lang];
+        document.documentElement.lang = lang;
+        document.getElementById('app-title').textContent = t.title;
+        document.getElementById('app-subtitle').textContent = t.subtitle;
+        document.getElementById('lang-label').textContent = t.langBtn;
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key]) {
+            el.textContent = t[key];
+          }
+        });
+      }
+
+      function renderUI() {
+        const t = I18N[lang];
+        const r = calculateTax(state);
+        lastResult = r;
+
+        // Print metadata
+        const printMeta = document.getElementById('print-meta');
+        if (printMeta) {
+          printMeta.textContent = `FY ${state.fy} | ${state.taxpayerType.toUpperCase()} | ${state.ageGroup} | ${state.resStatus.toUpperCase()}`;
+        }
+
+        // 80C Progress bar
+        const pct80c = Math.min(100, Math.round((r.ded80c / 150000) * 100));
+        const rem80c = Math.max(0, 150000 - r.ded80c);
+        document.getElementById('sec80c-status').textContent = `${fmtINR(r.ded80c)} / ₹1,50,000`;
+        document.getElementById('sec80c-bar').style.width = `${pct80c}%`;
+        document.getElementById('sec80c-headroom').textContent = rem80c > 0
+          ? (lang === 'bn' ? `আরও ${fmtINR(rem80c)} বিনিয়োগের সুযোগ রয়েছে (Old Regime)` : `${fmtINR(rem80c)} headroom left under Sec 80C`)
+          : (lang === 'bn' ? 'Sec 80C এর সর্বোচ্চ ₹1,50,000 সীমা পূর্ণ হয়েছে!' : 'Maximum ₹1,50,000 Sec 80C limit utilized!');
+
+        // Auto 80TTA / 80TTB
+        const isSenior = state.ageGroup !== 'below60';
+        document.getElementById('auto-tt-label').textContent = isSenior
+          ? (lang === 'bn' ? 'স্বয়ংক্রিয় Sec 80TTB (সিনিয়র সিটিজেন সুদে ছাড়, সর্বোচ্চ ₹50k):' : 'Auto Sec 80TTB (Senior Deposit Interest, max ₹50k):')
+          : (lang === 'bn' ? 'স্বয়ংক্রিয় Sec 80TTA (সেভিংস সুদে ছাড়, সর্বোচ্চ ₹10k):' : 'Auto Sec 80TTA (Savings Interest, max ₹10k):');
+        document.getElementById('auto-tt-val').textContent = fmtINR(r.ded80tt);
+
+        // 80D dynamic hints
+        document.getElementById('hint-80d-self').textContent = lang === 'bn'
+          ? `বর্তমান সীমা: ${fmtINR(r.max80dSelf)}`
+          : `Current cap: ${fmtINR(r.max80dSelf)}`;
+        document.getElementById('hint-80d-parents').textContent = lang === 'bn'
+          ? `বর্তমান সীমা: ${fmtINR(r.max80dParents)}`
+          : `Current cap: ${fmtINR(r.max80dParents)}`;
+
+        // HRA live breakdown
+        document.getElementById('hra-live-badge').textContent = `${lang === 'bn' ? 'HRA ছাড়' : 'Exempt'}: ${fmtINR(r.hra.exempt)}`;
+        document.getElementById('hra-t1').textContent = fmtINR(r.hra.t1);
+        document.getElementById('hra-t2').textContent = fmtINR(r.hra.t2);
+        document.getElementById('hra-t3').textContent = fmtINR(r.hra.t3);
+        document.getElementById('hra-t3-lbl').textContent = r.hra.isMetro
+          ? (lang === 'bn' ? '50% বেসিক+DA' : '50% Basic+DA')
+          : (lang === 'bn' ? '40% বেসিক+DA' : '40% Basic+DA');
+
+        // Verdict Card
+        const vCard = document.getElementById('verdict-card');
+        const vTitle = document.getElementById('verdict-title');
+        const vSub = document.getElementById('verdict-sub');
+        const vSav = document.getElementById('verdict-savings');
+
+        if (r.newRegime.totalTax === 0 && r.oldRegime.totalTax === 0) {
+          vCard.style.background = 'linear-gradient(135deg, #059669 0%, #0d9488 100%)';
+          vTitle.textContent = t.verdictZero;
+          vSub.textContent = lang === 'bn'
+            ? 'উভয় কর ব্যবস্থাতেই আপনার প্রদেয় কর ₹0।'
+            : 'Your net tax liability is ₹0 under both regimes.';
+        } else if (r.winner === 'new') {
+          vCard.style.background = 'linear-gradient(135deg, #059669 0%, #047857 100%)';
+          vTitle.textContent = t.verdictNew;
+          vSub.textContent = lang === 'bn'
+            ? `পুরনো ব্যবস্থার তুলনায় আপনি ${fmtINR(r.savings)} সাশ্রয় করবেন।`
+            : `You save ${fmtINR(r.savings)} compared to the Old Regime.`;
+        } else if (r.winner === 'old') {
+          vCard.style.background = 'linear-gradient(135deg, #4f46e5 0%, #3730a3 100%)';
+          vTitle.textContent = t.verdictOld;
+          vSub.textContent = lang === 'bn'
+            ? `নতুন ব্যবস্থার তুলনায় আপনি ${fmtINR(r.savings)} সাশ্রয় করবেন।`
+            : `You save ${fmtINR(r.savings)} compared to the New Regime.`;
+        } else {
+          vCard.style.background = 'linear-gradient(135deg, #334155 0%, #0f172a 100%)';
+          vTitle.textContent = t.verdictTie;
+          vSub.textContent = lang === 'bn'
+            ? 'উভয় ব্যবস্থায় কর সমান — সহজ প্রক্রিয়ার জন্য নতুন ব্যবস্থা বেছে নিতে পারেন।'
+            : 'Tax is identical in both regimes — New Regime requires fewer proofs.';
+        }
+
+        vSav.textContent = fmtINR(r.savings);
+        document.getElementById('kpi-new-tax').textContent = fmtINR(r.newRegime.totalTax);
+        document.getElementById('kpi-old-tax').textContent = fmtINR(r.oldRegime.totalTax);
+        document.getElementById('kpi-eff-rate').textContent = `${r.effRate.toFixed(1)}%`;
+
+        // Comparison Table
+        const rowsData = [
+          { label: t.rows.gross, n: fmtINR(r.grossTotalIncome), o: fmtINR(r.grossTotalIncome) },
+          { label: t.rows.stdExempt, n: `−${fmtINR(r.newRegime.exemptions)}`, o: `−${fmtINR(r.oldRegime.exemptions)}` },
+          { label: t.rows.hpAdj, n: fmtINR(r.newRegime.hp), o: fmtINR(r.oldRegime.hp) },
+          { label: t.rows.ch6a, n: `−${fmtINR(r.newRegime.ch6a)}`, o: `−${fmtINR(r.oldRegime.ch6a)}` },
+          { label: t.rows.taxableNormal, n: fmtINR(r.newRegime.taxableNormal), o: fmtINR(r.oldRegime.taxableNormal), bold: true },
+          ...(r.capGainsGross > 0 ? [{ label: t.rows.taxableSpecial, n: fmtINR(r.capGainsGross), o: fmtINR(r.capGainsGross) }] : []),
+          { label: t.rows.slabTax, n: fmtINR(r.newRegime.slabTax), o: fmtINR(r.oldRegime.slabTax) },
+          { label: t.rows.rebate, n: `−${fmtINR(r.newRegime.rebate)}`, o: `−${fmtINR(r.oldRegime.rebate)}`, accent: 'text-emerald-600' },
+          ...(r.specialTaxTotal > 0 ? [{ label: t.rows.specialTax, n: fmtINR(r.specialTaxTotal), o: fmtINR(r.specialTaxTotal) }] : []),
+          ...(r.newRegime.surcharge > 0 || r.oldRegime.surcharge > 0 ? [{ label: t.rows.surcharge, n: fmtINR(r.newRegime.surcharge), o: fmtINR(r.oldRegime.surcharge) }] : []),
+          { label: t.rows.cess, n: fmtINR(r.newRegime.cess), o: fmtINR(r.oldRegime.cess) },
+          { label: t.rows.totalTax, n: fmtINR(r.newRegime.totalTax), o: fmtINR(r.oldRegime.totalTax), total: true }
+        ];
+
+        const tbody = document.getElementById('compare-tbody');
+        tbody.innerHTML = rowsData.map((row) => {
+          if (row.total) {
+            return `
+              <tr class="bg-slate-900 text-white font-bold">
+                <td class="py-2.5 px-2 rounded-l-lg">${row.label}</td>
+                <td class="py-2.5 px-2 text-right ${r.winner === 'new' ? 'text-emerald-300' : ''}">${row.n}</td>
+                <td class="py-2.5 px-2 text-right rounded-r-lg ${r.winner === 'old' ? 'text-indigo-300' : ''}">${row.o}</td>
+              </tr>`;
+          }
+          const cls = row.bold ? 'font-bold text-slate-900 bg-slate-50/70' : 'text-slate-700';
+          const valCls = row.accent || '';
+          return `
+            <tr class="${cls}">
+              <td class="py-2 pr-2">${row.label}</td>
+              <td class="py-2 px-1 text-right ${valCls}">${row.n}</td>
+              <td class="py-2 pl-1 text-right ${valCls}">${row.o}</td>
+            </tr>`;
+        }).join('');
+
+        // Monthly Take-Home
+        const monthlyTakeHome = Math.max(0, (r.grossTotalIncome - r.bestTax) / 12);
+        document.getElementById('monthly-takehome').textContent = `${fmtINR(monthlyTakeHome)} ${t.perMonth}`;
+
+        // Breakeven Tip
+        const beBox = document.getElementById('breakeven-box');
+        const beText = document.getElementById('breakeven-text');
+        if (r.winner === 'new' && r.extraOldDedNeeded > 0) {
+          beBox.classList.remove('hidden');
+          beText.textContent = lang === 'bn'
+            ? `টিপস: পুরনো ব্যবস্থায় নতুন ব্যবস্থাকে হারাতে আপনার আরও প্রায় ${fmtINR(r.extraOldDedNeeded)} অতিরিক্ত কর ছাড় (Deduction) প্রয়োজন হবে।`
+            : `Insight: You would need about ${fmtINR(r.extraOldDedNeeded)} more in Old Regime deductions to beat the New Regime.`;
+        } else if (r.winner === 'old') {
+          beBox.classList.remove('hidden');
+          beText.textContent = lang === 'bn'
+            ? `আপনার মোট ছাড় ও অব্যাহতি (${fmtINR(r.oldRegime.exemptions + r.oldRegime.ch6a)}) যথেষ্ট বেশি হওয়ায় পুরনো কর ব্যবস্থা লাভজনক হয়েছে।`
+            : `Your combined Old Regime exemptions & deductions (${fmtINR(r.oldRegime.exemptions + r.oldRegime.ch6a)}) make the Old Regime the winner.`;
+        } else {
+          beBox.classList.add('hidden');
+        }
+
+        // Slab Breakdown Tables
+        document.getElementById('slab-new-total').textContent = fmtINR(r.newRegime.slabTax);
+        document.getElementById('slab-old-total').textContent = fmtINR(r.oldRegime.slabTax);
+
+        document.getElementById('slab-new-tbody').innerHTML = r.newRegime.slabs.map((sl) => `
+          <tr class="${sl.tax > 0 ? 'bg-white' : 'bg-slate-50/40 text-slate-400'}">
+            <td class="px-3 py-2 font-medium">${sl.label}</td>
+            <td class="px-2 py-2 text-center">${Math.round(sl.rate * 100)}%</td>
+            <td class="px-3 py-2 text-right font-semibold">${fmtINR(sl.tax)}</td>
+          </tr>`).join('');
+
+        document.getElementById('slab-old-tbody').innerHTML = r.oldRegime.slabs.map((sl) => `
+          <tr class="${sl.tax > 0 ? 'bg-white' : 'bg-slate-50/40 text-slate-400'}">
+            <td class="px-3 py-2 font-medium">${sl.label}</td>
+            <td class="px-2 py-2 text-center">${Math.round(sl.rate * 100)}%</td>
+            <td class="px-3 py-2 text-right font-semibold">${fmtINR(sl.tax)}</td>
+          </tr>`).join('');
+
+        // TDS & Advance Tax Tab Update
+        const totalPaid = state.tdsPaid + state.advTaxPaid;
+        const netBal = r.bestTax - totalPaid;
+        const balTitle = document.getElementById('tds-balance-title');
+        const balAmt = document.getElementById('tds-balance-amount');
+        const balNote = document.getElementById('tds-monthly-note');
+
+        if (netBal > 0) {
+          balTitle.textContent = t.balancePayable;
+          balAmt.textContent = fmtINR(netBal);
+          balAmt.className = 'text-2xl font-extrabold tabular-nums text-rose-600';
+        } else if (netBal < 0) {
+          balTitle.textContent = t.balanceRefund;
+          balAmt.textContent = fmtINR(Math.abs(netBal));
+          balAmt.className = 'text-2xl font-extrabold tabular-nums text-emerald-600';
+        } else {
+          balTitle.textContent = t.balanceSettled;
+          balAmt.textContent = '₹0';
+          balAmt.className = 'text-2xl font-extrabold tabular-nums text-slate-800';
+        }
+        balNote.textContent = `${t.monthlyTdsAvg} ${fmtINR(r.bestTax / 12)} ${t.perMonth}`;
+
+        const advWrap = document.getElementById('adv-schedule-wrap');
+        const netAfterTds = Math.max(0, r.bestTax - state.tdsPaid);
+        if (netAfterTds > 10000) {
+          advWrap.classList.remove('hidden');
+          document.getElementById('adv-q1').textContent = fmtINR(netAfterTds * 0.15);
+          document.getElementById('adv-q2').textContent = fmtINR(netAfterTds * 0.45);
+          document.getElementById('adv-q3').textContent = fmtINR(netAfterTds * 0.75);
+          document.getElementById('adv-q4').textContent = fmtINR(netAfterTds);
+        } else {
+          advWrap.classList.add('hidden');
+        }
+
+        // Update Charts
+        updateCharts(r);
+      }
+
+      function updateCharts(r) {
+        if (typeof Chart === 'undefined') return;
+        const cl = I18N[lang].chartLabels;
+
+        const ctx1 = document.getElementById('compareChart');
+        if (ctx1) {
+          const data1 = {
+            labels: [cl.newRegime, cl.oldRegime],
+            datasets: [
+              {
+                label: cl.taxableInc,
+                data: [Math.round(r.newRegime.totalTaxable), Math.round(r.oldRegime.totalTaxable)],
+                backgroundColor: ['#94a3b8', '#94a3b8'],
+                borderRadius: 6
+              },
+              {
+                label: cl.totalTax,
+                data: [r.newRegime.totalTax, r.oldRegime.totalTax],
+                backgroundColor: ['#059669', '#4f46e5'],
+                borderRadius: 6
+              }
+            ]
+          };
+          if (compareChart) {
+            compareChart.data = data1;
+            compareChart.update();
+          } else {
+            compareChart = new Chart(ctx1, {
+              type: 'bar',
+              data: data1,
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                  tooltip: {
+                    callbacks: {
+                      label: (c) => `${c.dataset.label}: ${fmtINR(c.raw)}`
+                    }
+                  }
+                },
+                scales: {
+                  y: {
+                    beginAtZero: true,
+                    ticks: {
+                      font: { size: 10 },
+                      callback: (v) => v >= 100000 ? `₹${(v / 100000).toFixed(1)}L` : `₹${v / 1000}k`
+                    }
+                  }
+                }
+              }
+            });
+          }
+        }
+
+        const ctx2 = document.getElementById('splitChart');
+        if (ctx2) {
+          const bestDed = r.winner === 'old'
+            ? (r.oldRegime.exemptions + r.oldRegime.ch6a)
+            : (r.newRegime.exemptions + r.newRegime.ch6a);
+          const takeHome = Math.max(0, r.grossTotalIncome - r.bestTax - bestDed);
+          const data2 = {
+            labels: [cl.takeHome, cl.deductions, cl.taxPaid],
+            datasets: [{
+              data: [Math.round(takeHome), Math.round(bestDed), r.bestTax],
+              backgroundColor: ['#10b981', '#6366f1', '#f43f5e'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          };
+          if (splitChart) {
+            splitChart.data = data2;
+            splitChart.update();
+          } else {
+            splitChart = new Chart(ctx2, {
+              type: 'doughnut',
+              data: data2,
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                  legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+                  tooltip: {
+                    callbacks: {
+                      label: (c) => `${c.label}: ${fmtINR(c.raw)}`
+                    }
+                  }
+                }
+              }
+            });
+          }
+        }
+      }
+
+      // ---------- Actions: Copy, Save, Load, Print ----------
+      function copySummaryText() {
+        if (!lastResult) return;
+        const r = lastResult;
+        const lines = [
+          `Income Tax Computation Summary (FY ${state.fy})`,
+          `----------------------------------------`,
+          `Gross Total Income : ${fmtINR(r.grossTotalIncome)}`,
+          `New Regime Taxable : ${fmtINR(r.newRegime.totalTaxable)}`,
+          `New Regime Tax     : ${fmtINR(r.newRegime.totalTax)}`,
+          `Old Regime Taxable : ${fmtINR(r.oldRegime.totalTaxable)}`,
+          `Old Regime Tax     : ${fmtINR(r.oldRegime.totalTax)}`,
+          `Recommended Regime : ${r.winner === 'old' ? 'Old Tax Regime' : 'New Tax Regime'} (Saves ${fmtINR(r.savings)})`,
+          `Effective Tax Rate : ${r.effRate.toFixed(1)}%`
+        ].join('\n');
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(lines).then(() => {
+            showToast(I18N[lang].copiedToast);
+          }).catch(() => fallbackCopy(lines));
+        } else {
+          fallbackCopy(lines);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(I18N[lang].copiedToast);
+        } catch (e) {
+          showToast('Copy failed', 'error');
+        }
+        ta.remove();
+      }
+
+      function saveDraft() {
+        try {
+          localStorage.setItem('in_tax_calc_draft_v1', JSON.stringify(state));
+          showToast(I18N[lang].savedToast);
+        } catch (e) {
+          showToast('Storage unavailable in this preview', 'error');
+        }
+      }
+
+      function loadDraftIfAny() {
+        try {
+          const raw = localStorage.getItem('in_tax_calc_draft_v1');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              state = { ...DEFAULT_STATE, ...parsed };
+            }
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      // ---------- Event Listeners ----------
+      function bindEvents() {
+        // Input tabs
+        document.querySelectorAll('.input-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-input-tab');
+            document.querySelectorAll('.input-tab-btn').forEach((b) => {
+              const active = b.getAttribute('data-input-tab') === target;
+              b.classList.toggle('tab-btn-active', active);
+              b.classList.toggle('tab-btn-inactive', !active);
+            });
+            document.querySelectorAll('.input-panel').forEach((p) => {
+              p.classList.toggle('hidden', p.id !== `panel-${target}`);
+            });
+          });
+        });
+
+        // Result tabs
+        document.querySelectorAll('.res-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-res-tab');
+            document.querySelectorAll('.res-tab-btn').forEach((b) => {
+              const active = b.getAttribute('data-res-tab') === target;
+              b.classList.toggle('res-tab-active', active);
+              b.classList.toggle('res-tab-inactive', !active);
+            });
+            document.querySelectorAll('.res-panel').forEach((p) => {
+              p.classList.toggle('hidden', p.id !== `res-panel-${target}`);
+            });
+            if (target === 'charts' && lastResult) {
+              setTimeout(() => updateCharts(lastResult), 30);
+            }
+          });
+        });
+
+        // All calculator inputs & profile selects
+        const allFields = document.querySelectorAll('.calc-input, #fy, #taxpayerType, #ageGroup, #employerType, #resStatus');
+        allFields.forEach((el) => {
+          el.addEventListener('input', () => {
+            readInputsToState();
+            renderUI();
+          });
+          el.addEventListener('change', () => {
+            readInputsToState();
+            renderUI();
+          });
+        });
+
+        // Presets
+        document.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-preset');
+            if (PRESETS[key]) {
+              state = { ...PRESETS[key] };
+              writeStateToInputs();
+              renderUI();
+              showToast(I18N[lang].presetToast);
+            }
+          });
+        });
+
+        // Reset
+        document.getElementById('btn-reset').addEventListener('click', () => {
+          state = { ...ZERO_STATE };
+          writeStateToInputs();
+          renderUI();
+          showToast(I18N[lang].resetToast);
+        });
+
+        // Language toggle
+        document.getElementById('btn-lang').addEventListener('click', () => {
+          lang = lang === 'bn' ? 'en' : 'bn';
+          applyLanguage();
+          renderUI();
+        });
+
+        // Header actions
+        document.getElementById('btn-save').addEventListener('click', saveDraft);
+        document.getElementById('btn-copy').addEventListener('click', copySummaryText);
+        document.getElementById('btn-print').addEventListener('click', () => window.print());
+      }
+
+      // ---------- Init ----------
+      window.addEventListener('DOMContentLoaded', () => {
+        loadDraftIfAny();
+        applyLanguage();
+        writeStateToInputs();
+        bindEvents();
+        renderUI();
+        if (typeof lucide !== 'undefined' && lucide.createIcons) {
+          lucide.createIcons();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
