@@ -42,10 +42,19 @@
     { label: 'About Me', file: 'about-me.html', icon: '👤' }
   ];
 
-  // Detect current page filename (defaults to index.html)
+  // Auto-detect GitHub Pages base URL & active page (works on both GitHub Pages AND Google Apps Script!)
+  const curScript = document.currentScript;
+  const scriptSrc = (curScript && curScript.src) ? curScript.src : '';
+  const baseUrl = scriptSrc ? scriptSrc.replace(/navbar\.js(\?.*)?$/i, '') : './';
+  const forcedActive = (curScript && curScript.getAttribute('data-active')) ? curScript.getAttribute('data-active').trim().toLowerCase() : '';
+
   const pathParts = (window.location.pathname || '').split('/').filter(Boolean);
   const lastSeg = pathParts.length ? pathParts[pathParts.length - 1] : '';
-  const currentFile = lastSeg.endsWith('.html') ? lastSeg.toLowerCase() : 'index.html';
+  const currentFile = forcedActive || (lastSeg.endsWith('.html') ? lastSeg.toLowerCase() : 'index.html');
+
+  function linkAttrs(file) {
+    return `href="${baseUrl}${file}" target="_top"`;
+  }
 
   function isGroupActive(node) {
     if (node.file && node.file.toLowerCase() === currentFile) return true;
@@ -303,14 +312,14 @@
     return MENU.map(item => {
       if (!item.children) {
         const cls = isGroupActive(item) ? 'mb-nav-link mb-active' : 'mb-nav-link';
-        return `<a href="./${item.file}" class="${cls}">${item.label}</a>`;
+        return `<a ${linkAttrs(item.file)} class="${cls}">${item.label}</a>`;
       }
       const grpCls = isGroupActive(item) ? 'mb-nav-link mb-active' : 'mb-nav-link';
       const subHtml = item.children.map(sub => {
         if (sub.children) {
           const leaves = sub.children.map(leaf => {
             const lCls = isGroupActive(leaf) ? 'mb-drop-item mb-active' : 'mb-drop-item';
-            return `<a href="./${leaf.file}" class="${lCls}"><span>${leaf.icon} ${leaf.label}</span></a>`;
+            return `<a ${linkAttrs(leaf.file)} class="${lCls}"><span>${leaf.icon} ${leaf.label}</span></a>`;
           }).join('');
           return `
             <div class="mb-sub-group">
@@ -325,7 +334,7 @@
           `;
         }
         const sCls = isGroupActive(sub) ? 'mb-drop-item mb-active' : 'mb-drop-item';
-        return `<a href="./${sub.file}" class="${sCls}"><span>${sub.icon} ${sub.label}</span></a>`;
+        return `<a ${linkAttrs(sub.file)} class="${sCls}"><span>${sub.icon} ${sub.label}</span></a>`;
       }).join('');
 
       return `
@@ -343,7 +352,7 @@
     return MENU.map((item, idx) => {
       if (!item.children) {
         const cls = isGroupActive(item) ? 'mb-mob-item mb-active' : 'mb-mob-item';
-        return `<a href="./${item.file}" class="${cls}"><span>${item.icon} ${item.label}</span></a>`;
+        return `<a ${linkAttrs(item.file)} class="${cls}"><span>${item.icon} ${item.label}</span></a>`;
       }
       const subId = `mb-mob-sub-${idx}`;
       const subHtml = item.children.map((sub, sIdx) => {
@@ -351,7 +360,7 @@
           const nestedId = `mb-mob-sub-${idx}-${sIdx}`;
           const leaves = sub.children.map(leaf => {
             const lCls = isGroupActive(leaf) ? 'mb-mob-leaf mb-active' : 'mb-mob-leaf';
-            return `<a href="./${leaf.file}" class="${lCls}"><span>${leaf.icon}</span><span>${leaf.label}</span></a>`;
+            return `<a ${linkAttrs(leaf.file)} class="${lCls}"><span>${leaf.icon}</span><span>${leaf.label}</span></a>`;
           }).join('');
           return `
             <button type="button" class="mb-mob-item" data-mb-acc="${nestedId}" style="font-size:12.5px;padding:8px 10px;">
@@ -361,7 +370,7 @@
           `;
         }
         const sCls = isGroupActive(sub) ? 'mb-mob-leaf mb-active' : 'mb-mob-leaf';
-        return `<a href="./${sub.file}" class="${sCls}"><span>${sub.icon}</span><span>${sub.label}</span></a>`;
+        return `<a ${linkAttrs(sub.file)} class="${sCls}"><span>${sub.icon}</span><span>${sub.label}</span></a>`;
       }).join('');
 
       return `
@@ -378,7 +387,7 @@
   header.className = 'no-print';
   header.innerHTML = `
     <div class="mb-nav-inner">
-      <a href="./index.html" class="mb-brand">
+      <a ${linkAttrs("index.html")} class="mb-brand">
         <div class="mb-brand-crest">
           <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z"/>
