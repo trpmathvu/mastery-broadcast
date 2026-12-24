@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>স্কুল রুটিন নির্মাতা — সমান বণ্টন ও সম্ভাব্যতা মডেল</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #1e40af;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      background-color: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+    }
+    .day-pill-on {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+    .day-pill-off {
+      background-color: #f8fafc;
+      color: #64748b;
+      border-color: #cbd5e1;
+    }
+    .slot-blocked {
+      background-color: #fee2e2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+    .slot-open {
+      background-color: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+    .period-cell-input {
+      width: 2.3rem;
+      text-align: center;
+      font-weight: 600;
+    }
+    .period-cell-input::-webkit-inner-spin-button,
+    .period-cell-input::-webkit-outer-spin-button {
+      opacity: 0.6;
+    }
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+    @media print {
+      .no-print { display: none !important; }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      main {
+        display: block !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .print-full {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .overflow-x-auto, .overflow-hidden, .overflow-y-auto {
+        overflow: visible !important;
+        max-height: none !important;
+      }
+      .print-block {
+        page-break-inside: avoid;
+        break-inside: avoid;
+        margin-bottom: 14px;
+      }
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        page-break-inside: auto;
+      }
+      tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">স্কুল রুটিন নির্মাতা</h1>
+          <p class="text-xs text-slate-500">ন্যূনতম তথ্যে সমান ক্লাস বণ্টন, টানা ক্লাস সীমা ও গাণিতিক সম্ভাব্যতা (Feasibility) মডেল</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnLoadSample" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5 text-blue-600"></i>
+          নমুনা (Feasible)
+        </button>
+        <button id="btnLoadInfeasibleDemo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+          অসম্ভব নমুনা পরীক্ষা
+        </button>
+        <button id="btnSaveDataCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-blue-300 bg-blue-50 text-blue-800 hover:bg-blue-100 transition" title="ইনপুট ডেটা CSV ফাইলে সংরক্ষণ করুন">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          ডেটা সেভ (CSV)
+        </button>
+        <button id="btnUploadDataCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100 transition" title="সংরক্ষিত CSV ডেটা আপলোড করুন">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+          ডেটা আপলোড (CSV)
+        </button>
+        <input id="inputUploadDataCsv" type="file" accept=".csv,text/csv" class="hidden" />
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition" title="তৈরি হওয়া রুটিন CSV হিসেবে ডাউনলোড করুন">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-600"></i>
+          CSV
+        </button>
+        <button id="btnPrint" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 text-white hover:bg-slate-900 transition">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+          প্রিন্ট
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Status Bar -->
+  <section class="bg-slate-900 text-white no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+      <div class="flex flex-wrap items-center gap-4 sm:gap-6">
+        <div>
+          <span class="text-slate-400">মোট শ্রেণি:</span>
+          <strong id="statClasses" class="ml-1 text-white">0</strong>
+        </div>
+        <div>
+          <span class="text-slate-400">পিরিয়ড/শ্রেণি:</span>
+          <strong id="statPeriodsPerClass" class="ml-1 text-white">0</strong>
+        </div>
+        <div>
+          <span class="text-slate-400">মোট ক্লাস:</span>
+          <strong id="statTotalRequired" class="ml-1 text-sky-300">0</strong>
+        </div>
+        <div>
+          <span class="text-slate-400">ধারণক্ষমতা:</span>
+          <strong id="statTotalCapacity" class="ml-1 text-emerald-300">0</strong>
+        </div>
+        <div>
+          <span class="text-slate-400">টানা ক্লাস সীমা:</span>
+          <strong id="statMaxConsec" class="ml-1 text-amber-300">২</strong>
+        </div>
+      </div>
+      <div id="statFeasibilityBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+        যাচাই হচ্ছে...
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left Column: Minimal Input Controls -->
+    <aside class="lg:col-span-5 space-y-4 no-print">
+
+      <!-- Card 1: Classes, Per-Class 6-Day Periods & Max Consecutive -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">১</span>
+            <h2 class="font-semibold text-slate-800 text-sm">শ্রেণি, পিরিয়ড ও টানা ক্লাস সীমা</h2>
+          </div>
+          <span class="text-xs text-slate-500">শ্রেণি ও দিনভেদে ভিন্ন</span>
+        </div>
+        <div class="p-4 space-y-4">
+          <!-- Global Max Consecutive Classes Rule -->
+          <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-3 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-amber-900">সর্বোচ্চ টানা ক্লাস সীমা (সবার জন্য)</div>
+              <div class="text-[11px] text-amber-800/80">কোনো শিক্ষক এর বেশি টানা ক্লাস পাবেন না</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btnConsecDec" type="button" class="w-7 h-7 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 flex items-center justify-center text-sm font-bold">−</button>
+              <span id="globalConsecValue" class="w-7 text-center text-sm font-bold text-amber-900">২</span>
+              <button id="btnConsecInc" type="button" class="w-7 h-7 rounded-lg bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 flex items-center justify-center text-sm font-bold">+</button>
+            </div>
+          </div>
+
+          <!-- Classes -->
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-2">শ্রেণি / সেকশন তালিকা</label>
+            <div id="classChips" class="flex flex-wrap gap-1.5 mb-2.5"></div>
+            <div class="flex gap-2">
+              <input id="inputNewClass" type="text" placeholder="নতুন শ্রেণি (যেমন: XI-A)" class="flex-1 text-sm px-3 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <button id="btnAddClass" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">যোগ করুন</button>
+            </div>
+          </div>
+
+          <!-- Quick Global 6 Days Periods -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-medium text-slate-600">দ্রুত সেটআপ (সব শ্রেণিতে প্রয়োগ)</label>
+              <span class="text-[10px] text-slate-400">সোম – শনি</span>
+            </div>
+            <div id="dayPeriodsGrid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Per-Class Per-Day Matrix -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-medium text-slate-700">শ্রেণিভিত্তিক দৈনিক পিরিয়ড (আলাদাভাবে বদলান)</label>
+              <span class="text-[10px] text-blue-600 font-medium">প্রতিটি শ্রেণি ভিন্ন হতে পারে</span>
+            </div>
+            <div id="classDayMatrix" class="overflow-x-auto rounded-xl border border-slate-200"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Teacher Groups (Equal Distribution Tiers) -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">২</span>
+            <h2 class="font-semibold text-slate-800 text-sm">শিক্ষক দল ও সমান বণ্টন</h2>
+          </div>
+          <button id="btnOpenAddGroup" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 transition">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i> নতুন দল
+          </button>
+        </div>
+        <div class="p-4 space-y-3">
+          <p class="text-xs text-slate-500 leading-relaxed">
+            প্রতিটি দলের শিক্ষকদের মধ্যে সাপ্তাহিক ক্লাস সংখ্যা সমানভাবে (±১) বন্টিত হবে। যেমন—স্থায়ী শিক্ষকদের বেশি ও অতিথি শিক্ষকদের কম ক্লাস।
+          </p>
+          <div id="teacherGroupsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Individual Teacher Preferences & Acronyms -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold flex items-center justify-center">৩</span>
+            <h2 class="font-semibold text-slate-800 text-sm">শিক্ষকদের তালিকা, Acronym ও চাহিদা</h2>
+          </div>
+          <span id="prefCountBadge" class="text-xs font-medium px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">০টি শর্ত</span>
+        </div>
+        <div class="p-4 space-y-3">
+          <div id="teachersList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- Generate Button -->
+      <button id="btnGenerate" type="button" class="w-full py-3 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm shadow-md flex items-center justify-center gap-2 transition">
+        <i data-lucide="cpu" class="w-4 h-4"></i>
+        রুটিন তৈরি ও সম্ভাব্যতা যাচাই করুন
+      </button>
+    </aside>
+
+    <!-- Right Column: Results, Feasibility Report & Timetables -->
+    <section class="lg:col-span-7 space-y-4 print-full">
+
+      <!-- Feasibility Diagnostic Card -->
+      <div id="diagnosticCard" class="rounded-2xl border p-4 shadow-sm no-print"></div>
+
+      <!-- Result Tabs & Content (Hidden when infeasible) -->
+      <div id="routineOutputWrapper" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-full">
+        <!-- View Switcher -->
+        <div class="px-4 py-3 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 no-print">
+          <div class="flex flex-wrap gap-1.5">
+            <button data-tab="daily" type="button" class="view-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">দৈনিক রুটিন</button>
+            <button data-tab="class" type="button" class="view-tab tab-active px-3 py-1.5 rounded-lg text-xs font-semibold transition">শ্রেণিভিত্তিক রুটিন</button>
+            <button data-tab="teacher" type="button" class="view-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">শিক্ষকভিত্তিক রুটিন</button>
+            <button data-tab="fairness" type="button" class="view-tab tab-inactive px-3 py-1.5 rounded-lg text-xs font-semibold transition">বণ্টন ও সাম্য রিপোর্ট</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-slate-300">
+              <input id="toggleAcronymOnly" type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" />
+              শুধু Acronym
+            </label>
+            <div id="viewFilterContainer" class="flex items-center gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Routine Header Quick Bar (School Name & Session) -->
+        <div class="px-4 py-2.5 bg-white border-b border-slate-200 flex flex-wrap items-center gap-2 no-print">
+          <div class="flex items-center gap-1.5 flex-1 min-w-[180px]">
+            <i data-lucide="school" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            <input id="headerSchoolNameInput" type="text" placeholder="স্কুলের নাম লিখুন (ঐচ্ছিক)" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500" />
+          </div>
+          <div class="flex items-center gap-1.5 w-40">
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+            <input id="headerSessionInput" type="text" placeholder="সেশন (যেমন: ২০২৬-২৭)" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-1 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Printable/Visible Routine Header Banner -->
+        <div id="routineHeaderBanner" class="px-4 pt-4 pb-2 text-center border-b border-slate-200 hidden"></div>
+
+        <!-- Tab Body -->
+        <div id="routineViewContent" class="p-4 overflow-x-auto"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add / Edit Teacher Group -->
+  <div id="groupModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="groupModalTitle" class="font-bold text-slate-800 text-sm">নতুন শিক্ষক দল</h3>
+        <button id="btnCloseGroupModal" type="button" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="groupForm" class="p-5 space-y-4">
+        <input type="hidden" id="groupEditId" />
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">দলের নাম</label>
+            <input id="groupNameInput" type="text" required placeholder="যেমন: অতিথি শিক্ষক" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">Acronym প্রিফিক্স</label>
+            <input id="groupAcronymPrefixInput" type="text" maxlength="5" placeholder="যেমন: GT" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">শিক্ষক সংখ্যা</label>
+            <input id="groupCountInput" type="number" min="1" max="40" required class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">সর্বাধিক ক্লাস / সপ্তাহ</label>
+            <input id="groupMaxWeeklyInput" type="number" min="1" max="50" required class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1.5">দৈনিক সর্বাধিক ক্লাস (ডিফল্ট)</label>
+          <input id="groupMaxDailyInput" type="number" min="1" max="10" required class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1.5">ডিফল্ট উপস্থিতির দিন</label>
+          <div id="groupDaysPicker" class="grid grid-cols-6 gap-1.5"></div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1.5">রঙ নির্বাচন</label>
+          <div id="groupColorPicker" class="flex gap-2"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button id="btnCancelGroupModal" type="button" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">বাতিল</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-700 text-white hover:bg-blue-800">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Individual Teacher Preferences & Acronym -->
+  <div id="teacherModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <h3 class="font-bold text-slate-800 text-sm">শিক্ষকের Acronym, নাম ও নিজস্ব চাহিদা</h3>
+        <button id="btnCloseTeacherModal" type="button" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="teacherForm" class="p-5 space-y-4 overflow-y-auto">
+        <input type="hidden" id="teacherEditId" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">সংক্ষিপ্ত নাম (Acronym)</label>
+            <input id="teacherAcronymInput" type="text" maxlength="8" required placeholder="যেমন: SB, AKM" class="w-full text-sm font-bold px-3 py-2 rounded-lg border border-blue-300 bg-blue-50/40 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">শিক্ষকের পূর্ণ নাম</label>
+            <input id="teacherNameInput" type="text" required class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">বিষয় (ঐচ্ছিক)</label>
+            <input id="teacherSubjectInput" type="text" placeholder="যেমন: গণিত" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">দৈনিক সর্বাধিক ক্লাস</label>
+            <input id="teacherMaxDailyInput" type="number" min="1" max="10" required class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">সর্বোচ্চ টানা ক্লাস (০ = ডিফল্ট)</label>
+            <input id="teacherMaxConsecInput" type="number" min="0" max="10" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div class="flex flex-col justify-end gap-1.5">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="teacherNoFirst" type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" />
+              ১ম পিরিয়ড বাদ
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+              <input id="teacherNoLast" type="checkbox" class="rounded text-blue-600 focus:ring-blue-500" />
+              শেষ পিরিয়ড বাদ
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="block text-xs font-medium text-slate-700">নির্দিষ্ট শ্রেণি (কোন কোন শ্রেণিতে ক্লাস নেবেন)</label>
+            <span class="text-[10px] text-slate-400">সব শ্রেণি বা নির্দিষ্ট শ্রেণি বাছুন</span>
+          </div>
+          <div id="teacherClassesPicker" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="block text-xs font-semibold text-slate-700">শ্রেণিভিত্তিক বিষয় (একই বা ভিন্ন শ্রেণিতে একাধিক বিষয়)</label>
+            <span class="text-[10px] text-slate-400">ঐচ্ছিক</span>
+          </div>
+          <div id="teacherClassSubjectsList" class="flex flex-wrap gap-1.5"></div>
+          <div class="grid grid-cols-12 gap-1.5 pt-1">
+            <select id="tcsClassSelect" class="col-span-3 text-xs px-2 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500"></select>
+            <input id="tcsSubjectInput" type="text" placeholder="বিষয়ের নাম (যেমন: ব্যাকরণ)" class="col-span-5 text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            <input id="tcsCountInput" type="number" min="0" max="20" placeholder="ক্লাস (ঐচ্ছিক)" title="সপ্তাহে কতটি ক্লাস (০ বা ফাঁকা = স্বয়ংক্রিয়)" class="col-span-2 text-xs px-2 py-1.5 rounded-lg border border-slate-300 bg-white focus:outline-none focus:ring-1 focus:ring-blue-500" />
+            <button id="btnAddClassSubject" type="button" class="col-span-2 text-xs font-semibold rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition">+ যোগ</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1.5">উপস্থিতির দিন (যেই দিনগুলোতে আসবেন)</label>
+          <div id="teacherDaysPicker" class="grid grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">নির্দিষ্ট পিরিয়ড বাদ দিন (ক্লিক করে লাল করুন)</label>
+          <p class="text-[11px] text-slate-500 mb-2">কোনো বিশেষ দিন ও পিরিয়ডে ক্লাস না নিতে চাইলে ক্লিক করুন।</p>
+          <div id="teacherBlockedGrid" class="overflow-x-auto"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button id="btnResetTeacherPref" type="button" class="text-xs font-medium text-rose-600 hover:text-rose-700">চাহিদা রিসেট করুন</button>
+          <div class="flex gap-2">
+            <button id="btnCancelTeacherModal" type="button" class="px-4 py-2 text-xs font-medium rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">বাতিল</button>
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-700 text-white hover:bg-blue-800">সংরক্ষণ ও যাচাই</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Print & Export Printable Sheet -->
+  <div id="printModal" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-slate-200 overflow-hidden">
+      <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+        <h3 class="font-bold text-slate-800 text-sm">রুটিন প্রিন্ট ও PDF সংরক্ষণ</h3>
+        <button id="btnClosePrintModal" type="button" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-medium text-slate-700 mb-1">স্কুলের নাম (শিরোনামের জন্য)</label>
+            <input id="printSchoolNameInput" type="text" placeholder="যেমন: ABC HIGH SCHOOL" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">শিক্ষাবর্ষ / সেশন</label>
+            <input id="printSessionInput" type="text" placeholder="যেমন: ২০২৬-২৭" class="w-full text-sm px-3 py-2 rounded-lg border border-slate-300 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+          </div>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          বর্তমান নির্বাচিত ভিউটি (<strong id="printCurrentViewLabel">শ্রেণিভিত্তিক রুটিন</strong>) A4 Landscape মাপে প্রিন্ট করার জন্য প্রস্তুত করা হবে। ব্রাউজার প্রিভিউতে সরাসরি প্রিন্ট না খুললে নিচের <strong>প্রিন্টযোগ্য HTML ডাউনলোড</strong> বাটনে ক্লিক করে ফাইলটি খুলে প্রিন্ট বা PDF সেভ করুন।
+        </p>
+        <div class="flex flex-col gap-2 pt-1">
+          <button id="btnTriggerDirectPrint" type="button" class="w-full py-2.5 px-4 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            নতুন উইন্ডো / সরাসরি প্রিন্ট করুন
+          </button>
+          <button id="btnDownloadPrintHtml" type="button" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center justify-center gap-2 transition">
+            <i data-lucide="file-down" class="w-4 h-4"></i>
+            প্রিন্টযোগ্য HTML ফাইল ডাউনলোড করুন (১০০% নির্ভরযোগ্য)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg no-print"></div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTS & BENGALI HELPERS
+    // =========================================================================
+    const DAYS = [
+      { id: 0, short: 'সোম', full: 'সোমবার' },
+      { id: 1, short: 'মঙ্গল', full: 'মঙ্গলবার' },
+      { id: 2, short: 'বুধ', full: 'বুধবার' },
+      { id: 3, short: 'বৃহঃ', full: 'বৃহস্পতিবার' },
+      { id: 4, short: 'শুক্র', full: 'শুক্রবার' },
+      { id: 5, short: 'শনি', full: 'শনিবার' }
+    ];
+
+    const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+    function toBn(num) {
+      return String(num).replace(/\d/g, d => BN_DIGITS[Number(d)]);
+    }
+    const BN_ORDINALS = ['', '১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম'];
+    function toBnOrd(n) {
+      return BN_ORDINALS[n] || `${toBn(n)}তম`;
+    }
+
+    const COLOR_THEMES = {
+      indigo:  { bg: 'bg-indigo-50',  text: 'text-indigo-800',  border: 'border-indigo-200',  dot: 'bg-indigo-500',  badge: 'bg-indigo-100 text-indigo-800' },
+      emerald: { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', dot: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800' },
+      amber:   { bg: 'bg-amber-50',   text: 'text-amber-800',   border: 'border-amber-200',   dot: 'bg-amber-500',   badge: 'bg-amber-100 text-amber-800' },
+      rose:    { bg: 'bg-rose-50',    text: 'text-rose-800',    border: 'border-rose-200',    dot: 'bg-rose-500',    badge: 'bg-rose-100 text-rose-800' },
+      violet:  { bg: 'bg-violet-50',  text: 'text-violet-800',  border: 'border-violet-200',  dot: 'bg-violet-500',  badge: 'bg-violet-100 text-violet-800' },
+      cyan:    { bg: 'bg-cyan-50',    text: 'text-cyan-800',    border: 'border-cyan-200',    dot: 'bg-cyan-500',    badge: 'bg-cyan-100 text-cyan-800' }
+    };
+
+    const STORAGE_KEY = 'wb_school_routine_model_v8';
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    let state = {
+      classes: [],
+      dayPeriods: [7, 7, 7, 7, 7, 4],
+      globalMaxConsecutive: 3,
+      groups: [],
+      teachers: [],
+      activeTab: 'class',
+      selectedClassFilter: 'ALL',
+      selectedDayFilter: 'ALL',
+      selectedTeacherFilter: 'ALL',
+      acronymOnly: false,
+      schoolName: '',
+      session: '২০২৬-২৭',
+      lastResult: null
+    };
+
+    function getSchoolMaxDayPeriods(classes) {
+      const maxP = [0, 0, 0, 0, 0, 0];
+      for (const cls of classes) {
+        for (let d = 0; d < 6; d++) {
+          if ((cls.periods[d] || 0) > maxP[d]) maxP[d] = cls.periods[d] || 0;
+        }
+      }
+      return maxP;
+    }
+
+    function getTeacherMaxConsec(teacher, globalMaxConsec) {
+      return (teacher.maxConsecutive && teacher.maxConsecutive > 0)
+        ? teacher.maxConsecutive
+        : globalMaxConsec;
+    }
+
+    function createDefaultSampleState() {
+      const classes = [
+        { name: 'V',    periods: [6, 6, 6, 6, 6, 4] },
+        { name: 'VI',   periods: [6, 6, 6, 6, 6, 4] },
+        { name: 'VII',  periods: [7, 7, 7, 7, 7, 4] },
+        { name: 'VIII', periods: [7, 7, 7, 7, 7, 4] },
+        { name: 'IX',   periods: [7, 7, 7, 7, 7, 4] },
+        { name: 'X',    periods: [7, 7, 7, 7, 7, 4] }
+      ];
+
+      const groups = [
+        { id: 'g1', name: 'সহকারী শিক্ষক (স্থায়ী)', acronymPrefix: 'AT', count: 7, maxWeekly: 26, maxDaily: 6, defaultDays: [0, 1, 2, 3, 4, 5], color: 'indigo' },
+        { id: 'g2', name: 'অতিথি শিক্ষক', acronymPrefix: 'GT', count: 3, maxWeekly: 14, maxDaily: 5, defaultDays: [0, 2, 4], color: 'emerald' },
+        { id: 'g3', name: 'প্রধান / সহ-প্রধান শিক্ষক', acronymPrefix: 'HM', count: 1, maxWeekly: 12, maxDaily: 3, defaultDays: [0, 1, 2, 3, 4, 5], color: 'amber' }
+      ];
+
+      const teachers = [];
+      const sampleG1 = [
+        { ac: 'SB',  name: 'সুব্রত বসু',      sub: 'বাংলা' },
+        { ac: 'AKM', name: 'অমিতাভ মণ্ডল',   sub: 'ইংরেজি' },
+        { ac: 'RD',  name: 'রাহুল দাস',       sub: 'গণিত' },
+        { ac: 'PM',  name: 'প্রিয়াঙ্কা মিত্র', sub: 'ভৌত বিজ্ঞান' },
+        { ac: 'SM',  name: 'সৌমেন মাইতি',    sub: 'জীবন বিজ্ঞান' },
+        { ac: 'DG',  name: 'দেবব্রত ঘোষ',    sub: 'ইতিহাস' },
+        { ac: 'NB',  name: 'নীলাঞ্জন বেরা',   sub: 'ভূগোল' }
+      ];
+      for (let i = 0; i < 7; i++) {
+        teachers.push({
+          id: `t_g1_${i + 1}`,
+          groupId: 'g1',
+          acronym: sampleG1[i].ac,
+          name: sampleG1[i].name,
+          subject: sampleG1[i].sub,
+          days: [0, 1, 2, 3, 4, 5],
+          maxDaily: 6,
+          maxConsecutive: 0,
+          noFirst: false,
+          noLast: false,
+          allowedClasses: [],
+          classSubjects: i === 0
+            ? [{ className: 'IX', subject: 'বাংলা', count: 0 }, { className: 'IX', subject: 'ব্যাকরণ', count: 0 }]
+            : (i === 3
+              ? [{ className: 'V', subject: 'পরিবেশ ও বিজ্ঞান', count: 0 }, { className: 'VI', subject: 'পরিবেশ ও বিজ্ঞান', count: 0 }]
+              : []),
+          blockedSlots: i === 0 ? ['0-0', '2-0'] : []
+        });
+      }
+      const guestDays = [[0, 2, 4], [1, 3, 5], [0, 2, 4]];
+      const sampleG2 = [
+        { ac: 'GT1', name: 'অতিথি শিক্ষক ১', sub: 'কম্পিউটার' },
+        { ac: 'GT2', name: 'অতিথি শিক্ষক ২', sub: 'সংস্কৃত' },
+        { ac: 'GT3', name: 'অতিথি শিক্ষক ৩', sub: 'কর্মশিক্ষা' }
+      ];
+      for (let i = 0; i < 3; i++) {
+        teachers.push({
+          id: `t_g2_${i + 1}`,
+          groupId: 'g2',
+          acronym: sampleG2[i].ac,
+          name: sampleG2[i].name,
+          subject: sampleG2[i].sub,
+          days: [...guestDays[i]],
+          maxDaily: 5,
+          maxConsecutive: 0,
+          noFirst: false,
+          noLast: false,
+          allowedClasses: i === 0 ? ['V', 'VI', 'VII', 'VIII'] : [],
+          classSubjects: [],
+          blockedSlots: []
+        });
+      }
+      teachers.push({
+        id: 't_g3_1',
+        groupId: 'g3',
+        acronym: 'HM',
+        name: 'প্রধান শিক্ষক',
+        subject: 'প্রশাসন ও ইংরেজি',
+        days: [0, 1, 2, 3, 4, 5],
+        maxDaily: 3,
+        maxConsecutive: 0,
+        noFirst: false,
+        noLast: true,
+        allowedClasses: ['IX', 'X'],
+        classSubjects: [
+          { className: 'IX', subject: 'ইংরেজি', count: 3 },
+          { className: 'IX', subject: 'ইতিহাস', count: 2 },
+          { className: 'X', subject: 'ইংরেজি', count: 0 }
+        ],
+        blockedSlots: []
+      });
+
+      return {
+        classes,
+        dayPeriods: [7, 7, 7, 7, 7, 4],
+        globalMaxConsecutive: 3,
+        schoolName: 'ABC HIGH SCHOOL',
+        session: '২০২৬-২৭',
+        groups,
+        teachers
+      };
+    }
+
+    function createInfeasibleDemoState() {
+      const sample = createDefaultSampleState();
+      for (let i = 0; i < 4; i++) {
+        sample.teachers[i].noFirst = true;
+      }
+      const guest1 = sample.teachers.find(t => t.groupId === 'g2');
+      if (guest1) {
+        guest1.days = [0, 2];
+        guest1.maxDaily = 4;
+      }
+      return sample;
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          classes: state.classes,
+          dayPeriods: state.dayPeriods,
+          globalMaxConsecutive: state.globalMaxConsecutive,
+          groups: state.groups,
+          teachers: state.teachers,
+          acronymOnly: state.acronymOnly,
+          schoolName: state.schoolName,
+          session: state.session
+        }));
+      } catch (e) { /* ignore storage restrictions */ }
+    }
+
+    function loadFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.classes) && parsed.classes.length > 0 && typeof parsed.classes[0] === 'object' && Array.isArray(parsed.groups) && Array.isArray(parsed.teachers)) {
+            state.classes = parsed.classes;
+            state.dayPeriods = parsed.dayPeriods || [7, 7, 7, 7, 7, 4];
+            state.globalMaxConsecutive = parsed.globalMaxConsecutive || 3;
+            state.groups = parsed.groups;
+            state.teachers = parsed.teachers.map((t, idx) => ({
+              ...t,
+              acronym: t.acronym || `T${idx + 1}`,
+              maxConsecutive: t.maxConsecutive || 0,
+              allowedClasses: Array.isArray(t.allowedClasses) ? t.allowedClasses : [],
+              classSubjects: Array.isArray(t.classSubjects) ? t.classSubjects : []
+            }));
+            state.acronymOnly = !!parsed.acronymOnly;
+            state.schoolName = parsed.schoolName || '';
+            state.session = parsed.session !== undefined ? parsed.session : '২০২৬-২৭';
+            return true;
+          }
+        }
+      } catch (e) { /* ignore */ }
+      return false;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // =========================================================================
+    // MATHEMATICAL EQUAL-DISTRIBUTION, CONSECUTIVE-CAP & DINIC MAX-FLOW SOLVER
+    // =========================================================================
+    function getGroupById(gid) {
+      return state.groups.find(g => g.id === gid);
+    }
+
+    function teacherCanTeachClass(teacher, className) {
+      if (!teacher.allowedClasses || teacher.allowedClasses.length === 0) return true;
+      return teacher.allowedClasses.includes(className);
+    }
+
+    function isTeacherAvailable(teacher, day, period, maxDayPeriods, classesList = null) {
+      if (!teacher.days.includes(day)) return false;
+      const maxP = maxDayPeriods[day];
+      if (period < 0 || period >= maxP) return false;
+      if (teacher.noFirst && period === 0) return false;
+      if (teacher.noLast && period === maxP - 1) return false;
+      if (teacher.blockedSlots && teacher.blockedSlots.includes(`${day}-${period}`)) return false;
+      if (classesList) {
+        const hasEligibleClass = classesList.some(c => period < (c.periods[day] || 0) && teacherCanTeachClass(teacher, c.name));
+        if (!hasEligibleClass) return false;
+      }
+      return true;
+    }
+
+    /**
+     * Exact maximum number of classes a teacher can take on a given day
+     * without ever exceeding maxConsec consecutive periods (also respecting allowedClasses).
+     */
+    function getMaxPeriodsRespectingConsec(teacher, day, maxDayPeriods, maxConsec, classesList = null) {
+      const P = maxDayPeriods[day];
+      if (!teacher.days.includes(day) || P === 0) return 0;
+      const k = Math.max(1, maxConsec);
+      let total = 0;
+      let run = 0;
+      for (let p = 0; p < P; p++) {
+        if (isTeacherAvailable(teacher, day, p, maxDayPeriods, classesList)) {
+          run++;
+        } else {
+          if (run > 0) {
+            total += Math.floor(run / (k + 1)) * k + Math.min(run % (k + 1), k);
+            run = 0;
+          }
+        }
+      }
+      if (run > 0) {
+        total += Math.floor(run / (k + 1)) * k + Math.min(run % (k + 1), k);
+      }
+      return Math.min(teacher.maxDaily, total);
+    }
+
+    function computeEqualTargets(classes, groups, teachers, globalMaxConsec) {
+      const maxDayPeriods = getSchoolMaxDayPeriods(classes);
+      const classTotals = classes.map(c => c.periods.reduce((a, b) => a + (b || 0), 0));
+      const totalRequired = classTotals.reduce((a, b) => a + b, 0);
+      const minPeriodsPerClass = classTotals.length > 0 ? Math.min(...classTotals) : 0;
+      const maxPeriodsPerClass = classTotals.length > 0 ? Math.max(...classTotals) : 0;
+
+      const groupStats = groups.map(g => {
+        const members = teachers.filter(t => t.groupId === g.id);
+        return {
+          group: g,
+          members,
+          maxCap: members.length * g.maxWeekly,
+          allocated: 0
+        };
+      }).filter(gs => gs.members.length > 0);
+
+      const totalCapacity = groupStats.reduce((s, gs) => s + gs.maxCap, 0);
+      const targets = {};
+
+      if (totalCapacity === 0 || totalRequired === 0) {
+        teachers.forEach(t => { targets[t.id] = 0; });
+        return { totalRequired, totalCapacity, minPeriodsPerClass, maxPeriodsPerClass, maxDayPeriods, targets, groupSummary: [] };
+      }
+
+      if (totalRequired > totalCapacity) {
+        groupStats.forEach(gs => {
+          gs.members.forEach(t => { targets[t.id] = gs.group.maxWeekly; });
+        });
+        return { totalRequired, totalCapacity, minPeriodsPerClass, maxPeriodsPerClass, maxDayPeriods, targets, groupSummary: [] };
+      }
+
+      // Largest remainder proportional allocation across groups
+      let assignedSum = 0;
+      const remainders = groupStats.map((gs, idx) => {
+        const exact = (totalRequired * gs.maxCap) / totalCapacity;
+        const base = Math.min(gs.maxCap, Math.floor(exact));
+        gs.allocated = base;
+        assignedSum += base;
+        return { idx, rem: exact - base };
+      });
+
+      remainders.sort((a, b) => b.rem - a.rem);
+      let left = totalRequired - assignedSum;
+      for (let pass = 0; pass < 2 && left > 0; pass++) {
+        for (const r of remainders) {
+          if (left <= 0) break;
+          const gs = groupStats[r.idx];
+          if (gs.allocated < gs.maxCap) {
+            gs.allocated += 1;
+            left -= 1;
+          }
+        }
+      }
+
+      // Distribute equally within each group (diff <= 1), sorting by effective consecutive-safe capacity descending
+      const groupSummary = groupStats.map(gs => {
+        const n = gs.members.length;
+        const base = Math.floor(gs.allocated / n);
+        const extra = gs.allocated % n;
+        const sortedMembers = [...gs.members].sort((a, b) => {
+          const capA = DAYS.reduce((s, d) => s + getMaxPeriodsRespectingConsec(a, d.id, maxDayPeriods, getTeacherMaxConsec(a, globalMaxConsec), classes), 0);
+          const capB = DAYS.reduce((s, d) => s + getMaxPeriodsRespectingConsec(b, d.id, maxDayPeriods, getTeacherMaxConsec(b, globalMaxConsec), classes), 0);
+          return capB - capA;
+        });
+        sortedMembers.forEach((t, idx) => {
+          targets[t.id] = base + (idx < extra ? 1 : 0);
+        });
+        return {
+          groupId: gs.group.id,
+          name: gs.group.name,
+          color: gs.group.color,
+          count: n,
+          maxWeekly: gs.group.maxWeekly,
+          minTarget: base,
+          maxTarget: extra > 0 ? base + 1 : base,
+          totalAllocated: gs.allocated
+        };
+      });
+
+      return { totalRequired, totalCapacity, minPeriodsPerClass, maxPeriodsPerClass, maxDayPeriods, targets, groupSummary };
+    }
+
+    // Dinic's Max-Flow Implementation
+    class Dinic {
+      constructor(n) {
+        this.n = n;
+        this.adj = Array.from({ length: n }, () => []);
+      }
+      addEdge(u, v, cap) {
+        const fwd = { v, cap, flow: 0, rev: this.adj[v].length };
+        const bwd = { v: u, cap: 0, flow: 0, rev: this.adj[u].length };
+        this.adj[u].push(fwd);
+        this.adj[v].push(bwd);
+        return fwd;
+      }
+      bfs(s, t, level) {
+        level.fill(-1);
+        const q = [s];
+        level[s] = 0;
+        let head = 0;
+        while (head < q.length) {
+          const u = q[head++];
+          for (const e of this.adj[u]) {
+            if (e.cap - e.flow > 0 && level[e.v] === -1) {
+              level[e.v] = level[u] + 1;
+              q.push(e.v);
+            }
+          }
+        }
+        return level[t] !== -1;
+      }
+      dfs(u, t, pushed, level, ptr) {
+        if (pushed === 0 || u === t) return pushed;
+        for (; ptr[u] < this.adj[u].length; ptr[u]++) {
+          const e = this.adj[u][ptr[u]];
+          if (level[e.v] === level[u] + 1 && e.cap - e.flow > 0) {
+            const tr = this.dfs(e.v, t, Math.min(pushed, e.cap - e.flow), level, ptr);
+            if (tr > 0) {
+              e.flow += tr;
+              this.adj[e.v][e.rev].flow -= tr;
+              return tr;
+            }
+          }
+        }
+        return 0;
+      }
+      maxFlow(s, t) {
+        let flow = 0;
+        const level = new Int32Array(this.n);
+        while (this.bfs(s, t, level)) {
+          const ptr = new Int32Array(this.n);
+          while (true) {
+            const pushed = this.dfs(s, t, 1e9, level, ptr);
+            if (pushed === 0) break;
+            flow += pushed;
+          }
+        }
+        return flow;
+      }
+      getReachableFromSource(s) {
+        const vis = new Uint8Array(this.n);
+        const q = [s];
+        vis[s] = 1;
+        let head = 0;
+        while (head < q.length) {
+          const u = q[head++];
+          for (const e of this.adj[u]) {
+            if (e.cap - e.flow > 0 && !vis[e.v]) {
+              vis[e.v] = 1;
+              q.push(e.v);
+            }
+          }
+        }
+        return vis;
+      }
+    }
+
+    // Deterministic seeded PRNG (Mulberry32) for reproducible multi-start consecutive repair
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    /**
+     * Exact feasibility check + Dinic Max-Flow + strict max-consecutive enforcement.
+     */
+    function solveRoutine(classes, groups, teachers, globalMaxConsec, relaxPersonalPrefs = false) {
+      const effectiveGlobalConsec = relaxPersonalPrefs ? 10 : globalMaxConsec;
+      const effectiveTeachers = teachers.map(t => {
+        if (!relaxPersonalPrefs) return t;
+        const g = groups.find(gr => gr.id === t.groupId);
+        return {
+          ...t,
+          days: g ? [...g.defaultDays] : [0, 1, 2, 3, 4, 5],
+          maxDaily: g ? g.maxDaily : 6,
+          maxConsecutive: 0,
+          noFirst: false,
+          noLast: false,
+          allowedClasses: [],
+          blockedSlots: []
+        };
+      });
+
+      const alloc = computeEqualTargets(classes, groups, effectiveTeachers, effectiveGlobalConsec);
+      const maxDayPeriods = alloc.maxDayPeriods;
+      const errors = [];
+      const K = classes.length;
+
+      if (K === 0) errors.push('কমপক্ষে ১টি শ্রেণি যোগ করুন।');
+      if (alloc.totalRequired === 0) errors.push('সপ্তাহে কমপক্ষে ১টি পিরিয়ড নির্ধারণ করুন।');
+      if (effectiveTeachers.length === 0) errors.push('কমপক্ষে ১ জন শিক্ষক যোগ করুন।');
+      if (alloc.totalRequired > alloc.totalCapacity) {
+        errors.push(`মোট প্রয়োজনীয় ক্লাস (${toBn(alloc.totalRequired)}টি) সকল শিক্ষকের সর্বাধিক ধারণক্ষমতার (${toBn(alloc.totalCapacity)}টি) চেয়ে ${toBn(alloc.totalRequired - alloc.totalCapacity)}টি বেশি। শিক্ষক সংখ্যা বা সর্বাধিক সাপ্তাহিক ক্লাস বাড়ান।`);
+      }
+
+      const activeClassesBySlot = Array.from({ length: 6 }, (_, d) =>
+        Array.from({ length: maxDayPeriods[d] }, (_, p) => {
+          const list = [];
+          for (let c = 0; c < K; c++) {
+            if (p < (classes[c].periods[d] || 0)) list.push(c);
+          }
+          return list;
+        })
+      );
+
+      // Pre-solve Check 1: Individual teacher capacity under personal constraints + allowedClasses + maxConsecutive
+      for (const t of effectiveTeachers) {
+        const target = alloc.targets[t.id] || 0;
+        const tConsec = getTeacherMaxConsec(t, effectiveGlobalConsec);
+        let maxPossible = 0;
+        for (let d = 0; d < 6; d++) {
+          maxPossible += getMaxPeriodsRespectingConsec(t, d, maxDayPeriods, tConsec, classes);
+        }
+        if (maxPossible < target) {
+          const clsNote = t.allowedClasses && t.allowedClasses.length > 0 ? ` ও নির্দিষ্ট শ্রেণি (${t.allowedClasses.join(', ')})` : '';
+          errors.push(`"${t.acronym} (${t.name})"-এর উপস্থিতির দিন${clsNote} ও সর্বোচ্চ টানা ${toBn(tConsec)}টি ক্লাস শর্তে সপ্তাহে সর্বাধিক ${toBn(maxPossible)}টি ক্লাস সম্ভব, কিন্তু সমান বণ্টনে তাঁর বরাদ্দ ${toBn(target)}টি ক্লাস।`);
+        }
+      }
+
+      // Pre-solve Check 2: Per-class weekly teacher supply
+      for (let ci = 0; ci < K; ci++) {
+        const cls = classes[ci];
+        const clsReq = cls.periods.reduce((a, b) => a + (b || 0), 0);
+        const eligibleSupply = effectiveTeachers
+          .filter(t => teacherCanTeachClass(t, cls.name))
+          .reduce((sum, t) => sum + (alloc.targets[t.id] || 0), 0);
+        if (eligibleSupply < clsReq) {
+          errors.push(`শ্রেণি ${cls.name}-এর জন্য সপ্তাহে ${toBn(clsReq)}টি ক্লাস প্রয়োজন, কিন্তু এই শ্রেণিতে ক্লাস নিতে সক্ষম শিক্ষকদের মোট বরাদ্দ মাত্র ${toBn(eligibleSupply)}টি।`);
+        }
+      }
+
+      // Pre-solve Check 3: Per-slot concurrency & class eligibility
+      for (let d = 0; d < 6; d++) {
+        for (let p = 0; p < maxDayPeriods[d]; p++) {
+          const activeList = activeClassesBySlot[d][p];
+          if (activeList.length === 0) continue;
+          let availCount = 0;
+          for (const t of effectiveTeachers) {
+            if (isTeacherAvailable(t, d, p, maxDayPeriods, classes)) availCount++;
+          }
+          if (availCount < activeList.length) {
+            errors.push(`${DAYS[d].full} ${toBnOrd(p + 1)} পিরিয়ডে ${toBn(activeList.length)}টি সক্রিয় শ্রেণির জন্য মাত্র ${toBn(availCount)} জন যোগ্য শিক্ষক উপলব্ধ আছেন (${toBn(activeList.length - availCount)} জন কম)।`);
+          } else {
+            for (const ci of activeList) {
+              const clsName = classes[ci].name;
+              const hasAny = effectiveTeachers.some(t => isTeacherAvailable(t, d, p, maxDayPeriods) && teacherCanTeachClass(t, clsName));
+              if (!hasAny) {
+                errors.push(`${DAYS[d].full} ${toBnOrd(p + 1)} পিরিয়ডে শ্রেণি ${clsName}-এর জন্য কোনো যোগ্য শিক্ষক উপলব্ধ নেই।`);
+              }
+            }
+          }
+        }
+      }
+
+      // Pre-solve Check 4: Per-day total capacity (respecting maxConsecutive & allowedClasses)
+      for (let d = 0; d < 6; d++) {
+        const reqDay = classes.reduce((s, c) => s + (c.periods[d] || 0), 0);
+        let dayCap = 0;
+        for (const t of effectiveTeachers) {
+          const tConsec = getTeacherMaxConsec(t, effectiveGlobalConsec);
+          dayCap += getMaxPeriodsRespectingConsec(t, d, maxDayPeriods, tConsec, classes);
+        }
+        if (dayCap < reqDay) {
+          errors.push(`${DAYS[d].full} মোট ${toBn(reqDay)}টি ক্লাস প্রয়োজন, কিন্তু টানা ক্লাস ও শ্রেণি শর্তসহ শিক্ষকদের দৈনিক ধারণক্ষমতা মাত্র ${toBn(dayCap)}টি।`);
+        }
+      }
+
+      // Pre-solve Check 5: Teacher fixed class-subject counts vs weekly target
+      for (const t of effectiveTeachers) {
+        if (!t.classSubjects || t.classSubjects.length === 0) continue;
+        const target = alloc.targets[t.id] || 0;
+        const fixedTotal = t.classSubjects.reduce((sum, cs) => sum + (Number(cs.count) || 0), 0);
+        if (fixedTotal > target) {
+          errors.push(`"${t.acronym} (${t.name})"-এর শ্রেণিভিত্তিক নির্দিষ্ট বিষয়ের মোট ক্লাস (${toBn(fixedTotal)}টি) তাঁর সাপ্তাহিক বরাদ্দের (${toBn(target)}টি) চেয়ে বেশি।`);
+        }
+      }
+
+      if (errors.length > 0) {
+        return { feasible: false, errors, alloc, schedule: null, subjectSchedule: null, relaxed: relaxPersonalPrefs };
+      }
+
+      // Exact Class-Slot Dinic Max-Flow:
+      // S -> Teacher(ti) [cap: target]
+      // Teacher(ti) -> TeacherDay(ti, d) [cap: effDayCap]
+      // TeacherDay(ti, d) -> TeacherSlot(ti, d, p) [cap: 1, prevents double-booking]
+      // TeacherSlot(ti, d, p) -> ClassSlot(d, p, ci) [cap: 1 if teacher can teach class ci]
+      // ClassSlot(d, p, ci) -> Sink [cap: 1]
+      function runClassFlow(balanceSlack, seed) {
+        const rng = mulberry32(seed);
+        const TCount = effectiveTeachers.length;
+
+        const classSlots = [];
+        const classSlotIndex = Array.from({ length: 6 }, (_, d) =>
+          Array.from({ length: maxDayPeriods[d] }, () => Array(K).fill(-1))
+        );
+        for (let d = 0; d < 6; d++) {
+          for (let p = 0; p < maxDayPeriods[d]; p++) {
+            for (const ci of activeClassesBySlot[d][p]) {
+              classSlotIndex[d][p][ci] = classSlots.length;
+              classSlots.push({ d, p, ci, idx: classSlots.length });
+            }
+          }
+        }
+
+        // Build teacher-slot nodes only for available (ti, d, p)
+        const tsNodes = [];
+        const tOrder = Array.from({ length: TCount }, (_, i) => i);
+        if (seed > 1) {
+          for (let i = tOrder.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [tOrder[i], tOrder[j]] = [tOrder[j], tOrder[i]];
+          }
+        }
+
+        for (const ti of tOrder) {
+          const t = effectiveTeachers[ti];
+          for (let d = 0; d < 6; d++) {
+            for (let p = 0; p < maxDayPeriods[d]; p++) {
+              if (activeClassesBySlot[d][p].length === 0) continue;
+              if (isTeacherAvailable(t, d, p, maxDayPeriods, classes)) {
+                tsNodes.push({ ti, d, p, idx: tsNodes.length });
+              }
+            }
+          }
+        }
+
+        const S = 0;
+        const teacherOffset = 1;
+        const tdOffset = teacherOffset + TCount;
+        const tsOffset = tdOffset + TCount * 6;
+        const csOffset = tsOffset + tsNodes.length;
+        const Sink = csOffset + classSlots.length;
+
+        const dinic = new Dinic(Sink + 1);
+        const assignEdges = [];
+
+        for (const ti of tOrder) {
+          const t = effectiveTeachers[ti];
+          const target = alloc.targets[t.id] || 0;
+          const tConsec = getTeacherMaxConsec(t, effectiveGlobalConsec);
+          dinic.addEdge(S, teacherOffset + ti, target);
+
+          const activeDays = t.days.filter(d => getMaxPeriodsRespectingConsec(t, d, maxDayPeriods, tConsec, classes) > 0).length;
+          const idealDaily = activeDays > 0 ? Math.ceil(target / activeDays) : t.maxDaily;
+
+          for (let d = 0; d < 6; d++) {
+            const effCap = getMaxPeriodsRespectingConsec(t, d, maxDayPeriods, tConsec, classes);
+            if (effCap === 0) continue;
+            const capDay = balanceSlack === null
+              ? effCap
+              : Math.min(effCap, idealDaily + balanceSlack);
+            if (capDay > 0) {
+              dinic.addEdge(teacherOffset + ti, tdOffset + ti * 6 + d, capDay);
+            }
+          }
+        }
+
+        for (const cs of classSlots) {
+          dinic.addEdge(csOffset + cs.idx, Sink, 1);
+        }
+
+        for (const ts of tsNodes) {
+          const t = effectiveTeachers[ts.ti];
+          dinic.addEdge(tdOffset + ts.ti * 6 + ts.d, tsOffset + ts.idx, 1);
+          const activeList = activeClassesBySlot[ts.d][ts.p].slice();
+          if (seed > 1) {
+            for (let i = activeList.length - 1; i > 0; i--) {
+              const j = Math.floor(rng() * (i + 1));
+              [activeList[i], activeList[j]] = [activeList[j], activeList[i]];
+            }
+          }
+          for (const ci of activeList) {
+            if (teacherCanTeachClass(t, classes[ci].name)) {
+              const csIdx = classSlotIndex[ts.d][ts.p][ci];
+              const e = dinic.addEdge(tsOffset + ts.idx, csOffset + csIdx, 1);
+              assignEdges.push({ ti: ts.ti, d: ts.d, p: ts.p, ci, edge: e });
+            }
+          }
+        }
+
+        const flow = dinic.maxFlow(S, Sink);
+        return { flow, dinic, assignEdges, classSlots, S, csOffset };
+      }
+
+      // Helper: exact bipartite matching for a set of teachers -> activeClasses at (d, p)
+      function matchTeachersToClasses(teacherIndices, activeClasses) {
+        const M = activeClasses.length;
+        const matchC = Array(M).fill(-1); // matchC[pos] = index in teacherIndices
+        function dfs(u, vis) {
+          const t = effectiveTeachers[teacherIndices[u]];
+          for (let pos = 0; pos < M; pos++) {
+            if (vis[pos]) continue;
+            if (!teacherCanTeachClass(t, classes[activeClasses[pos]].name)) continue;
+            vis[pos] = 1;
+            if (matchC[pos] === -1 || dfs(matchC[pos], vis)) {
+              matchC[pos] = u;
+              return true;
+            }
+          }
+          return false;
+        }
+        for (let u = 0; u < M; u++) {
+          const vis = new Uint8Array(M);
+          if (!dfs(u, vis)) return null;
+        }
+        // Return map: activeClasses[pos] -> teacherIndices[matchC[pos]]
+        const res = new Array(M);
+        for (let pos = 0; pos < M; pos++) {
+          res[pos] = teacherIndices[matchC[pos]];
+        }
+        return res;
+      }
+
+      // Repair consecutive violations on a single day while strictly preserving allowedClasses eligibility
+      function repairDayConsecutive(dayClassAssign, d, seed) {
+        // dayClassAssign[p] = array of length K containing teacher index or -1
+        const P = maxDayPeriods[d];
+        if (P <= 1) return [];
+        const rng = mulberry32(seed + d * 97);
+        const TCount = effectiveTeachers.length;
+
+        const teaches = Array.from({ length: TCount }, () => new Uint8Array(P));
+        const dayTeachers = Array.from({ length: P }, (_, p) => {
+          const list = [];
+          for (const ci of activeClassesBySlot[d][p]) {
+            const ti = dayClassAssign[p][ci];
+            if (ti !== -1) {
+              list.push(ti);
+              teaches[ti][p] = 1;
+            }
+          }
+          return list;
+        });
+
+        const tLimit = effectiveTeachers.map(t => getTeacherMaxConsec(t, effectiveGlobalConsec));
+        const avail = effectiveTeachers.map(t =>
+          Array.from({ length: P }, (_, p) => isTeacherAvailable(t, d, p, maxDayPeriods, classes) ? 1 : 0)
+        );
+
+        function teacherViolation(ti) {
+          let excess = 0, run = 0;
+          const lim = tLimit[ti];
+          for (let p = 0; p < P; p++) {
+            if (teaches[ti][p]) {
+              run++;
+              if (run > lim) excess += (run - lim);
+            } else {
+              run = 0;
+            }
+          }
+          return excess;
+        }
+
+        function totalViolations() {
+          let sum = 0;
+          for (let ti = 0; ti < TCount; ti++) sum += teacherViolation(ti);
+          return sum;
+        }
+
+        function trySwapPair(a, b, p1, p2) {
+          const idxA = dayTeachers[p1].indexOf(a);
+          const idxB = dayTeachers[p2].indexOf(b);
+          if (idxA === -1 || idxB === -1) return null;
+          const set1 = dayTeachers[p1].slice(); set1[idxA] = b;
+          const set2 = dayTeachers[p2].slice(); set2[idxB] = a;
+          const m1 = matchTeachersToClasses(set1, activeClassesBySlot[d][p1]);
+          if (!m1) return null;
+          const m2 = matchTeachersToClasses(set2, activeClassesBySlot[d][p2]);
+          if (!m2) return null;
+          return { set1, set2, m1, m2 };
+        }
+
+        function commitSwap(a, b, p1, p2, valid) {
+          teaches[a][p1] = 0; teaches[a][p2] = 1;
+          teaches[b][p2] = 0; teaches[b][p1] = 1;
+          dayTeachers[p1] = valid.set1;
+          dayTeachers[p2] = valid.set2;
+          const ac1 = activeClassesBySlot[d][p1];
+          for (let i = 0; i < ac1.length; i++) dayClassAssign[p1][ac1[i]] = valid.m1[i];
+          const ac2 = activeClassesBySlot[d][p2];
+          for (let i = 0; i < ac2.length; i++) dayClassAssign[p2][ac2[i]] = valid.m2[i];
+        }
+
+        let curViol = totalViolations();
+        if (curViol === 0) return [];
+
+        for (let iter = 0; iter < 450 && curViol > 0; iter++) {
+          let improved = false;
+          const badTeachers = [];
+          for (let ti = 0; ti < TCount; ti++) {
+            if (teacherViolation(ti) > 0) badTeachers.push(ti);
+          }
+          if (badTeachers.length === 0) break;
+
+          const t1 = badTeachers[Math.floor(rng() * badTeachers.length)];
+          const p1Candidates = [];
+          const p2Candidates = [];
+          for (let p = 0; p < P; p++) {
+            if (teaches[t1][p]) p1Candidates.push(p);
+            else if (avail[t1][p]) p2Candidates.push(p);
+          }
+
+          let bestSwap = null;
+          let bestDelta = 1e9;
+          for (const p1 of p1Candidates) {
+            for (const p2 of p2Candidates) {
+              for (const t2 of dayTeachers[p2]) {
+                if (teaches[t2][p1] || !avail[t2][p1]) continue;
+                const before = teacherViolation(t1) + teacherViolation(t2);
+                teaches[t1][p1] = 0; teaches[t1][p2] = 1;
+                teaches[t2][p2] = 0; teaches[t2][p1] = 1;
+                const after = teacherViolation(t1) + teacherViolation(t2);
+                teaches[t1][p1] = 1; teaches[t1][p2] = 0;
+                teaches[t2][p2] = 1; teaches[t2][p1] = 0;
+
+                const delta = after - before;
+                if (delta <= 0 && (delta < bestDelta || (delta === bestDelta && rng() < 0.35))) {
+                  const valid = trySwapPair(t1, t2, p1, p2);
+                  if (valid) {
+                    bestDelta = delta;
+                    bestSwap = { t1, t2, p1, p2, delta, valid };
+                  }
+                }
+              }
+            }
+          }
+
+          if (bestSwap && (bestSwap.delta < 0 || (bestSwap.delta === 0 && rng() < 0.5))) {
+            commitSwap(bestSwap.t1, bestSwap.t2, bestSwap.p1, bestSwap.p2, bestSwap.valid);
+            curViol += bestSwap.delta;
+            improved = true;
+          }
+
+          if (!improved) {
+            const p1 = Math.floor(rng() * P);
+            const p2 = Math.floor(rng() * P);
+            if (p1 !== p2 && dayTeachers[p1].length > 0 && dayTeachers[p2].length > 0) {
+              const a = dayTeachers[p1][Math.floor(rng() * dayTeachers[p1].length)];
+              const b = dayTeachers[p2][Math.floor(rng() * dayTeachers[p2].length)];
+              if (!teaches[a][p2] && avail[a][p2] && !teaches[b][p1] && avail[b][p1]) {
+                const before = teacherViolation(a) + teacherViolation(b);
+                teaches[a][p1] = 0; teaches[a][p2] = 1;
+                teaches[b][p2] = 0; teaches[b][p1] = 1;
+                const after = teacherViolation(a) + teacherViolation(b);
+                teaches[a][p1] = 1; teaches[a][p2] = 0;
+                teaches[b][p2] = 1; teaches[b][p1] = 0;
+                if (after <= before) {
+                  const valid = trySwapPair(a, b, p1, p2);
+                  if (valid) {
+                    commitSwap(a, b, p1, p2, valid);
+                    curViol += (after - before);
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        const remaining = [];
+        for (let ti = 0; ti < TCount; ti++) {
+          if (teacherViolation(ti) > 0) remaining.push({ ti, d, limit: tLimit[ti] });
+        }
+        return remaining;
+      }
+
+      // Solve across balance slacks & multiple seeds
+      let bestDayClassAssign = null;
+      let bestViolations = null;
+      let flowFeasible = false;
+      let lastFlowRes = null;
+
+      const slackLevels = [0, 1, null];
+      for (const slack of slackLevels) {
+        const maxSeeds = slack === null ? 15 : 5;
+        for (let seed = 1; seed <= maxSeeds; seed++) {
+          const flowRes = runClassFlow(slack, seed);
+          lastFlowRes = flowRes;
+          if (flowRes.flow < alloc.totalRequired) break;
+          flowFeasible = true;
+
+          const dayClassAssign = Array.from({ length: 6 }, (_, d) =>
+            Array.from({ length: maxDayPeriods[d] }, () => Array(K).fill(-1))
+          );
+          for (const ae of flowRes.assignEdges) {
+            if (ae.edge.flow === 1) {
+              dayClassAssign[ae.d][ae.p][ae.ci] = ae.ti;
+            }
+          }
+
+          let allViol = [];
+          for (let d = 0; d < 6; d++) {
+            const v = repairDayConsecutive(dayClassAssign[d], d, seed * 31);
+            allViol = allViol.concat(v);
+          }
+
+          if (bestViolations === null || allViol.length < bestViolations.length) {
+            bestViolations = allViol;
+            bestDayClassAssign = dayClassAssign;
+          }
+          if (allViol.length === 0) break;
+        }
+        if (bestViolations && bestViolations.length === 0) break;
+      }
+
+      if (!flowFeasible) {
+        const reachable = lastFlowRes.dinic.getReachableFromSource(lastFlowRes.S);
+        const bottleneckClasses = new Set();
+        const bottleneckDays = new Set();
+        for (const cs of lastFlowRes.classSlots) {
+          if (reachable[lastFlowRes.csOffset + cs.idx]) {
+            bottleneckClasses.add(`শ্রেণি ${classes[cs.ci].name}`);
+            bottleneckDays.add(DAYS[cs.d].full);
+          }
+        }
+        const hintParts = [];
+        if (bottleneckClasses.size > 0 && bottleneckClasses.size < K) {
+          hintParts.push(`বিশেষত ${Array.from(bottleneckClasses).join(', ')}`);
+        }
+        if (bottleneckDays.size > 0) {
+          hintParts.push(`${Array.from(bottleneckDays).join(', ')}-এ`);
+        }
+        const hint = hintParts.length > 0
+          ? `${hintParts.join(' ')} শিক্ষকের শ্রেণি ও পিরিয়ড শর্তে সংঘাত দেখা দিয়েছে।`
+          : 'একাধিক শিক্ষকের শ্রেণি, উপস্থিতির দিন ও পিরিয়ড শর্তের মধ্যে পরস্পরবিরোধী সংঘাত রয়েছে।';
+        errors.push(`গাণিতিক নেটওয়ার্ক যাচাইয়ে (${toBn(alloc.totalRequired)}টির মধ্যে সর্বাধিক ${toBn(lastFlowRes.flow)}টি ক্লাস বসানো সম্ভব) রুটিনটি Feasible নয়। ${hint}`);
+        return { feasible: false, errors, alloc, schedule: null, relaxed: relaxPersonalPrefs };
+      }
+
+      if (bestViolations && bestViolations.length > 0) {
+        const desc = bestViolations.slice(0, 4).map(v => {
+          const t = effectiveTeachers[v.ti];
+          return `${t.acronym} (${DAYS[v.d].short}, সীমা ${toBn(v.limit)})`;
+        }).join(', ');
+        errors.push(`সর্বোচ্চ টানা ক্লাসের শর্ত রক্ষা করে রুটিনটি তৈরি করা সম্ভব হয়নি (Infeasible)। সংঘাতযুক্ত শিক্ষক ও দিন: ${desc}। টানা ক্লাস সীমা বাড়ান অথবা সংশ্লিষ্ট শর্ত শিথিল করুন।`);
+        return { feasible: false, errors, alloc, schedule: null, relaxed: relaxPersonalPrefs };
+      }
+
+      // Post-processing Pass 2: Reduce same teacher repeating in the same class on the same day (only via eligibility-preserving swaps!)
+      const schedule = Array.from({ length: 6 }, (_, d) =>
+        Array.from({ length: maxDayPeriods[d] }, () => Array(K).fill(null))
+      );
+      const weeklyTC = Array.from({ length: effectiveTeachers.length }, () => Array(K).fill(0));
+
+      for (let d = 0; d < 6; d++) {
+        const dailyTC = Array.from({ length: effectiveTeachers.length }, () => Array(K).fill(0));
+        for (let p = 0; p < maxDayPeriods[d]; p++) {
+          const activeClasses = activeClassesBySlot[d][p];
+          const M = activeClasses.length;
+          if (M === 0) continue;
+
+          const perm = activeClasses.map(ci => bestDayClassAssign[d][p][ci]);
+          const cellCost = (ti, cIdx) => dailyTC[ti][cIdx] * 20 + weeklyTC[ti][cIdx] * 2;
+          for (let pass = 0; pass < 8; pass++) {
+            let changed = false;
+            for (let a = 0; a < M; a++) {
+              for (let b = a + 1; b < M; b++) {
+                const c1 = activeClasses[a];
+                const c2 = activeClasses[b];
+                const tA = effectiveTeachers[perm[a]];
+                const tB = effectiveTeachers[perm[b]];
+                if (!teacherCanTeachClass(tA, classes[c2].name) || !teacherCanTeachClass(tB, classes[c1].name)) continue;
+                const cur = cellCost(perm[a], c1) + cellCost(perm[b], c2);
+                const swp = cellCost(perm[a], c2) + cellCost(perm[b], c1);
+                if (swp < cur) {
+                  const tmp = perm[a];
+                  perm[a] = perm[b];
+                  perm[b] = tmp;
+                  changed = true;
+                }
+              }
+            }
+            if (!changed) break;
+          }
+          for (let a = 0; a < M; a++) {
+            const cIdx = activeClasses[a];
+            const ti = perm[a];
+            schedule[d][p][cIdx] = effectiveTeachers[ti].id;
+            dailyTC[ti][cIdx]++;
+            weeklyTC[ti][cIdx]++;
+          }
+        }
+      }
+
+      // Build teacher-wise stats
+      const teacherStats = effectiveTeachers.map(t => {
+        const byDay = [0, 0, 0, 0, 0, 0];
+        let total = 0;
+        let maxStreak = 0;
+        for (let d = 0; d < 6; d++) {
+          let streak = 0;
+          for (let p = 0; p < maxDayPeriods[d]; p++) {
+            const taught = schedule[d][p].includes(t.id);
+            if (taught) {
+              byDay[d]++;
+              total++;
+              streak++;
+              if (streak > maxStreak) maxStreak = streak;
+            } else {
+              streak = 0;
+            }
+          }
+        }
+        return {
+          teacher: t,
+          group: groups.find(g => g.id === t.groupId),
+          target: alloc.targets[t.id] || 0,
+          actual: total,
+          byDay,
+          maxStreak,
+          consecLimit: getTeacherMaxConsec(t, effectiveGlobalConsec)
+        };
+      });
+
+      // Resolve per-slot subjects (supporting different subjects per class & multiple subjects in the same class)
+      const subjectSchedule = Array.from({ length: 6 }, (_, d) =>
+        Array.from({ length: maxDayPeriods[d] }, () => Array(K).fill(''))
+      );
+      for (const t of effectiveTeachers) {
+        for (let ci = 0; ci < K; ci++) {
+          const clsName = classes[ci].name;
+          const slotsForTC = [];
+          for (let d = 0; d < 6; d++) {
+            for (let p = 0; p < maxDayPeriods[d]; p++) {
+              if (schedule[d][p][ci] === t.id) slotsForTC.push([d, p]);
+            }
+          }
+          if (slotsForTC.length === 0) continue;
+
+          const entries = (t.classSubjects || []).filter(cs => cs.className === clsName && cs.subject);
+          if (entries.length === 0) {
+            for (const [d, p] of slotsForTC) subjectSchedule[d][p][ci] = t.subject || '';
+          } else {
+            // Interleave fixed-count subjects first, then round-robin remaining subjects
+            const queue = [];
+            const remainingCounts = entries.map(e => Math.max(0, Number(e.count) || 0));
+            let anyFixed = remainingCounts.some(c => c > 0);
+            while (anyFixed && queue.length < slotsForTC.length) {
+              let added = false;
+              for (let i = 0; i < entries.length && queue.length < slotsForTC.length; i++) {
+                if (remainingCounts[i] > 0) {
+                  queue.push(entries[i].subject);
+                  remainingCounts[i]--;
+                  added = true;
+                }
+              }
+              if (!added) break;
+            }
+            let rr = 0;
+            while (queue.length < slotsForTC.length) {
+              queue.push(entries[rr % entries.length].subject);
+              rr++;
+            }
+            for (let idx = 0; idx < slotsForTC.length; idx++) {
+              const [d, p] = slotsForTC[idx];
+              subjectSchedule[d][p][ci] = queue[idx];
+            }
+          }
+        }
+      }
+
+      return {
+        feasible: true,
+        errors: [],
+        alloc,
+        schedule,
+        subjectSchedule,
+        teacherStats,
+        effectiveTeachers,
+        relaxed: relaxPersonalPrefs
+      };
+    }
+
+    // =========================================================================
+    // UI RENDERING FUNCTIONS
+    // =========================================================================
+    function renderAll(relaxPersonalPrefs = false) {
+      const result = solveRoutine(state.classes, state.groups, state.teachers, state.globalMaxConsecutive, relaxPersonalPrefs);
+      state.lastResult = result;
+
+      renderTopStats(result);
+      renderClassesSection();
+      renderDayPeriodsSection();
+      renderClassDayMatrix();
+      renderGroupsSection(result);
+      renderTeachersSection(result);
+      renderDiagnosticCard(result);
+      renderRoutineOutput(result);
+
+      if (window.lucide) lucide.createIcons();
+      saveToStorage();
+    }
+
+    function renderTopStats(result) {
+      document.getElementById('statClasses').textContent = toBn(state.classes.length);
+      const minP = result.alloc.minPeriodsPerClass;
+      const maxP = result.alloc.maxPeriodsPerClass;
+      document.getElementById('statPeriodsPerClass').textContent = minP === maxP ? toBn(minP) : `${toBn(minP)}–${toBn(maxP)}`;
+      document.getElementById('statTotalRequired').textContent = toBn(result.alloc.totalRequired);
+      document.getElementById('statTotalCapacity').textContent = toBn(result.alloc.totalCapacity);
+      document.getElementById('statMaxConsec').textContent = toBn(state.globalMaxConsecutive);
+      document.getElementById('globalConsecValue').textContent = toBn(state.globalMaxConsecutive);
+
+      const badge = document.getElementById('statFeasibilityBadge');
+      if (result.feasible) {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40';
+        badge.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> ${result.relaxed ? 'বিকল্প Feasible (শর্ত শিথিল)' : 'সম্ভব (Feasible)'}`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/25 text-rose-200 border border-rose-400/40';
+        badge.innerHTML = `<i data-lucide="x-circle" class="w-3.5 h-3.5"></i> সম্ভব নয় (Infeasible)`;
+      }
+    }
+
+    function renderClassesSection() {
+      const container = document.getElementById('classChips');
+      container.innerHTML = state.classes.map((cls, idx) => `
+        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 text-xs font-semibold">
+          শ্রেণি ${cls.name}
+          <button type="button" data-remove-class="${idx}" class="text-blue-400 hover:text-rose-600 transition" title="মুছুন">
+            <i data-lucide="x" class="w-3 h-3"></i>
+          </button>
+        </span>
+      `).join('');
+
+      container.querySelectorAll('[data-remove-class]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.removeClass);
+          if (state.classes.length <= 1) {
+            showToast('কমপক্ষে ১টি শ্রেণি থাকতে হবে।');
+            return;
+          }
+          const removedName = state.classes[idx].name;
+          state.classes.splice(idx, 1);
+          state.teachers.forEach(t => {
+            if (t.allowedClasses && t.allowedClasses.length > 0) {
+              t.allowedClasses = t.allowedClasses.filter(cn => cn !== removedName);
+            }
+            if (t.classSubjects && t.classSubjects.length > 0) {
+              t.classSubjects = t.classSubjects.filter(cs => cs.className !== removedName);
+            }
+          });
+          state.selectedClassFilter = 'ALL';
+          renderAll();
+        });
+      });
+    }
+
+    function renderDayPeriodsSection() {
+      const container = document.getElementById('dayPeriodsGrid');
+      container.innerHTML = DAYS.map((day, idx) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 flex flex-col items-center">
+          <span class="text-xs font-semibold text-slate-700 mb-1">${day.short}</span>
+          <div class="flex items-center gap-1">
+            <button type="button" data-day-dec="${idx}" class="w-6 h-6 rounded-md bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">−</button>
+            <span class="w-5 text-center text-sm font-bold text-blue-700">${toBn(state.dayPeriods[idx])}</span>
+            <button type="button" data-day-inc="${idx}" class="w-6 h-6 rounded-md bg-white border border-slate-300 text-slate-600 hover:bg-slate-100 flex items-center justify-center text-xs font-bold">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      container.querySelectorAll('[data-day-dec]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.dayDec);
+          if (state.dayPeriods[d] > 0) {
+            state.dayPeriods[d]--;
+            state.classes.forEach(c => { c.periods[d] = state.dayPeriods[d]; });
+            renderAll();
+          }
+        });
+      });
+      container.querySelectorAll('[data-day-inc]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.dayInc);
+          if (state.dayPeriods[d] < 10) {
+            state.dayPeriods[d]++;
+            state.classes.forEach(c => { c.periods[d] = state.dayPeriods[d]; });
+            renderAll();
+          }
+        });
+      });
+    }
+
+    function renderClassDayMatrix() {
+      const container = document.getElementById('classDayMatrix');
+      if (state.classes.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      const rows = state.classes.map((cls, ci) => {
+        const total = cls.periods.reduce((a, b) => a + (b || 0), 0);
+        const cells = DAYS.map((d, di) => `
+          <td class="p-1 text-center border-t border-slate-200">
+            <input type="number" min="0" max="10" value="${cls.periods[di]}" data-cd-class="${ci}" data-cd-day="${di}"
+              class="period-cell-input text-xs py-1 rounded border border-slate-300 bg-white text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500" />
+          </td>
+        `).join('');
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="px-2 py-1.5 text-xs font-bold text-slate-700 border-t border-slate-200 whitespace-nowrap bg-slate-50">${cls.name}</td>
+            ${cells}
+            <td class="px-2 py-1.5 text-xs font-bold text-blue-700 text-center border-t border-slate-200 bg-blue-50/50">${toBn(total)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="bg-slate-100 text-[11px] font-semibold text-slate-600">
+              <th class="px-2 py-1.5">শ্রেণি</th>
+              ${DAYS.map(d => `<th class="px-1 py-1.5 text-center">${d.short}</th>`).join('')}
+              <th class="px-2 py-1.5 text-center">মোট</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      container.querySelectorAll('[data-cd-class]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const ci = Number(inp.dataset.cdClass);
+          const di = Number(inp.dataset.cdDay);
+          let val = parseInt(inp.value, 10);
+          if (isNaN(val) || val < 0) val = 0;
+          if (val > 10) val = 10;
+          state.classes[ci].periods[di] = val;
+          renderAll();
+        });
+      });
+    }
+
+    function renderGroupsSection(result) {
+      const container = document.getElementById('teacherGroupsList');
+      if (state.groups.length === 0) {
+        container.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">কোনো শিক্ষক দল নেই। "+ নতুন দল" বাটনে ক্লিক করুন।</div>`;
+        return;
+      }
+
+      container.innerHTML = state.groups.map(g => {
+        const theme = COLOR_THEMES[g.color] || COLOR_THEMES.indigo;
+        const gs = result.alloc.groupSummary.find(s => s.groupId === g.id);
+        const allocText = gs
+          ? (gs.minTarget === gs.maxTarget ? `${toBn(gs.minTarget)}টি/সপ্তাহ` : `${toBn(gs.minTarget)}–${toBn(gs.maxTarget)}টি/সপ্তাহ`)
+          : `সর্বোচ্চ ${toBn(g.maxWeekly)}টি`;
+        const dayNames = g.defaultDays.map(d => DAYS[d].short).join(', ');
+
+        return `
+          <div class="rounded-xl border ${theme.border} ${theme.bg} p-3 flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-full ${theme.dot}"></span>
+                  <h3 class="text-xs sm:text-sm font-bold ${theme.text}">${g.name}</h3>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-1">
+                  শিক্ষক: <strong>${toBn(g.count)} জন</strong> · সর্বাধিক: <strong>${toBn(g.maxWeekly)}</strong>/সপ্তাহ · দিন: ${dayNames}
+                </div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-edit-group="${g.id}" class="p-1.5 rounded-lg bg-white/80 hover:bg-white text-slate-600 border border-slate-200" title="সম্পাদনা">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button type="button" data-del-group="${g.id}" class="p-1.5 rounded-lg bg-white/80 hover:bg-rose-50 text-rose-600 border border-slate-200" title="মুছুন">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-1.5 border-t border-black/5">
+              <span class="text-slate-600">সমান বণ্টনে বরাদ্দ:</span>
+              <span class="font-bold px-2 py-0.5 rounded-md bg-white/90 ${theme.text}">${allocText}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-edit-group]').forEach(btn => {
+        btn.addEventListener('click', () => openGroupModal(btn.dataset.editGroup));
+      });
+      container.querySelectorAll('[data-del-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const gid = btn.dataset.delGroup;
+          state.groups = state.groups.filter(g => g.id !== gid);
+          state.teachers = state.teachers.filter(t => t.groupId !== gid);
+          state.selectedTeacherFilter = 'ALL';
+          renderAll();
+          showToast('শিক্ষক দল মুছে ফেলা হয়েছে।');
+        });
+      });
+    }
+
+    function countTeacherPrefs(t) {
+      const g = getGroupById(t.groupId);
+      let c = 0;
+      if (t.noFirst) c++;
+      if (t.noLast) c++;
+      if (t.maxConsecutive && t.maxConsecutive > 0) c++;
+      if (t.allowedClasses && t.allowedClasses.length > 0) c++;
+      if (t.classSubjects && t.classSubjects.length > 0) c++;
+      if (t.blockedSlots && t.blockedSlots.length > 0) c += t.blockedSlots.length;
+      if (g && (t.days.length !== g.defaultDays.length || t.days.some(d => !g.defaultDays.includes(d)))) c++;
+      if (g && t.maxDaily !== g.maxDaily) c++;
+      return c;
+    }
+
+    function deleteTeacherById(tid) {
+      const t = state.teachers.find(x => x.id === tid);
+      if (!t) return;
+      state.teachers = state.teachers.filter(x => x.id !== tid);
+      const g = getGroupById(t.groupId);
+      if (g) {
+        const remaining = state.teachers.filter(x => x.groupId === g.id).length;
+        if (remaining === 0) {
+          state.groups = state.groups.filter(gr => gr.id !== g.id);
+        } else {
+          g.count = remaining;
+        }
+      }
+      if (state.selectedTeacherFilter === tid) {
+        state.selectedTeacherFilter = 'ALL';
+      }
+      renderAll();
+      showToast(`${t.acronym} (${t.name}) তালিকা থেকে মুছে ফেলা হয়েছে।`);
+    }
+
+    function renderTeachersSection(result) {
+      const container = document.getElementById('teachersList');
+      let totalPrefs = 0;
+      state.teachers.forEach(t => { totalPrefs += countTeacherPrefs(t); });
+      document.getElementById('prefCountBadge').textContent = `${toBn(totalPrefs)}টি বিশেষ শর্ত`;
+
+      container.innerHTML = state.teachers.map(t => {
+        const g = getGroupById(t.groupId);
+        const theme = COLOR_THEMES[g ? g.color : 'indigo'] || COLOR_THEMES.indigo;
+        const target = result.alloc.targets[t.id] || 0;
+        const tags = [];
+        if (t.allowedClasses && t.allowedClasses.length > 0) tags.push(`শ্রেণি: ${t.allowedClasses.join(', ')}`);
+        if (t.classSubjects && t.classSubjects.length > 0) tags.push(`${toBn(t.classSubjects.length)}টি শ্রেণি-বিষয়`);
+        if (t.days.length < 6) tags.push(`${toBn(t.days.length)} দিন (${t.days.map(d => DAYS[d].short).join(',')})`);
+        if (t.noFirst) tags.push('১ম পিরিয়ড বাদ');
+        if (t.noLast) tags.push('শেষ পিরিয়ড বাদ');
+        if (t.maxConsecutive && t.maxConsecutive > 0) tags.push(`টানা ≤${toBn(t.maxConsecutive)}`);
+        if (t.blockedSlots && t.blockedSlots.length > 0) tags.push(`${toBn(t.blockedSlots.length)}টি পিরিয়ড ব্লক`);
+
+        return `
+          <div class="rounded-xl border border-slate-200 hover:border-blue-300 bg-white p-2.5 flex items-center justify-between gap-2 transition">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-1.5 py-0.5 rounded-md text-[11px] font-bold ${theme.badge} border ${theme.border}">${t.acronym}</span>
+                <span class="text-xs font-bold text-slate-800 truncate">${t.name}</span>
+                ${t.subject ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${t.subject}</span>` : ''}
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-white">${toBn(target)} ক্লাস</span>
+              </div>
+              ${tags.length > 0
+                ? `<div class="flex flex-wrap gap-1 mt-1">${tags.map(tg => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">${tg}</span>`).join('')}</div>`
+                : `<div class="text-[10px] text-slate-400 mt-0.5">সকল দিন উপলব্ধ · দৈনিক ≤${toBn(t.maxDaily)} · টানা ≤${toBn(state.globalMaxConsecutive)}</div>`
+              }
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-edit-teacher="${t.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-blue-50 hover:text-blue-700 text-slate-700 transition">
+                সম্পাদনা
+              </button>
+              <button type="button" data-del-teacher="${t.id}" class="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 transition" title="শিক্ষক মুছুন">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-edit-teacher]').forEach(btn => {
+        btn.addEventListener('click', () => openTeacherModal(btn.dataset.editTeacher));
+      });
+      container.querySelectorAll('[data-del-teacher]').forEach(btn => {
+        btn.addEventListener('click', () => deleteTeacherById(btn.dataset.delTeacher));
+      });
+    }
+
+    function renderDiagnosticCard(result) {
+      const card = document.getElementById('diagnosticCard');
+      if (result.feasible) {
+        card.className = 'rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 shadow-sm no-print';
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="text-sm font-bold text-emerald-900">
+                ${result.relaxed ? 'ব্যক্তিগত শর্ত ও টানা সীমা শিথিল করে বিকল্প রুটিন তৈরি করা হয়েছে' : 'রুটিনটি সম্পূর্ণ Feasible ও সমানভাবে বন্টিত!'}
+              </h2>
+              <p class="text-xs text-emerald-800 mt-1 leading-relaxed">
+                মোট <strong>${toBn(result.alloc.totalRequired)}টি</strong> ক্লাস <strong>${toBn(state.teachers.length)} জন</strong> শিক্ষকের মধ্যে দলীয় সীমা, শ্রেণিভিত্তিক ভিন্ন পিরিয়ড, নিজস্ব চাহিদা এবং <strong>সর্বোচ্চ টানা ${toBn(result.relaxed ? 'শিথিল' : state.globalMaxConsecutive)}টি ক্লাস</strong> শর্ত রক্ষা করে সমানভাবে (±১) বণ্টন করা হয়েছে।
+              </p>
+              ${result.relaxed ? `
+                <button id="btnRestoreStrict" type="button" class="mt-2 inline-flex items-center gap-1 px-3 py-1 rounded-lg bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 no-print">
+                  মূল শর্তাবলীতে ফিরে যান
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        const restoreBtn = document.getElementById('btnRestoreStrict');
+        if (restoreBtn) restoreBtn.addEventListener('click', () => renderAll(false));
+      } else {
+        card.className = 'rounded-2xl border border-rose-300 bg-rose-50 p-4 shadow-sm';
+        card.innerHTML = `
+          <div class="flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 mt-0.5">
+              <i data-lucide="alert-octagon" class="w-5 h-5"></i>
+            </div>
+            <div class="flex-1">
+              <h2 class="text-sm font-bold text-rose-900">এই শর্তাবলী অনুযায়ী রুটিন তৈরি করা সম্ভব নয় (Infeasible)</h2>
+              <p class="text-xs text-rose-800 mt-1">নিচের গাণিতিক কারণগুলোর জন্য সকল চাহিদা একসাথে রক্ষা করা যাচ্ছে না:</p>
+              <ul class="mt-2 space-y-1.5 list-disc list-inside text-xs text-rose-900 font-medium">
+                ${result.errors.map(e => `<li>${e}</li>`).join('')}
+              </ul>
+              <div class="mt-3 flex flex-wrap gap-2 no-print">
+                <button id="btnTryRelaxed" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-semibold hover:bg-rose-800 transition">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
+                  ব্যক্তিগত চাহিদা ও টানা সীমা শিথিল করে বিকল্প দেখুন
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        const relaxBtn = document.getElementById('btnTryRelaxed');
+        if (relaxBtn) {
+          relaxBtn.addEventListener('click', () => {
+            renderAll(true);
+            showToast('ব্যক্তিগত চাহিদা সাময়িকভাবে শিথিল করে যাচাই করা হয়েছে।');
+          });
+        }
+      }
+    }
+
+    function renderRoutineOutput(result) {
+      const wrapper = document.getElementById('routineOutputWrapper');
+      if (!result.feasible) {
+        wrapper.classList.add('hidden');
+        return;
+      }
+      wrapper.classList.remove('hidden');
+
+      document.getElementById('toggleAcronymOnly').checked = state.acronymOnly;
+      renderRoutineHeaderBanner();
+
+      document.querySelectorAll('.view-tab').forEach(btn => {
+        if (btn.dataset.tab === state.activeTab) {
+          btn.classList.add('tab-active');
+          btn.classList.remove('tab-inactive');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+
+      const filterContainer = document.getElementById('viewFilterContainer');
+      const content = document.getElementById('routineViewContent');
+
+      if (state.activeTab === 'daily') {
+        filterContainer.innerHTML = `
+          <select id="dayFilterSelect" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL" ${state.selectedDayFilter === 'ALL' ? 'selected' : ''}>সব দিন একসাথে</option>
+            ${DAYS.map(d => `<option value="${d.id}" ${String(state.selectedDayFilter) === String(d.id) ? 'selected' : ''}>${d.full}</option>`).join('')}
+          </select>
+        `;
+        document.getElementById('dayFilterSelect').addEventListener('change', e => {
+          state.selectedDayFilter = e.target.value;
+          renderRoutineOutput(state.lastResult);
+        });
+        content.innerHTML = buildDailyWiseHtml(result);
+      } else if (state.activeTab === 'class') {
+        filterContainer.innerHTML = `
+          <select id="classFilterSelect" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL" ${state.selectedClassFilter === 'ALL' ? 'selected' : ''}>সব শ্রেণি একসাথে</option>
+            ${state.classes.map((c, idx) => `<option value="${idx}" ${String(state.selectedClassFilter) === String(idx) ? 'selected' : ''}>শ্রেণি ${c.name}</option>`).join('')}
+          </select>
+        `;
+        document.getElementById('classFilterSelect').addEventListener('change', e => {
+          state.selectedClassFilter = e.target.value;
+          renderRoutineOutput(state.lastResult);
+        });
+        content.innerHTML = buildClassWiseHtml(result);
+      } else if (state.activeTab === 'teacher') {
+        filterContainer.innerHTML = `
+          <select id="teacherFilterSelect" class="text-xs font-medium px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="ALL" ${state.selectedTeacherFilter === 'ALL' ? 'selected' : ''}>সব শিক্ষকের মাস্টার রুটিন</option>
+            ${result.effectiveTeachers.map(t => `<option value="${t.id}" ${state.selectedTeacherFilter === t.id ? 'selected' : ''}>${t.acronym} — ${t.name}${t.subject ? ` (${t.subject})` : ''}</option>`).join('')}
+          </select>
+        `;
+        document.getElementById('teacherFilterSelect').addEventListener('change', e => {
+          state.selectedTeacherFilter = e.target.value;
+          renderRoutineOutput(state.lastResult);
+        });
+        content.innerHTML = buildTeacherWiseHtml(result);
+      } else {
+        filterContainer.innerHTML = '';
+        content.innerHTML = buildFairnessReportHtml(result);
+      }
+    }
+
+    function buildTeacherLegendHtml(result) {
+      const items = result.effectiveTeachers.map(t => {
+        const g = getGroupById(t.groupId);
+        const theme = COLOR_THEMES[g ? g.color : 'indigo'] || COLOR_THEMES.indigo;
+        return `
+          <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-slate-50 border border-slate-200 text-[11px]">
+            <span class="font-bold px-1.5 py-0.5 rounded ${theme.badge}">${t.acronym}</span>
+            <span class="text-slate-700 font-medium">${t.name}${t.subject ? ` (${t.subject})` : ''}</span>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="mt-6 pt-4 border-t border-slate-200 print-block">
+          <h4 class="text-xs font-bold text-slate-700 mb-2">শিক্ষক পরিচিতি সূচী (Acronym Legend)</h4>
+          <div class="flex flex-wrap gap-1.5">${items}</div>
+        </div>
+      `;
+    }
+
+    function renderTeacherCell(t, resolvedSubject) {
+      const g = getGroupById(t.groupId);
+      const theme = COLOR_THEMES[g ? g.color : 'indigo'] || COLOR_THEMES.indigo;
+      const subj = resolvedSubject !== undefined ? resolvedSubject : (t.subject || '');
+      if (state.acronymOnly) {
+        return `
+          <td class="border border-slate-200 p-1.5 text-center" title="${t.name}${subj ? ` — ${subj}` : ''}">
+            <div class="rounded-lg px-2 py-1.5 ${theme.bg} border ${theme.border}">
+              <div class="text-xs font-bold ${theme.text}">${t.acronym}</div>
+              ${subj ? `<div class="text-[9px] text-slate-600 truncate mt-0.5">${subj}</div>` : ''}
+            </div>
+          </td>
+        `;
+      }
+      return `
+        <td class="border border-slate-200 p-1.5 align-top" title="${t.name}${subj ? ` — ${subj}` : ''}">
+          <div class="rounded-lg px-2 py-1.5 ${theme.bg} border ${theme.border}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold ${theme.text}">${t.acronym}</span>
+              ${subj ? `<span class="text-[9px] font-medium text-slate-600 truncate">${subj}</span>` : ''}
+            </div>
+            <div class="text-[10px] text-slate-500 truncate mt-0.5">${t.name}</div>
+          </div>
+        </td>
+      `;
+    }
+
+    function buildDailyWiseHtml(result) {
+      const maxDayPeriods = result.alloc.maxDayPeriods;
+      const dayIndices = state.selectedDayFilter === 'ALL'
+        ? [0, 1, 2, 3, 4, 5]
+        : [Number(state.selectedDayFilter)];
+
+      const tables = dayIndices.map(d => {
+        const P = maxDayPeriods[d];
+        if (P === 0) return '';
+
+        const headers = Array.from({ length: P }, (_, p) =>
+          `<th class="border border-slate-200 bg-slate-100 text-slate-700 text-xs font-semibold px-2 py-2 text-center">${toBnOrd(p + 1)} পিরিয়ড</th>`
+        ).join('');
+
+        let rows = '';
+        state.classes.forEach((cls, ci) => {
+          const cPeriods = cls.periods[d] || 0;
+          let cells = '';
+          for (let p = 0; p < P; p++) {
+            if (p >= cPeriods || !result.schedule[d][p][ci]) {
+              cells += `<td class="border border-slate-200 bg-slate-100/70 text-center text-[11px] text-slate-400 px-2 py-2">—</td>`;
+            } else {
+              const tid = result.schedule[d][p][ci];
+              const t = result.effectiveTeachers.find(x => x.id === tid);
+              const subj = result.subjectSchedule ? result.subjectSchedule[d][p][ci] : t.subject;
+              cells += renderTeacherCell(t, subj);
+            }
+          }
+          rows += `
+            <tr>
+              <td class="border border-slate-200 bg-slate-50 font-bold text-xs text-slate-800 px-3 py-2 whitespace-nowrap">
+                শ্রেণি ${cls.name} <span class="font-normal text-[10px] text-slate-400">(${toBn(cPeriods)})</span>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        });
+
+        // Free / Proxy teachers row for each period on day d
+        let freeCells = '';
+        for (let p = 0; p < P; p++) {
+          const busyIds = new Set(result.schedule[d][p].filter(Boolean));
+          const freeList = result.effectiveTeachers
+            .filter(t => isTeacherAvailable(t, d, p, maxDayPeriods) && !busyIds.has(t.id))
+            .map(t => t.acronym);
+          freeCells += `
+            <td class="border border-slate-200 bg-emerald-50/40 px-2 py-1.5 text-center text-[10px] font-semibold text-emerald-800">
+              ${freeList.length > 0 ? freeList.join(', ') : '<span class="text-slate-400 font-normal">নেই</span>'}
+            </td>
+          `;
+        }
+        rows += `
+          <tr>
+            <td class="border border-slate-200 bg-emerald-50 font-bold text-[11px] text-emerald-900 px-3 py-1.5 whitespace-nowrap">ফাঁকা শিক্ষক</td>
+            ${freeCells}
+          </tr>
+        `;
+
+        const totalDayClasses = state.classes.reduce((s, c) => s + (c.periods[d] || 0), 0);
+        return `
+          <div class="mb-6 last:mb-0 print-block">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-800">${DAYS[d].full} — দৈনিক মাস্টার রুটিন</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">মোট ${toBn(totalDayClasses)}টি ক্লাস · সর্বোচ্চ ${toBn(P)} পিরিয়ড</span>
+            </div>
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th class="border border-slate-200 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2">শ্রেণি</th>
+                  ${headers}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+
+      return tables + buildTeacherLegendHtml(result);
+    }
+
+    function buildClassWiseHtml(result) {
+      const classIndices = state.selectedClassFilter === 'ALL'
+        ? state.classes.map((_, i) => i)
+        : [Number(state.selectedClassFilter)];
+
+      const tables = classIndices.map(ci => {
+        const cls = state.classes[ci];
+        const maxP = Math.max(...cls.periods, 1);
+        const totalClassPeriods = cls.periods.reduce((a, b) => a + (b || 0), 0);
+
+        let rows = '';
+        for (let d = 0; d < 6; d++) {
+          const pCount = cls.periods[d] || 0;
+          let cells = '';
+          for (let p = 0; p < maxP; p++) {
+            if (p >= pCount) {
+              cells += `<td class="border border-slate-200 bg-slate-100/70 text-center text-[11px] text-slate-400 px-2 py-2">—</td>`;
+            } else {
+              const tid = result.schedule[d][p][ci];
+              const t = result.effectiveTeachers.find(x => x.id === tid);
+              const subj = result.subjectSchedule ? result.subjectSchedule[d][p][ci] : t.subject;
+              cells += renderTeacherCell(t, subj);
+            }
+          }
+          rows += `
+            <tr>
+              <td class="border border-slate-200 bg-slate-50 font-bold text-xs text-slate-700 px-3 py-2 whitespace-nowrap">
+                ${DAYS[d].full} <span class="font-normal text-[10px] text-slate-400">(${toBn(pCount)})</span>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }
+
+        const headers = Array.from({ length: maxP }, (_, p) =>
+          `<th class="border border-slate-200 bg-slate-100 text-slate-700 text-xs font-semibold px-2 py-2 text-center">${toBnOrd(p + 1)} পিরিয়ড</th>`
+        ).join('');
+
+        return `
+          <div class="mb-6 last:mb-0 print-block">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold text-slate-800">শ্রেণি ${cls.name} — সাপ্তাহিক রুটিন</h3>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">মোট ${toBn(totalClassPeriods)} পিরিয়ড/সপ্তাহ</span>
+            </div>
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th class="border border-slate-200 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2">দিন</th>
+                  ${headers}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+
+      return tables + buildTeacherLegendHtml(result);
+    }
+
+    function buildTeacherWiseHtml(result) {
+      const maxDayPeriods = result.alloc.maxDayPeriods;
+      const maxP = Math.max(...maxDayPeriods, 1);
+      const selectedList = state.selectedTeacherFilter === 'ALL'
+        ? result.effectiveTeachers
+        : result.effectiveTeachers.filter(t => t.id === state.selectedTeacherFilter);
+
+      return selectedList.map(t => {
+        const g = getGroupById(t.groupId);
+        const theme = COLOR_THEMES[g ? g.color : 'indigo'] || COLOR_THEMES.indigo;
+        const stat = result.teacherStats.find(s => s.teacher.id === t.id);
+
+        let rows = '';
+        for (let d = 0; d < 6; d++) {
+          const pCount = maxDayPeriods[d];
+          const isAttending = t.days.includes(d);
+          let cells = '';
+          for (let p = 0; p < maxP; p++) {
+            if (p >= pCount) {
+              cells += `<td class="border border-slate-200 bg-slate-100/70 text-center text-[11px] text-slate-400 px-2 py-2">—</td>`;
+            } else if (!isAttending) {
+              cells += `<td class="border border-slate-200 bg-slate-50 text-center text-[10px] text-slate-400 px-2 py-2">অনুপস্থিত</td>`;
+            } else {
+              const ci = result.schedule[d][p].indexOf(t.id);
+              if (ci !== -1) {
+                const subj = result.subjectSchedule ? result.subjectSchedule[d][p][ci] : t.subject;
+                cells += `
+                  <td class="border border-slate-200 p-1.5 text-center">
+                    <div class="rounded-lg px-2 py-1 ${theme.bg} border ${theme.border}">
+                      <div class="text-xs font-bold ${theme.text}">শ্রেণি ${state.classes[ci].name}</div>
+                      ${subj ? `<div class="text-[9px] text-slate-600 truncate">${subj}</div>` : ''}
+                    </div>
+                  </td>
+                `;
+              } else {
+                const blocked = !isTeacherAvailable(t, d, p, maxDayPeriods);
+                cells += `<td class="border border-slate-200 text-center text-[10px] px-2 py-2 ${blocked ? 'bg-amber-50/60 text-amber-700' : 'text-slate-400'}">${blocked ? 'শর্তে বাদ' : 'ফাঁকা'}</td>`;
+              }
+            }
+          }
+          rows += `
+            <tr>
+              <td class="border border-slate-200 bg-slate-50 font-bold text-xs text-slate-700 px-3 py-2 whitespace-nowrap">
+                ${DAYS[d].short} <span class="font-normal text-slate-400">(${toBn(stat.byDay[d])})</span>
+              </td>
+              ${cells}
+            </tr>
+          `;
+        }
+
+        const headers = Array.from({ length: maxP }, (_, p) =>
+          `<th class="border border-slate-200 bg-slate-100 text-slate-700 text-xs font-semibold px-2 py-2 text-center">${toBnOrd(p + 1)}</th>`
+        ).join('');
+
+        return `
+          <div class="mb-6 last:mb-0 print-block">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold ${theme.badge} border ${theme.border}">${t.acronym}</span>
+                <h3 class="text-sm font-bold text-slate-800">${t.name}${t.subject ? ` (${t.subject})` : ''}</h3>
+                <span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium">${g ? g.name : ''}</span>
+              </div>
+              <span class="text-xs font-semibold text-slate-600">মোট ক্লাস: ${toBn(stat.actual)} / ${toBn(g ? g.maxWeekly : stat.actual)} · সর্বোচ্চ টানা: ${toBn(stat.maxStreak)} / ${toBn(stat.consecLimit)}</span>
+            </div>
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr>
+                  <th class="border border-slate-200 bg-slate-100 text-slate-700 text-xs font-semibold px-3 py-2">দিন</th>
+                  ${headers}
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buildFairnessReportHtml(result) {
+      const groupCards = result.alloc.groupSummary.map(gs => {
+        const theme = COLOR_THEMES[gs.color] || COLOR_THEMES.indigo;
+        const range = gs.minTarget === gs.maxTarget
+          ? `সবার সমান ${toBn(gs.minTarget)}টি ক্লাস`
+          : `${toBn(gs.minTarget)} থেকে ${toBn(gs.maxTarget)}টি ক্লাস (সর্বোচ্চ পার্থক্য ১)`;
+        return `
+          <div class="rounded-xl border ${theme.border} ${theme.bg} p-3">
+            <div class="text-xs font-bold ${theme.text}">${gs.name}</div>
+            <div class="text-xs text-slate-700 mt-1">${range}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5">শিক্ষক: ${toBn(gs.count)} জন · সাপ্তাহিক সীমা: ${toBn(gs.maxWeekly)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const rows = result.teacherStats.map(st => {
+        const theme = COLOR_THEMES[st.group ? st.group.color : 'indigo'] || COLOR_THEMES.indigo;
+        const maxW = st.group ? st.group.maxWeekly : st.actual;
+        const pct = maxW > 0 ? Math.min(100, Math.round((st.actual / maxW) * 100)) : 0;
+        const dayCells = st.byDay.map((cnt, d) =>
+          `<td class="border border-slate-200 text-center text-xs px-2 py-2 ${!st.teacher.days.includes(d) ? 'bg-slate-100 text-slate-400' : 'text-slate-700 font-medium'}">${!st.teacher.days.includes(d) ? '—' : toBn(cnt)}</td>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="border border-slate-200 px-3 py-2">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${theme.badge}">${st.teacher.acronym}</span>
+                <span class="text-xs font-bold text-slate-800">${st.teacher.name}</span>
+              </div>
+              <div class="text-[10px] ${theme.text} mt-0.5">${st.group ? st.group.name : ''}</div>
+            </td>
+            <td class="border border-slate-200 px-3 py-2">
+              <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1">
+                <span>${toBn(st.actual)} / ${toBn(maxW)}</span>
+                <span class="text-[10px] text-slate-500">${toBn(pct)}%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div class="h-full ${theme.dot}" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            ${dayCells}
+            <td class="border border-slate-200 text-center text-xs font-semibold px-2 py-2 text-emerald-700">${toBn(st.maxStreak)} / ${toBn(st.consecLimit)}</td>
+            <td class="border border-slate-200 text-center px-2 py-2">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800">রক্ষিত</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${groupCards}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 text-xs">
+                  <th class="border border-slate-200 px-3 py-2">শিক্ষক (Acronym)</th>
+                  <th class="border border-slate-200 px-3 py-2 min-w-[110px]">সাপ্তাহিক বণ্টন</th>
+                  ${DAYS.map(d => `<th class="border border-slate-200 px-2 py-2 text-center">${d.short}</th>`).join('')}
+                  <th class="border border-slate-200 px-2 py-2 text-center">টানা / সীমা</th>
+                  <th class="border border-slate-200 px-2 py-2 text-center">চাহিদা</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // PRINT SYSTEM (DIRECT POPUP / FALLBACK + STANDALONE PRINTABLE HTML DOWNLOAD)
+    // =========================================================================
+    function getTabDisplayName(tab) {
+      if (tab === 'daily') return 'দৈনিক রুটিন';
+      if (tab === 'class') return 'শ্রেণিভিত্তিক রুটিন';
+      if (tab === 'teacher') return 'শিক্ষকভিত্তিক রুটিন';
+      return 'বণ্টন ও সাম্য রিপোর্ট';
+    }
+
+    function renderRoutineHeaderBanner() {
+      const nameInput = document.getElementById('headerSchoolNameInput');
+      const sessInput = document.getElementById('headerSessionInput');
+      if (nameInput && nameInput.value !== (state.schoolName || '')) nameInput.value = state.schoolName || '';
+      if (sessInput && sessInput.value !== (state.session || '')) sessInput.value = state.session || '';
+
+      const banner = document.getElementById('routineHeaderBanner');
+      if (!banner) return;
+      const school = (state.schoolName || '').trim();
+      const sess = (state.session || '').trim();
+      if (!school && !sess) {
+        banner.classList.add('hidden');
+        banner.innerHTML = '';
+        return;
+      }
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <h2 class="text-base sm:text-lg font-bold text-slate-900">${school || 'স্কুল সাপ্তাহিক রুটিন'}</h2>
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-0.5 text-xs text-slate-600">
+          ${sess ? `<span class="font-semibold text-blue-800 bg-blue-50 border border-blue-200 px-2 py-0.5 rounded-full">শিক্ষাবর্ষ / সেশন: ${sess}</span>` : ''}
+          <span>${getTabDisplayName(state.activeTab)}</span>
+        </div>
+      `;
+    }
+
+    function buildStandalonePrintableDocument() {
+      const schoolTitle = (state.schoolName || '').trim() || 'স্কুল সাপ্তাহিক রুটিন';
+      const sessionText = (state.session || '').trim();
+      const subtitle = getTabDisplayName(state.activeTab);
+      const bodyHtml = document.getElementById('routineViewContent').innerHTML;
+
+      return `<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <title>${schoolTitle}${sessionText ? ` (${sessionText})` : ''} — ${subtitle}</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"><\/script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Noto Sans Bengali', 'Inter', sans-serif; background: #ffffff; color: #0f172a; padding: 16px; }
+    @page { size: A4 landscape; margin: 10mm; }
+    @media print {
+      .no-print { display: none !important; }
+      body { padding: 0 !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .print-block { page-break-inside: avoid; break-inside: avoid; margin-bottom: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print mb-4 pb-3 border-b border-slate-200 flex items-center justify-between">
+    <span class="text-sm text-slate-600 font-medium">প্রিন্ট বা PDF হিসেবে সংরক্ষণ করতে ডানদিকের বাটনে ক্লিক করুন।</span>
+    <button onclick="window.print()" class="px-4 py-2 rounded-lg bg-blue-700 text-white text-xs font-semibold hover:bg-blue-800 cursor-pointer">প্রিন্ট / PDF সেভ করুন</button>
+  </div>
+  <div class="text-center mb-5 pb-3 border-b-2 border-slate-800">
+    <h1 class="text-xl font-bold text-slate-900">${schoolTitle}</h1>
+    ${sessionText ? `<p class="text-sm font-semibold text-blue-900 mt-0.5">শিক্ষাবর্ষ / সেশন: ${sessionText}</p>` : ''}
+    <p class="text-xs text-slate-600 mt-1">${subtitle} · মোট ক্লাস: ${toBn(state.lastResult.alloc.totalRequired)} · সর্বোচ্চ টানা সীমা: ${toBn(state.globalMaxConsecutive)}</p>
+  </div>
+  <div>${bodyHtml}</div>
+</body>
+</html>`;
+    }
+
+    function openPrintModal() {
+      if (!state.lastResult || !state.lastResult.feasible) {
+        showToast('রুটিন Feasible হলে তবেই প্রিন্ট করা যাবে।');
+        return;
+      }
+      document.getElementById('printSchoolNameInput').value = state.schoolName || '';
+      document.getElementById('printSessionInput').value = state.session || '';
+      document.getElementById('printCurrentViewLabel').textContent = getTabDisplayName(state.activeTab);
+      const modal = document.getElementById('printModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closePrintModal() {
+      const modal = document.getElementById('printModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btnTriggerDirectPrint').addEventListener('click', () => {
+      state.schoolName = document.getElementById('printSchoolNameInput').value.trim();
+      state.session = document.getElementById('printSessionInput').value.trim();
+      renderRoutineHeaderBanner();
+      saveToStorage();
+      const htmlDoc = buildStandalonePrintableDocument();
+      closePrintModal();
+
+      // Try clean print popup first; if blocked in embedded preview, fallback to window.print()
+      let printedViaPopup = false;
+      try {
+        const w = window.open('', '_blank', 'width=1100,height=750');
+        if (w && w.document) {
+          w.document.open();
+          w.document.write(htmlDoc);
+          w.document.close();
+          w.focus();
+          setTimeout(() => { try { w.print(); } catch (e) {} }, 450);
+          printedViaPopup = true;
+        }
+      } catch (e) { /* fallback */ }
+
+      if (!printedViaPopup) {
+        setTimeout(() => {
+          try {
+            window.print();
+          } catch (e) {
+            showToast('প্রিভিউতে সরাসরি প্রিন্ট বন্ধ আছে—প্রিন্টযোগ্য HTML ডাউনলোড ব্যবহার করুন।');
+          }
+        }, 120);
+      }
+    });
+
+    document.getElementById('btnDownloadPrintHtml').addEventListener('click', () => {
+      state.schoolName = document.getElementById('printSchoolNameInput').value.trim();
+      state.session = document.getElementById('printSessionInput').value.trim();
+      renderRoutineHeaderBanner();
+      saveToStorage();
+      const htmlDoc = buildStandalonePrintableDocument();
+      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `school_routine_${state.activeTab}.html`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closePrintModal();
+      showToast('প্রিন্টযোগ্য HTML ফাইল ডাউনলোড হয়েছে—ফাইলটি খুলে প্রিন্ট/PDF করুন।');
+    });
+
+    document.getElementById('btnClosePrintModal').addEventListener('click', closePrintModal);
+
+    // =========================================================================
+    // MODALS: GROUP & TEACHER PREFERENCES
+    // =========================================================================
+    let modalGroupDays = [0, 1, 2, 3, 4, 5];
+    let modalGroupColor = 'indigo';
+
+    function openGroupModal(editGroupId = null) {
+      const modal = document.getElementById('groupModal');
+      const title = document.getElementById('groupModalTitle');
+      document.getElementById('groupEditId').value = editGroupId || '';
+
+      if (editGroupId) {
+        const g = getGroupById(editGroupId);
+        title.textContent = 'শিক্ষক দল সম্পাদনা';
+        document.getElementById('groupNameInput').value = g.name;
+        document.getElementById('groupAcronymPrefixInput').value = g.acronymPrefix || 'T';
+        document.getElementById('groupCountInput').value = g.count;
+        document.getElementById('groupMaxWeeklyInput').value = g.maxWeekly;
+        document.getElementById('groupMaxDailyInput').value = g.maxDaily;
+        modalGroupDays = [...g.defaultDays];
+        modalGroupColor = g.color;
+      } else {
+        title.textContent = 'নতুন শিক্ষক দল যোগ করুন';
+        document.getElementById('groupNameInput').value = '';
+        document.getElementById('groupAcronymPrefixInput').value = 'PT';
+        document.getElementById('groupCountInput').value = 2;
+        document.getElementById('groupMaxWeeklyInput').value = 15;
+        document.getElementById('groupMaxDailyInput').value = 5;
+        modalGroupDays = [0, 1, 2, 3, 4, 5];
+        modalGroupColor = 'violet';
+      }
+
+      renderGroupModalPickers();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderGroupModalPickers() {
+      const daysEl = document.getElementById('groupDaysPicker');
+      daysEl.innerHTML = DAYS.map(d => {
+        const on = modalGroupDays.includes(d.id);
+        return `<button type="button" data-gday="${d.id}" class="py-1.5 text-xs font-semibold rounded-lg border transition ${on ? 'day-pill-on' : 'day-pill-off'}">${d.short}</button>`;
+      }).join('');
+      daysEl.querySelectorAll('[data-gday]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.gday);
+          if (modalGroupDays.includes(id)) {
+            if (modalGroupDays.length > 1) modalGroupDays = modalGroupDays.filter(x => x !== id);
+          } else {
+            modalGroupDays = [...modalGroupDays, id].sort((a, b) => a - b);
+          }
+          renderGroupModalPickers();
+        });
+      });
+
+      const colorsEl = document.getElementById('groupColorPicker');
+      colorsEl.innerHTML = Object.keys(COLOR_THEMES).map(c => `
+        <button type="button" data-gcolor="${c}" class="w-7 h-7 rounded-full ${COLOR_THEMES[c].dot} flex items-center justify-center transition ${modalGroupColor === c ? 'ring-2 ring-offset-2 ring-slate-800' : 'opacity-70 hover:opacity-100'}">
+          ${modalGroupColor === c ? '<span class="w-2 h-2 rounded-full bg-white"></span>' : ''}
+        </button>
+      `).join('');
+      colorsEl.querySelectorAll('[data-gcolor]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          modalGroupColor = btn.dataset.gcolor;
+          renderGroupModalPickers();
+        });
+      });
+    }
+
+    function closeGroupModal() {
+      const modal = document.getElementById('groupModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('groupForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const editId = document.getElementById('groupEditId').value;
+      const name = document.getElementById('groupNameInput').value.trim();
+      const acronymPrefix = (document.getElementById('groupAcronymPrefixInput').value.trim() || 'T').toUpperCase();
+      const count = Math.max(1, Number(document.getElementById('groupCountInput').value));
+      const maxWeekly = Math.max(1, Number(document.getElementById('groupMaxWeeklyInput').value));
+      const maxDaily = Math.max(1, Number(document.getElementById('groupMaxDailyInput').value));
+
+      if (editId) {
+        const g = getGroupById(editId);
+        g.name = name;
+        g.acronymPrefix = acronymPrefix;
+        g.maxWeekly = maxWeekly;
+        g.maxDaily = maxDaily;
+        g.defaultDays = [...modalGroupDays];
+        g.color = modalGroupColor;
+
+        const existing = state.teachers.filter(t => t.groupId === editId);
+        if (count > existing.length) {
+          for (let i = existing.length; i < count; i++) {
+            state.teachers.push({
+              id: `t_${editId}_${Date.now()}_${i}`,
+              groupId: editId,
+              acronym: `${acronymPrefix}${i + 1}`,
+              name: `${name} ${toBn(i + 1)}`,
+              subject: '',
+              days: [...modalGroupDays],
+              maxDaily,
+              maxConsecutive: 0,
+              noFirst: false,
+              noLast: false,
+              allowedClasses: [],
+              classSubjects: [],
+              blockedSlots: []
+            });
+          }
+        } else if (count < existing.length) {
+          const keepIds = new Set(existing.slice(0, count).map(t => t.id));
+          state.teachers = state.teachers.filter(t => t.groupId !== editId || keepIds.has(t.id));
+        }
+        g.count = count;
+        showToast('শিক্ষক দল আপডেট করা হয়েছে।');
+      } else {
+        const newId = `g_${Date.now()}`;
+        state.groups.push({
+          id: newId,
+          name,
+          acronymPrefix,
+          count,
+          maxWeekly,
+          maxDaily,
+          defaultDays: [...modalGroupDays],
+          color: modalGroupColor
+        });
+        for (let i = 0; i < count; i++) {
+          state.teachers.push({
+            id: `t_${newId}_${i + 1}`,
+            groupId: newId,
+            acronym: `${acronymPrefix}${i + 1}`,
+            name: `${name} ${toBn(i + 1)}`,
+            subject: '',
+            days: [...modalGroupDays],
+            maxDaily,
+            maxConsecutive: 0,
+            noFirst: false,
+            noLast: false,
+            allowedClasses: [],
+            classSubjects: [],
+            blockedSlots: []
+          });
+        }
+        showToast('নতুন শিক্ষক দল যোগ করা হয়েছে।');
+      }
+      closeGroupModal();
+      renderAll();
+    });
+
+    // Teacher Preference Modal
+    let modalTeacherDays = [];
+    let modalTeacherAllowedClasses = []; // empty = all classes
+    let modalTeacherClassSubjects = [];  // [{ className, subject, count }]
+    let modalTeacherBlocked = new Set();
+
+    function openTeacherModal(tid) {
+      const t = state.teachers.find(x => x.id === tid);
+      if (!t) return;
+      document.getElementById('teacherEditId').value = t.id;
+      document.getElementById('teacherAcronymInput').value = t.acronym || '';
+      document.getElementById('teacherNameInput').value = t.name;
+      document.getElementById('teacherSubjectInput').value = t.subject || '';
+      document.getElementById('teacherMaxDailyInput').value = t.maxDaily;
+      document.getElementById('teacherMaxConsecInput').value = t.maxConsecutive || 0;
+      document.getElementById('teacherNoFirst').checked = !!t.noFirst;
+      document.getElementById('teacherNoLast').checked = !!t.noLast;
+      modalTeacherDays = [...t.days];
+      modalTeacherAllowedClasses = Array.isArray(t.allowedClasses) ? [...t.allowedClasses] : [];
+      modalTeacherClassSubjects = Array.isArray(t.classSubjects) ? t.classSubjects.map(cs => ({ ...cs })) : [];
+      modalTeacherBlocked = new Set(t.blockedSlots || []);
+
+      renderTeacherModalPickers();
+      const modal = document.getElementById('teacherModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderTeacherModalPickers() {
+      const clsEl = document.getElementById('teacherClassesPicker');
+      const allSelected = modalTeacherAllowedClasses.length === 0;
+      clsEl.innerHTML = `
+        <button type="button" data-tcls="ALL" class="px-2.5 py-1 text-xs font-semibold rounded-lg border transition ${allSelected ? 'day-pill-on' : 'day-pill-off'}">সব শ্রেণি</button>
+        ${state.classes.map(c => {
+          const on = !allSelected && modalTeacherAllowedClasses.includes(c.name);
+          return `<button type="button" data-tcls="${c.name}" class="px-2.5 py-1 text-xs font-semibold rounded-lg border transition ${on ? 'day-pill-on' : 'day-pill-off'}">শ্রেণি ${c.name}</button>`;
+        }).join('')}
+      `;
+      clsEl.querySelectorAll('[data-tcls]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.tcls;
+          if (val === 'ALL') {
+            modalTeacherAllowedClasses = [];
+          } else {
+            if (modalTeacherAllowedClasses.length === 0) {
+              modalTeacherAllowedClasses = [val];
+            } else if (modalTeacherAllowedClasses.includes(val)) {
+              modalTeacherAllowedClasses = modalTeacherAllowedClasses.filter(x => x !== val);
+            } else {
+              modalTeacherAllowedClasses = [...modalTeacherAllowedClasses, val];
+              if (modalTeacherAllowedClasses.length === state.classes.length) {
+                modalTeacherAllowedClasses = [];
+              }
+            }
+          }
+          renderTeacherModalPickers();
+        });
+      });
+
+      // Populate class dropdown and chips for class-wise subjects
+      const tcsSelect = document.getElementById('tcsClassSelect');
+      const eligibleClasses = modalTeacherAllowedClasses.length > 0
+        ? state.classes.filter(c => modalTeacherAllowedClasses.includes(c.name))
+        : state.classes;
+      tcsSelect.innerHTML = eligibleClasses.map(c => `<option value="${c.name}">শ্রেণি ${c.name}</option>`).join('');
+
+      const tcsList = document.getElementById('teacherClassSubjectsList');
+      if (modalTeacherClassSubjects.length === 0) {
+        tcsList.innerHTML = `<span class="text-[11px] text-slate-400">কোনো নির্দিষ্ট শ্রেণি-বিষয় যোগ করা হয়নি (সর্বত্র মূল বিষয় দেখাবে)।</span>`;
+      } else {
+        tcsList.innerHTML = modalTeacherClassSubjects.map((cs, idx) => `
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-blue-200 text-[11px] font-medium text-slate-700">
+            <strong class="text-blue-700">${cs.className}:</strong> ${cs.subject}${cs.count > 0 ? ` (${toBn(cs.count)}টি)` : ''}
+            <button type="button" data-del-tcs="${idx}" class="text-slate-400 hover:text-rose-600 ml-0.5">×</button>
+          </span>
+        `).join('');
+        tcsList.querySelectorAll('[data-del-tcs]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            modalTeacherClassSubjects.splice(Number(btn.dataset.delTcs), 1);
+            renderTeacherModalPickers();
+          });
+        });
+      }
+
+      const daysEl = document.getElementById('teacherDaysPicker');
+      daysEl.innerHTML = DAYS.map(d => {
+        const on = modalTeacherDays.includes(d.id);
+        return `<button type="button" data-tday="${d.id}" class="py-1.5 text-xs font-semibold rounded-lg border transition ${on ? 'day-pill-on' : 'day-pill-off'}">${d.short}</button>`;
+      }).join('');
+      daysEl.querySelectorAll('[data-tday]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.tday);
+          if (modalTeacherDays.includes(id)) {
+            modalTeacherDays = modalTeacherDays.filter(x => x !== id);
+          } else {
+            modalTeacherDays = [...modalTeacherDays, id].sort((a, b) => a - b);
+          }
+          renderTeacherModalPickers();
+        });
+      });
+
+      const maxDayPeriods = getSchoolMaxDayPeriods(state.classes);
+      const maxP = Math.max(...maxDayPeriods, 1);
+      const gridEl = document.getElementById('teacherBlockedGrid');
+      let html = `<table class="w-full border-collapse text-center text-[11px]"><thead><tr><th class="p-1 text-left text-slate-500">দিন</th>`;
+      for (let p = 0; p < maxP; p++) html += `<th class="p-1 text-slate-600">${toBnOrd(p + 1)}</th>`;
+      html += `</tr></thead><tbody>`;
+      for (let d = 0; d < 6; d++) {
+        const attending = modalTeacherDays.includes(d);
+        html += `<tr><td class="p-1 text-left font-semibold text-slate-700">${DAYS[d].short}</td>`;
+        for (let p = 0; p < maxP; p++) {
+          if (p >= maxDayPeriods[d] || !attending) {
+            html += `<td class="p-1"><span class="block py-1 rounded bg-slate-100 text-slate-300">—</span></td>`;
+          } else {
+            const key = `${d}-${p}`;
+            const isBlk = modalTeacherBlocked.has(key);
+            html += `<td class="p-1"><button type="button" data-tslot="${key}" class="w-full py-1 rounded border text-[10px] font-semibold transition ${isBlk ? 'slot-blocked' : 'slot-open'}">${isBlk ? 'বাদ' : 'খোলা'}</button></td>`;
+          }
+        }
+        html += `</tr>`;
+      }
+      html += `</tbody></table>`;
+      gridEl.innerHTML = html;
+
+      gridEl.querySelectorAll('[data-tslot]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.tslot;
+          if (modalTeacherBlocked.has(key)) modalTeacherBlocked.delete(key);
+          else modalTeacherBlocked.add(key);
+          renderTeacherModalPickers();
+        });
+      });
+    }
+
+    function closeTeacherModal() {
+      const modal = document.getElementById('teacherModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('teacherForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const tid = document.getElementById('teacherEditId').value;
+      const t = state.teachers.find(x => x.id === tid);
+      if (!t) return;
+      const ac = document.getElementById('teacherAcronymInput').value.trim();
+      t.acronym = ac || t.acronym;
+      t.name = document.getElementById('teacherNameInput').value.trim() || t.name;
+      t.subject = document.getElementById('teacherSubjectInput').value.trim();
+      t.maxDaily = Math.max(1, Number(document.getElementById('teacherMaxDailyInput').value));
+      t.maxConsecutive = Math.max(0, Number(document.getElementById('teacherMaxConsecInput').value) || 0);
+      t.noFirst = document.getElementById('teacherNoFirst').checked;
+      t.noLast = document.getElementById('teacherNoLast').checked;
+      t.days = [...modalTeacherDays];
+      t.allowedClasses = [...modalTeacherAllowedClasses];
+      t.classSubjects = modalTeacherClassSubjects.map(cs => ({ ...cs }));
+      t.blockedSlots = Array.from(modalTeacherBlocked);
+      closeTeacherModal();
+      renderAll();
+      showToast(`${t.acronym} (${t.name})-এর তথ্য সংরক্ষণ ও যাচাই করা হয়েছে।`);
+    });
+
+    document.getElementById('btnAddClassSubject').addEventListener('click', () => {
+      const clsName = document.getElementById('tcsClassSelect').value;
+      const subInput = document.getElementById('tcsSubjectInput');
+      const cntInput = document.getElementById('tcsCountInput');
+      const subj = subInput.value.trim();
+      const cnt = Math.max(0, parseInt(cntInput.value, 10) || 0);
+      if (!clsName || !subj) {
+        showToast('শ্রেণি ও বিষয়ের নাম লিখুন।');
+        return;
+      }
+      modalTeacherClassSubjects.push({ className: clsName, subject: subj, count: cnt });
+      subInput.value = '';
+      cntInput.value = '';
+      renderTeacherModalPickers();
+    });
+
+    document.getElementById('btnResetTeacherPref').addEventListener('click', () => {
+      const tid = document.getElementById('teacherEditId').value;
+      const t = state.teachers.find(x => x.id === tid);
+      if (!t) return;
+      const g = getGroupById(t.groupId);
+      modalTeacherDays = g ? [...g.defaultDays] : [0, 1, 2, 3, 4, 5];
+      modalTeacherAllowedClasses = [];
+      modalTeacherClassSubjects = [];
+      modalTeacherBlocked = new Set();
+      document.getElementById('teacherMaxDailyInput').value = g ? g.maxDaily : 6;
+      document.getElementById('teacherMaxConsecInput').value = 0;
+      document.getElementById('teacherNoFirst').checked = false;
+      document.getElementById('teacherNoLast').checked = false;
+      renderTeacherModalPickers();
+    });
+
+    // =========================================================================
+    // CSV EXPORT & EVENT LISTENERS
+    // =========================================================================
+    // =========================================================================
+    // INPUT DATA CSV SAVE & UPLOAD (LOSSLESS ROUND-TRIP)
+    // =========================================================================
+    function csvEscape(val) {
+      const str = String(val === undefined || val === null ? '' : val);
+      if (/[",\r\n]/.test(str)) {
+        return '"' + str.replace(/"/g, '""') + '"';
+      }
+      return str;
+    }
+
+    function parseCsvText(text) {
+      const clean = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (i + 1 < clean.length && clean[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ',') {
+            row.push(field);
+            field = '';
+          } else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && i + 1 < clean.length && clean[i + 1] === '\n') i++;
+            row.push(field);
+            if (row.some(c => c.trim() !== '')) rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += ch;
+          }
+        }
+      }
+      row.push(field);
+      if (row.some(c => c.trim() !== '')) rows.push(row);
+      return rows;
+    }
+
+    function saveInputDataCsv() {
+      const lines = [];
+      lines.push(['RECORD_TYPE','ID_OR_KEY','NAME','COL3','COL4','COL5','COL6','COL7','COL8','COL9','COL10','COL11','COL12','COL13'].join(','));
+      lines.push(['META', 'SCHOOL_NAME', state.schoolName || ''].map(csvEscape).join(','));
+      lines.push(['META', 'SESSION', state.session || ''].map(csvEscape).join(','));
+      lines.push(['META', 'GLOBAL_MAX_CONSECUTIVE', state.globalMaxConsecutive].map(csvEscape).join(','));
+      lines.push(['META', 'DEFAULT_DAY_PERIODS', state.dayPeriods.join(';')].map(csvEscape).join(','));
+
+      for (const cls of state.classes) {
+        lines.push(['CLASS', '', cls.name, ...cls.periods].map(csvEscape).join(','));
+      }
+
+      for (const g of state.groups) {
+        lines.push([
+          'GROUP', g.id, g.name, g.acronymPrefix || 'T', g.count, g.maxWeekly, g.maxDaily,
+          (g.defaultDays || []).join(';'), g.color || 'indigo'
+        ].map(csvEscape).join(','));
+      }
+
+      for (const t of state.teachers) {
+        const csStr = (t.classSubjects || [])
+          .map(cs => `${cs.className}:${cs.subject}:${cs.count || 0}`)
+          .join('|');
+        lines.push([
+          'TEACHER', t.id, t.name, t.groupId, t.acronym || '', t.subject || '',
+          (t.days || []).join(';'), t.maxDaily, t.maxConsecutive || 0,
+          t.noFirst ? '1' : '0', t.noLast ? '1' : '0',
+          (t.allowedClasses || []).join(';'),
+          csStr,
+          (t.blockedSlots || []).join(';')
+        ].map(csvEscape).join(','));
+      }
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'school_routine_input_data.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ইনপুট ডেটা CSV ফাইলে সংরক্ষণ হয়েছে!');
+    }
+
+    function importInputDataCsv(csvText) {
+      const rows = parseCsvText(csvText);
+      if (rows.length < 2) {
+        showToast('CSV ফাইলটি খালি বা সঠিক ফরম্যাটে নেই।');
+        return;
+      }
+
+      let newSchoolName = state.schoolName;
+      let newSession = state.session;
+      let newGlobalConsec = state.globalMaxConsecutive;
+      let newDayPeriods = [...state.dayPeriods];
+      const newClasses = [];
+      const newGroups = [];
+      const newTeachers = [];
+
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
+        const type = (r[0] || '').trim().toUpperCase();
+        if (type === 'RECORD_TYPE' || !type) continue;
+
+        if (type === 'META') {
+          const key = (r[1] || '').trim().toUpperCase();
+          const val = (r[2] || '').trim();
+          if (key === 'SCHOOL_NAME') newSchoolName = val;
+          else if (key === 'SESSION') newSession = val;
+          else if (key === 'GLOBAL_MAX_CONSECUTIVE') newGlobalConsec = Math.max(1, parseInt(val, 10) || 3);
+          else if (key === 'DEFAULT_DAY_PERIODS') {
+            const parts = val.split(';').map(x => Math.max(0, parseInt(x, 10) || 0));
+            if (parts.length === 6) newDayPeriods = parts;
+          }
+        } else if (type === 'CLASS') {
+          const name = (r[2] || '').trim();
+          if (!name) continue;
+          const periods = [0, 1, 2, 3, 4, 5].map(idx => Math.max(0, Math.min(10, parseInt(r[3 + idx], 10) || 0)));
+          newClasses.push({ name, periods });
+        } else if (type === 'GROUP') {
+          const id = (r[1] || `g_${i}`).trim();
+          const name = (r[2] || 'শিক্ষক দল').trim();
+          const acronymPrefix = (r[3] || 'T').trim();
+          const count = Math.max(1, parseInt(r[4], 10) || 1);
+          const maxWeekly = Math.max(1, parseInt(r[5], 10) || 20);
+          const maxDaily = Math.max(1, parseInt(r[6], 10) || 5);
+          const defaultDays = (r[7] || '0;1;2;3;4;5').split(';').filter(x => x !== '').map(Number).filter(n => n >= 0 && n <= 5);
+          const color = COLOR_THEMES[(r[8] || '').trim()] ? (r[8] || '').trim() : 'indigo';
+          newGroups.push({
+            id, name, acronymPrefix, count, maxWeekly, maxDaily,
+            defaultDays: defaultDays.length > 0 ? defaultDays : [0, 1, 2, 3, 4, 5],
+            color
+          });
+        } else if (type === 'TEACHER') {
+          const id = (r[1] || `t_${i}`).trim();
+          const name = (r[2] || '').trim();
+          const groupId = (r[3] || '').trim();
+          const acronym = (r[4] || name || `T${i}`).trim();
+          const subject = (r[5] || '').trim();
+          const days = (r[6] || '0;1;2;3;4;5').split(';').filter(x => x !== '').map(Number).filter(n => n >= 0 && n <= 5);
+          const maxDaily = Math.max(1, parseInt(r[7], 10) || 5);
+          const maxConsecutive = Math.max(0, parseInt(r[8], 10) || 0);
+          const noFirst = (r[9] || '').trim() === '1';
+          const noLast = (r[10] || '').trim() === '1';
+          const allowedClasses = (r[11] || '').split(';').map(x => x.trim()).filter(Boolean);
+          const classSubjects = (r[12] || '').split('|').map(item => item.trim()).filter(Boolean).map(item => {
+            const parts = item.split(':');
+            return {
+              className: (parts[0] || '').trim(),
+              subject: (parts[1] || '').trim(),
+              count: Math.max(0, parseInt(parts[2], 10) || 0)
+            };
+          }).filter(cs => cs.className && cs.subject);
+          const blockedSlots = (r[13] || '').split(';').map(x => x.trim()).filter(Boolean);
+          newTeachers.push({
+            id, groupId, acronym, name: name || acronym, subject,
+            days, maxDaily, maxConsecutive, noFirst, noLast,
+            allowedClasses, classSubjects, blockedSlots
+          });
+        }
+      }
+
+      if (newClasses.length === 0 || newGroups.length === 0 || newTeachers.length === 0) {
+        showToast('CSV ফাইলে শ্রেণি, শিক্ষক দল বা শিক্ষকের সঠিক তথ্য পাওয়া যায়নি।');
+        return;
+      }
+
+      // Sync group counts with loaded teachers
+      newGroups.forEach(g => {
+        const cnt = newTeachers.filter(t => t.groupId === g.id).length;
+        if (cnt > 0) g.count = cnt;
+      });
+
+      state.schoolName = newSchoolName;
+      state.session = newSession;
+      state.globalMaxConsecutive = newGlobalConsec;
+      state.dayPeriods = newDayPeriods;
+      state.classes = newClasses;
+      state.groups = newGroups;
+      state.teachers = newTeachers;
+      state.selectedClassFilter = 'ALL';
+      state.selectedDayFilter = 'ALL';
+      state.selectedTeacherFilter = 'ALL';
+      renderAll(false);
+      showToast(`CSV থেকে ${toBn(newClasses.length)}টি শ্রেণি ও ${toBn(newTeachers.length)} জন শিক্ষকের ডেটা লোড হয়েছে!`);
+    }
+
+    function exportCsv() {
+      const res = state.lastResult;
+      if (!res || !res.feasible) {
+        showToast('রুটিন Feasible হলে তবেই CSV ডাউনলোড করা যাবে।');
+        return;
+      }
+      const maxP = Math.max(...res.alloc.maxDayPeriods, 1);
+      const lines = [];
+      const header = ['Class', 'Day', ...Array.from({ length: maxP }, (_, p) => `Period ${p + 1}`)];
+      lines.push(header.join(','));
+
+      state.classes.forEach((cls, ci) => {
+        for (let d = 0; d < 6; d++) {
+          const row = [`"Class ${cls.name}"`, `"${DAYS[d].full}"`];
+          const pCount = cls.periods[d] || 0;
+          for (let p = 0; p < maxP; p++) {
+            if (p >= pCount) {
+              row.push('""');
+            } else {
+              const tid = res.schedule[d][p][ci];
+              const t = res.effectiveTeachers.find(x => x.id === tid);
+              const subj = res.subjectSchedule ? res.subjectSchedule[d][p][ci] : (t.subject || '');
+              row.push(state.acronymOnly
+                ? `"${t.acronym}${subj ? ` (${subj})` : ''}"`
+                : `"${t.acronym} - ${t.name}${subj ? ` (${subj})` : ''}"`
+              );
+            }
+          }
+          lines.push(row.join(','));
+        }
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'school_routine.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV ফাইল ডাউনলোড হয়েছে।');
+    }
+
+    // Bind Static Event Listeners
+    document.getElementById('btnConsecDec').addEventListener('click', () => {
+      if (state.globalMaxConsecutive > 1) {
+        state.globalMaxConsecutive--;
+        renderAll();
+      }
+    });
+    document.getElementById('btnConsecInc').addEventListener('click', () => {
+      if (state.globalMaxConsecutive < 10) {
+        state.globalMaxConsecutive++;
+        renderAll();
+      }
+    });
+
+    document.getElementById('btnAddClass').addEventListener('click', () => {
+      const input = document.getElementById('inputNewClass');
+      const val = input.value.trim();
+      if (!val) return;
+      if (state.classes.some(c => c.name === val)) {
+        showToast('এই শ্রেণিটি ইতিমধ্যেই তালিকায় আছে।');
+        return;
+      }
+      state.classes.push({ name: val, periods: [...state.dayPeriods] });
+      input.value = '';
+      renderAll();
+    });
+
+    document.getElementById('inputNewClass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        document.getElementById('btnAddClass').click();
+      }
+    });
+
+    document.getElementById('headerSchoolNameInput').addEventListener('input', e => {
+      state.schoolName = e.target.value;
+      renderRoutineHeaderBanner();
+      saveToStorage();
+    });
+    document.getElementById('headerSessionInput').addEventListener('input', e => {
+      state.session = e.target.value;
+      renderRoutineHeaderBanner();
+      saveToStorage();
+    });
+
+    document.getElementById('toggleAcronymOnly').addEventListener('change', e => {
+      state.acronymOnly = e.target.checked;
+      saveToStorage();
+      renderRoutineOutput(state.lastResult);
+    });
+
+    document.getElementById('btnOpenAddGroup').addEventListener('click', () => openGroupModal(null));
+    document.getElementById('btnCloseGroupModal').addEventListener('click', closeGroupModal);
+    document.getElementById('btnCancelGroupModal').addEventListener('click', closeGroupModal);
+    document.getElementById('btnCloseTeacherModal').addEventListener('click', closeTeacherModal);
+    document.getElementById('btnCancelTeacherModal').addEventListener('click', closeTeacherModal);
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      renderAll(false);
+      if (state.lastResult && state.lastResult.feasible) {
+        showToast('রুটিন সফলভাবে তৈরি ও যাচাই হয়েছে!');
+      } else {
+        showToast('শর্তাবলী অনুযায়ী রুটিনটি Feasible নয়।');
+      }
+    });
+
+    document.getElementById('btnLoadSample').addEventListener('click', () => {
+      const sample = createDefaultSampleState();
+      state.classes = sample.classes;
+      state.dayPeriods = sample.dayPeriods;
+      state.globalMaxConsecutive = sample.globalMaxConsecutive;
+      state.schoolName = sample.schoolName;
+      state.session = sample.session;
+      state.groups = sample.groups;
+      state.teachers = sample.teachers;
+      state.selectedClassFilter = 'ALL';
+      state.selectedDayFilter = 'ALL';
+      state.selectedTeacherFilter = 'ALL';
+      renderAll(false);
+      showToast('ABC HIGH SCHOOL-এর নমুনা ডেটা লোড করা হয়েছে।');
+    });
+
+    document.getElementById('btnLoadInfeasibleDemo').addEventListener('click', () => {
+      const demo = createInfeasibleDemoState();
+      state.classes = demo.classes;
+      state.dayPeriods = demo.dayPeriods;
+      state.globalMaxConsecutive = demo.globalMaxConsecutive;
+      state.groups = demo.groups;
+      state.teachers = demo.teachers;
+      renderAll(false);
+      showToast('অসম্ভব (Infeasible) শর্তের নমুনা লোড করা হয়েছে।');
+    });
+
+    document.getElementById('btnSaveDataCsv').addEventListener('click', saveInputDataCsv);
+    document.getElementById('btnUploadDataCsv').addEventListener('click', () => {
+      const inp = document.getElementById('inputUploadDataCsv');
+      inp.value = '';
+      inp.click();
+    });
+    document.getElementById('inputUploadDataCsv').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        importInputDataCsv(String(ev.target.result || ''));
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+    document.getElementById('btnExportCsv').addEventListener('click', exportCsv);
+    document.getElementById('btnPrint').addEventListener('click', openPrintModal);
+
+    document.querySelectorAll('.view-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        renderRoutineOutput(state.lastResult);
+      });
+    });
+
+    // Initialize Application
+    (function init() {
+      if (!loadFromStorage()) {
+        const sample = createDefaultSampleState();
+        state.classes = sample.classes;
+        state.dayPeriods = sample.dayPeriods;
+        state.globalMaxConsecutive = sample.globalMaxConsecutive;
+        state.schoolName = sample.schoolName;
+        state.session = sample.session;
+        state.groups = sample.groups;
+        state.teachers = sample.teachers;
+      }
+      renderAll(false);
+    })();
+  </script>
+</body>
+</html>
