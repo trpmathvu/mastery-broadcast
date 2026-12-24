@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders &amp; Circulars Portal</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --border: #e2e8f0;
+    }
+
+    body {
+      font-family: 'Noto Sans Bengali', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .order-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .order-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.08);
+      border-color: #cbd5e1;
+    }
+
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+    }
+
+    .code-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      tab-size: 2;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-enter {
+      animation: fadeSlideUp 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+
+  <!-- Main Container (Responsive for Google Sites Embeds) -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- Header Bar -->
+    <header class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 sm:p-5 mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-blue-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 id="portalTitle" class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                Orders &amp; Circulars Portal
+              </h1>
+              <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                <span id="syncBadgeText">Live</span>
+              </span>
+            </div>
+            <p id="portalSubtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              বিভাগ ও বিষয় অনুযায়ী সরকারি অর্ডার ও বিজ্ঞপ্তি খুঁজুন এবং খুলুন
+            </p>
+          </div>
+        </div>
+
+        <!-- Top Actions -->
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="langToggleBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+            </svg>
+            <span id="langToggleText">English</span>
+          </button>
+
+          <button type="button" id="refreshBtn" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 transition" title="Refresh">
+            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span id="refreshBtnText">রিফ্রেশ</span>
+          </button>
+
+          <button type="button" id="adminBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span id="adminBtnText">অ্যাডমিন প্যানেল</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Active Banner (Visible only when Admin is logged in) -->
+      <div id="adminBar" class="hidden mt-4 pt-3.5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-blue-50/70 -mx-4 sm:-mx-5 px-4 sm:px-5 -mb-4 sm:-mb-5 pb-3.5 rounded-b-2xl">
+        <div class="flex items-center gap-2 text-xs font-semibold text-blue-900">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="adminStatusLabel">অ্যাডমিন মোড চালু আছে — আপনি অর্ডার যোগ, এডিট ও ডিলিট করতে পারবেন</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="openUploadBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span id="openUploadBtnText">নতুন অর্ডার আপলোড</span>
+          </button>
+          <button type="button" id="openSetupBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span id="openSetupBtnText">সেটআপ ও কনফিগারেশন</span>
+          </button>
+          <button type="button" id="logoutAdminBtn" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            <span id="logoutAdminBtnText">লগআউট</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Stats Summary Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+        <div id="statTotalLabel" class="text-xs font-medium text-slate-500">মোট অর্ডার</div>
+        <div id="statTotal" class="text-2xl font-bold text-slate-900 mt-0.5">0</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+        <div id="statSectionsLabel" class="text-xs font-medium text-slate-500">মোট বিভাগ (Section)</div>
+        <div id="statSections" class="text-2xl font-bold text-blue-700 mt-0.5">0</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+        <div id="statTopicsLabel" class="text-xs font-medium text-slate-500">মোট বিষয় (Topic)</div>
+        <div id="statTopics" class="text-2xl font-bold text-emerald-700 mt-0.5">0</div>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-3.5 shadow-sm">
+        <div id="statFilteredLabel" class="text-xs font-medium text-slate-500">দেখানো হচ্ছে</div>
+        <div id="statFiltered" class="text-2xl font-bold text-slate-900 mt-0.5">0</div>
+      </div>
+    </section>
+
+    <!-- Search & Filter Toolbar -->
+    <section class="bg-white border border-slate-200 rounded-2xl shadow-sm p-4 mb-5 space-y-3.5">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Search Input -->
+        <div class="md:col-span-5 relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="অর্ডারের শিরোনাম, মেমো নং, বিভাগ বা বিষয় লিখুন..."
+            class="w-full pl-10 pr-9 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+          />
+          <button type="button" id="clearSearchBtn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1" aria-label="Clear search">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Section Filter -->
+        <div class="md:col-span-3">
+          <select id="sectionFilter" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+            <option value="ALL">সব বিভাগ (All Sections)</option>
+          </select>
+        </div>
+
+        <!-- Topic Filter -->
+        <div class="md:col-span-2">
+          <select id="topicFilter" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+            <option value="ALL">সব বিষয় (All Topics)</option>
+          </select>
+        </div>
+
+        <!-- Year Filter -->
+        <div class="md:col-span-2">
+          <select id="yearFilter" class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition">
+            <option value="ALL">সব সাল (All Years)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Grouping Mode Tabs & Sort -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Group view mode">
+          <span id="groupByLabel" class="text-xs font-semibold text-slate-500 mr-1">সাজানোর ধরন:</span>
+          <button type="button" data-mode="section" class="mode-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-700 text-white transition">
+            বিভাগ অনুযায়ী (Section-wise)
+          </button>
+          <button type="button" data-mode="topic" class="mode-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            বিষয় অনুযায়ী (Topic-wise)
+          </button>
+          <button type="button" data-mode="table" class="mode-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+            সম্পূর্ণ তালিকা (Table View)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <label for="sortSelect" id="sortLabel" class="text-xs font-semibold text-slate-500 whitespace-nowrap">ক্রম:</label>
+          <select id="sortSelect" class="px-2.5 py-1.5 text-xs font-medium bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="date_desc">নতুন আগে (Newest)</option>
+            <option value="date_asc">পুরনো আগে (Oldest)</option>
+            <option value="title_asc">শিরোনাম (A–Z)</option>
+          </select>
+          <button type="button" id="resetFiltersBtn" class="px-2.5 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 rounded-lg transition">
+            রিসেট
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Category Pills -->
+      <div id="quickPills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </section>
+
+    <!-- Orders Display Area -->
+    <main id="ordersContainer" class="space-y-5">
+      <!-- Populated dynamically -->
+    </main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center shadow-sm">
+      <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 id="emptyTitle" class="text-base font-bold text-slate-800">কোনো অর্ডার পাওয়া যায়নি</h3>
+      <p id="emptyDesc" class="text-sm text-slate-500 mt-1">অনুগ্রহ করে অন্য শব্দ দিয়ে খুঁজুন অথবা ফিল্টার রিসেট করুন।</p>
+      <button type="button" id="emptyResetBtn" class="mt-4 px-4 py-2 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition">
+        সব ফিল্টার মুছুন
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. Admin Login Modal (Server-side password verified via AdminConfig) -->
+  <div id="adminLoginModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="loginModalTitle" class="text-base font-bold text-slate-900">অ্যাডমিন লগইন</h2>
+        <button type="button" data-close-modal="adminLoginModal" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="loginModalHint" class="text-xs text-slate-500 mb-4">
+        অর্ডার আপলোড বা পরিবর্তন করতে আপনার গোপন অ্যাডমিন পাসওয়ার্ড দিন।
+      </p>
+      <form id="adminLoginForm" class="space-y-3">
+        <div>
+          <label for="adminPinInput" id="pinLabel" class="block text-xs font-semibold text-slate-700 mb-1">অ্যাডমিন পাসওয়ার্ড</label>
+          <input type="password" id="adminPinInput" required autocomplete="current-password" placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+        <div id="loginErrorMsg" class="hidden text-xs font-medium text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></div>
+        <div id="preConnectSetupBox" class="hidden pt-1">
+          <button type="button" id="openSetupFromLoginBtn" class="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition">
+            সেটআপ ও Web App URL কনফিগার করুন
+          </button>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" data-close-modal="adminLoginModal" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">বাতিল</button>
+          <button type="submit" id="loginSubmitBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white">লগইন করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Upload / Edit Order Modal -->
+  <div id="orderFormModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <h2 id="orderModalTitle" class="text-base font-bold text-slate-900">নতুন অর্ডার যুক্ত করুন</h2>
+        <button type="button" data-close-modal="orderFormModal" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="orderForm" class="p-5 space-y-3.5 overflow-y-auto">
+        <input type="hidden" id="editOrderId" value="" />
+
+        <div>
+          <label for="fTitle" class="block text-xs font-semibold text-slate-700 mb-1">অর্ডারের শিরোনাম (Order Title) *</label>
+          <input type="text" id="fTitle" required placeholder="যেমন: 7th Pay Commission Resolution, Government of West Bengal" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fMemoNo" class="block text-xs font-semibold text-slate-700 mb-1">মেমো / অর্ডার নম্বর (Memo No.) *</label>
+            <input type="text" id="fMemoNo" required placeholder="যেমন: 4079-F(P1)" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label for="fDate" class="block text-xs font-semibold text-slate-700 mb-1">তারিখ (Order Date) *</label>
+            <input type="date" id="fDate" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fSection" class="block text-xs font-semibold text-slate-700 mb-1">বিভাগ (Section) *</label>
+            <input type="text" id="fSection" list="sectionSuggestions" required placeholder="যেমন: Pay Commission / Leave Rules/Orders" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <datalist id="sectionSuggestions"></datalist>
+          </div>
+          <div>
+            <label for="fTopic" class="block text-xs font-semibold text-slate-700 mb-1">বিষয় (Topic) *</label>
+            <input type="text" id="fTopic" list="topicSuggestions" required placeholder="যেমন: 7th Pay Commission / Examination Leave" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <datalist id="topicSuggestions"></datalist>
+          </div>
+        </div>
+
+        <div>
+          <label for="fDriveLink" class="block text-xs font-semibold text-slate-700 mb-1">ফাইল লিংক (Shareable URL) *</label>
+          <input type="url" id="fDriveLink" required placeholder="https://drive.google.com/file/d/FILE_ID/view?usp=sharing" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <p class="text-[11px] text-slate-500 mt-1">
+            ফাইলটি <strong>"Anyone with the link (Viewer)"</strong> করে লিংকটি এখানে পেস্ট করুন।
+          </p>
+        </div>
+
+        <div>
+          <label for="fDescription" class="block text-xs font-semibold text-slate-700 mb-1">সংক্ষিপ্ত বিবরণ / নোট (Optional)</label>
+          <textarea id="fDescription" rows="2" placeholder="অর্ডারটি সম্পর্কে সংক্ষিপ্ত তথ্য..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" data-close-modal="orderFormModal" class="px-4 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">বাতিল</button>
+          <button type="submit" id="saveOrderBtn" class="px-5 py-2 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition">
+            সেভ করুন
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Delete Confirmation Modal -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-sm p-5">
+      <h2 class="text-base font-bold text-slate-900">অর্ডার ডিলিট করবেন?</h2>
+      <p id="deleteOrderSummary" class="text-xs text-slate-600 mt-2"></p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button type="button" data-close-modal="deleteModal" class="px-3.5 py-2 text-xs font-semibold rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50">না, থাক</button>
+        <button type="button" id="confirmDeleteBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-rose-600 hover:bg-rose-700 text-white">হ্যাঁ, ডিলিট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. File Preview Modal -->
+  <div id="previewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-4xl h-[86vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 bg-slate-50">
+        <div class="min-w-0 pr-3">
+          <h3 id="previewTitle" class="text-sm font-bold text-slate-900 truncate">File Preview</h3>
+          <p id="previewMeta" class="text-xs text-slate-500 truncate"></p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="previewExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition">
+            Open
+          </a>
+          <button type="button" data-close-modal="previewModal" class="text-slate-500 hover:text-slate-800 p-1">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="flex-1 bg-slate-100 relative">
+        <iframe id="previewFrame" src="about:blank" class="w-full h-full border-0" allow="autoplay"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. Backend Setup & Config Modal -->
+  <div id="setupModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-3xl my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">সার্ভার কানেকশন ও সেটআপ</h2>
+          <p class="text-xs text-slate-500">সার্ভার-সাইড পাসওয়ার্ড যাচাই ও লাইভ ডেটাবেস কনফিগারেশন</p>
+        </div>
+        <button type="button" data-close-modal="setupModal" class="text-slate-400 hover:text-slate-600 p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto text-xs sm:text-sm text-slate-700">
+        <!-- Live Web App URL Input -->
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 space-y-2.5">
+          <label for="scriptUrlInput" class="block text-xs font-bold text-blue-900">
+            Deployed Web App URL (এখানে পেস্ট করুন অথবা HTML কোডে CONFIG.APPS_SCRIPT_URL এ বসান):
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3 py-2 text-xs bg-white border border-blue-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            <button type="button" id="saveScriptUrlBtn" class="px-4 py-2 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white shrink-0">
+              কানেক্ট করুন
+            </button>
+          </div>
+          <p class="text-[11px] text-blue-800">
+            টিপস: সবার জন্য স্থায়ীভাবে যুক্ত করতে HTML ফাইলের ভেতরে <code class="bg-white px-1 py-0.5 rounded font-semibold">APPS_SCRIPT_URL</code>-এর জায়গায় URL-টি বসিয়ে সাইটে Embed করুন।
+          </p>
+        </div>
+
+        <!-- Step by Step Instructions -->
+        <div class="space-y-2">
+          <h3 class="font-bold text-slate-900 text-sm">সেটআপ করার ধাপসমূহ:</h3>
+          <ol class="list-decimal pl-5 space-y-1.5 text-xs text-slate-600 leading-relaxed">
+            <li>আপনার স্প্রেডশিটটি <strong>Private</strong> রাখুন (শুধুমাত্র আপনার নিজের অ্যাকাউন্টে অ্যাক্সেস থাকবে) এবং <strong>AdminConfig</strong> ট্যাবের <code>B2</code> ঘরে আপনার গোপন অ্যাডমিন পাসওয়ার্ড সেট করুন।</li>
+            <li>উপরের মেনু থেকে <strong>Extensions → Apps Script</strong> খুলুন এবং নিচের <strong>Code.gs</strong> কোডটি পেস্ট করে সেভ করুন।</li>
+            <li>উপরে ডানদিকে <strong>Deploy → New deployment</strong> ক্লিক করুন → Type: <strong>Web app</strong> → Execute as: <strong>Me</strong> → Who has access: <strong>Anyone</strong> → <strong>Deploy</strong>।</li>
+            <li>প্রাপ্ত <strong>Web App URL</strong>-টি কপি করে এই HTML ফাইলের <code>APPS_SCRIPT_URL</code>-এ বসিয়ে দিন এবং সাইটের <strong>Insert → Embed → Embed code</strong>-এ পেস্ট করুন।</li>
+            <li><em>নিরাপত্তা:</em> পাসওয়ার্ড HTML কোডে থাকে না এবং <code>doGet()</code> কখনোই <code>AdminConfig</code> ট্যাব রিড করে না; শুধুমাত্র সার্ভার-সাইডে <code>doPost()</code> পাসওয়ার্ড যাচাই করে।</li>
+          </ol>
+        </div>
+
+        <!-- Code.gs Block -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-bold text-slate-800">Apps Script Backend (Code.gs)</span>
+            <button type="button" id="copyCodeGsBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span>Code.gs কপি করুন</span>
+            </button>
+          </div>
+          <pre id="codeGsBlock" class="code-box bg-slate-900 text-slate-100 text-[11px] leading-relaxed p-4 rounded-xl overflow-x-auto max-h-72"></pre>
+        </div>
+
+        <!-- JSON Backup -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200">
+          <span class="text-xs text-slate-500">ডেটা ব্যাকআপ নিতে চাইলে:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="exportJsonBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">
+              JSON ডাউনলোড
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURATION — Embed করার আগে আপনার Deployed Web App URL এখানে দিন
+    // =========================================================================
+    const CONFIG = {
+      // আপনার Apps Script Web App URL এখানে বসালে এটি সরাসরি লাইভ কাজ করবে:
+      // যেমন: 'https://script.google.com/macros/s/AKfycbxxxxxxxxxxxxxxxx/exec'
+      APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycbwsogK0R2aq2NawPDevUkFL5lKYed4lkboRZUvI4tpeu07b-3GZPLPnxy6p87fYSa2lgQ/exec'
+    };
+
+    // =========================================================================
+    // FALLBACK SAMPLE DATA (Shown only before APPS_SCRIPT_URL is configured)
+    // =========================================================================
+    const SAMPLE_ORDERS = [
+      {
+        id: 'ORD-001',
+        memoNo: '25/7PC-1/2026',
+        orderDate: '2026-11-13',
+        title: 'Date Extension to Collect Suggestions/Memorandums',
+        section: 'Pay Commission',
+        topic: '7th Pay Commission',
+        driveLink: 'https://drive.google.com/file/d/1U8s8hOhaRd_ovmESybwL22vVcUzDdknV/view?usp=sharing',
+        description: ''
+      },
+      {
+        id: 'ORD-002',
+        memoNo: '4079-F(P1)',
+        orderDate: '2026-11-05',
+        title: '7th Pay Commission Resolution, Government of West Bengal',
+        section: 'Pay Commission',
+        topic: '7th Pay Commission',
+        driveLink: 'https://drive.google.com/file/d/1ob_LfWW7E3959PxGxKjb8ztzlCeQtcpO/view?usp=drivesdk',
+        description: ''
+      },
+      {
+        id: 'ORD-014',
+        memoNo: 'L/PR/346/2026',
+        orderDate: '2026-09-10',
+        title: 'Sanction of leave to the employees during Higher Secondary, Semester III Examination, 2026',
+        section: 'Leave Rules/Orders',
+        topic: 'Examination Leave',
+        driveLink: 'https://drive.google.com/file/d/1dBLeE8wIwIpbxLP9L8zAYO4IaZqnT87F/view?usp=share_link',
+        description: ''
+      },
+      {
+        id: 'ORD-025',
+        memoNo: 'D.S.(Aca)/888/1(9)/A/25/6',
+        orderDate: '2025-12-09',
+        title: 'Holiday list for all Secondary and Higher Secondary Institutions, 2026',
+        section: 'Holiday List',
+        topic: 'Annual Holiday List',
+        driveLink: 'https://drive.google.com/file/d/1HC6pGcooQUcPkllUtyxlIJ5ZipWwyN4t/view?usp=sharing',
+        description: ''
+      },
+      {
+        id: 'ORD-029',
+        memoNo: '1689/S',
+        orderDate: '2026-11-06',
+        title: 'Merging of New Setup Schools to Secondary/Higher Secondary Schools, Paschim Medinipur DI Order',
+        section: 'Academic Rules',
+        topic: 'School Merger & Admin',
+        driveLink: 'https://drive.google.com/file/d/12k6zAyzzTICKRgqEkbKE7U2hylC8gIyL/view?usp=drivesdk',
+        description: ''
+      },
+      {
+        id: 'ORD-049',
+        memoNo: '437-SE(P&B)/SL/5S-408/19',
+        orderDate: '2019-12-13',
+        title: 'ROPA 2019 for Teachers',
+        section: 'ROPA Rules',
+        topic: 'ROPA 2019',
+        driveLink: 'https://drive.google.com/file/d/18wleAE2GUyO6xCUzZ523y6uBv6Zqo49f/view?usp=drivesdk',
+        description: ''
+      }
+    ];
+
+    // =========================================================================
+    // APPS SCRIPT BACKEND (Reads ADMIN_PASSWORD securely from AdminConfig tab)
+    // =========================================================================
+    const CODE_GS_TEMPLATE = `// Secure Apps Script Backend (Code.gs)
+// Keep the spreadsheet PRIVATE; deploy Web App as "Execute as: Me", "Who has access: Anyone"
+const SHEET_NAME = 'Orders';
+const CONFIG_SHEET_NAME = 'AdminConfig';
+
+function setup() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  // 1. Orders sheet
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+  }
+  const headers = ['id', 'memoNo', 'orderDate', 'title', 'section', 'topic', 'driveLink', 'description', 'updatedAt'];
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e2e8f0');
+    sheet.setFrozenRows(1);
+  }
+
+  // 2. AdminConfig sheet (Server-side password storage)
+  let cfg = ss.getSheetByName(CONFIG_SHEET_NAME);
+  if (!cfg) {
+    cfg = ss.insertSheet(CONFIG_SHEET_NAME);
+    cfg.appendRow(['Key', 'Value', 'Note']);
+    cfg.appendRow(['ADMIN_PASSWORD', 'Admin@2026', 'Change this password anytime; keep spreadsheet private.']);
+    cfg.getRange(1, 1, 1, 3).setFontWeight('bold').setBackground('#e2e8f0');
+  }
+}
+
+function getServerAdminPassword(ss) {
+  const cfg = ss.getSheetByName(CONFIG_SHEET_NAME);
+  if (!cfg || cfg.getLastRow() < 2) return null;
+  const rows = cfg.getDataRange().getValues();
+  for (let i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]).trim() === 'ADMIN_PASSWORD') {
+      const val = String(rows[i][1] || '').trim();
+      return val || null;
+    }
+  }
+  return null;
+}
+
+// Public read-only endpoint: NEVER reads or returns AdminConfig
+function doGet(e) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet || sheet.getLastRow() <= 1) {
+      return jsonResponse({ status: 'ok', orders: [] });
+    }
+    const rows = sheet.getDataRange().getValues();
+    const headers = rows[0];
+    const orders = [];
+    for (let i = 1; i < rows.length; i++) {
+      const row = rows[i];
+      if (!row[0] && !row[3]) continue;
+      const obj = {};
+      headers.forEach((h, idx) => {
+        let val = row[idx];
+        if (h === 'orderDate' && val instanceof Date) {
+          val = Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');
+        }
+        obj[h] = val !== undefined && val !== null ? String(val) : '';
+      });
+      orders.push(obj);
+    }
+    return jsonResponse({ status: 'ok', orders: orders });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+// Protected admin write endpoint: verifies password against AdminConfig tab
+function doPost(e) {
+  try {
+    const payload = JSON.parse(e.postData.contents || '{}');
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const serverPassword = getServerAdminPassword(ss);
+
+    if (!serverPassword) {
+      return jsonResponse({ status: 'error', message: 'ADMIN_PASSWORD not configured in AdminConfig tab' });
+    }
+    if (String(payload.password || '') !== serverPassword) {
+      return jsonResponse({ status: 'error', message: 'Invalid admin password' });
+    }
+
+    let sheet = ss.getSheetByName(SHEET_NAME);
+    if (!sheet) {
+      setup();
+      sheet = ss.getSheetByName(SHEET_NAME);
+    }
+
+    const action = payload.action;
+    const now = new Date().toISOString();
+
+    if (action === 'verify') {
+      return jsonResponse({ status: 'ok', message: 'Verified' });
+    }
+
+    if (action === 'add') {
+      const o = payload.order;
+      const id = o.id || ('ORD-' + Date.now());
+      sheet.appendRow([
+        id, o.memoNo || '', o.orderDate || '', o.title || '',
+        o.section || '', o.topic || '', o.driveLink || '', o.description || '', now
+      ]);
+      return jsonResponse({ status: 'ok', id: id });
+    }
+
+    if (action === 'update') {
+      const o = payload.order;
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(o.id)) {
+          sheet.getRange(i + 1, 1, 1, 9).setValues([[
+            o.id, o.memoNo || '', o.orderDate || '', o.title || '',
+            o.section || '', o.topic || '', o.driveLink || '', o.description || '', now
+          ]]);
+          return jsonResponse({ status: 'ok', id: o.id });
+        }
+      }
+      return jsonResponse({ status: 'error', message: 'Order not found' });
+    }
+
+    if (action === 'delete') {
+      const rows = sheet.getDataRange().getValues();
+      for (let i = 1; i < rows.length; i++) {
+        if (String(rows[i][0]) === String(payload.id)) {
+          sheet.deleteRow(i + 1);
+          return jsonResponse({ status: 'ok' });
+        }
+      }
+      return jsonResponse({ status: 'error', message: 'Order not found' });
+    }
+
+    return jsonResponse({ status: 'error', message: 'Unknown action' });
+  } catch (err) {
+    return jsonResponse({ status: 'error', message: err.toString() });
+  }
+}
+
+function jsonResponse(obj) {
+  return ContentService
+    .createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // =========================================================================
+    // I18N STRINGS (Bengali / English)
+    // =========================================================================
+    const I18N = {
+      bn: {
+        portalTitle: 'Orders & Circulars Portal',
+        portalSubtitle: 'বিভাগ ও বিষয় অনুযায়ী সরকারি অর্ডার ও বিজ্ঞপ্তি খুঁজুন এবং খুলুন',
+        langToggle: 'English',
+        refresh: 'রিফ্রেশ',
+        adminPanel: 'অ্যাডমিন প্যানেল',
+        adminActive: 'অ্যাডমিন (সক্রিয়)',
+        adminStatus: 'অ্যাডমিন মোড চালু আছে — আপনি অর্ডার যোগ, এডিট ও ডিলিট করতে পারবেন',
+        uploadNew: 'নতুন অর্ডার আপলোড',
+        setupBtn: 'সেটআপ ও কনফিগারেশন',
+        logout: 'লগআউট',
+        statTotal: 'মোট অর্ডার',
+        statSections: 'মোট বিভাগ (Section)',
+        statTopics: 'মোট বিষয় (Topic)',
+        statFiltered: 'দেখানো হচ্ছে',
+        searchPlaceholder: 'অর্ডারের শিরোনাম, মেমো নং, বিভাগ বা বিষয় লিখুন...',
+        allSections: 'সব বিভাগ (All Sections)',
+        allTopics: 'সব বিষয় (All Topics)',
+        allYears: 'সব সাল (All Years)',
+        groupBy: 'সাজানোর ধরন:',
+        modeSection: 'বিভাগ অনুযায়ী (Section-wise)',
+        modeTopic: 'বিষয় অনুযায়ী (Topic-wise)',
+        modeTable: 'সম্পূর্ণ তালিকা (Table View)',
+        sort: 'ক্রম:',
+        reset: 'রিসেট',
+        emptyTitle: 'কোনো অর্ডার পাওয়া যায়নি',
+        emptyDesc: 'অনুগ্রহ করে অন্য শব্দ দিয়ে খুঁজুন অথবা ফিল্টার রিসেট করুন।',
+        emptyReset: 'সব ফিল্টার মুছুন',
+        preview: 'প্রিভিউ',
+        openFile: 'Open',
+        edit: 'এডিট',
+        delete: 'ডিলিট',
+        ordersCount: 'টি অর্ডার',
+        liveBadge: 'Live',
+        loadingBadge: 'লোড হচ্ছে...'
+      },
+      en: {
+        portalTitle: 'Orders & Circulars Portal',
+        portalSubtitle: 'Search and open section-wise & topic-wise orders and circulars',
+        langToggle: 'বাংলা',
+        refresh: 'Refresh',
+        adminPanel: 'Admin Panel',
+        adminActive: 'Admin (Active)',
+        adminStatus: 'Admin Mode Active — You can upload, edit, or delete orders',
+        uploadNew: 'Upload New Order',
+        setupBtn: 'Setup & Config',
+        logout: 'Logout',
+        statTotal: 'Total Orders',
+        statSections: 'Total Sections',
+        statTopics: 'Total Topics',
+        statFiltered: 'Showing',
+        searchPlaceholder: 'Search by order title, memo no., section, or topic...',
+        allSections: 'All Sections',
+        allTopics: 'All Topics',
+        allYears: 'All Years',
+        groupBy: 'Split By:',
+        modeSection: 'Section-wise',
+        modeTopic: 'Topic-wise',
+        modeTable: 'All Orders (Table)',
+        sort: 'Sort:',
+        reset: 'Reset',
+        emptyTitle: 'No matching orders found',
+        emptyDesc: 'Try a different search keyword or reset your active filters.',
+        emptyReset: 'Clear All Filters',
+        preview: 'Preview',
+        openFile: 'Open',
+        edit: 'Edit',
+        delete: 'Delete',
+        ordersCount: 'orders',
+        liveBadge: 'Live',
+        loadingBadge: 'Syncing...'
+      }
+    };
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    const STORAGE_KEY_ORDERS = 'gsites_orders_portal_cache_v2';
+    const STORAGE_KEY_URL = 'gsites_orders_portal_script_url_v2';
+
+    let state = {
+      lang: 'bn',
+      orders: [],
+      groupMode: 'section', // 'section' | 'topic' | 'table'
+      search: '',
+      sectionFilter: 'ALL',
+      topicFilter: 'ALL',
+      yearFilter: 'ALL',
+      sortBy: 'date_desc',
+      isAdmin: false,
+      adminPassword: '',
+      scriptUrl: CONFIG.APPS_SCRIPT_URL.trim(),
+      collapsedGroups: {},
+      pendingDeleteId: null,
+      isLoading: false
+    };
+
+    // =========================================================================
+    // STORAGE HELPERS (Sandbox-safe try/catch)
+    // =========================================================================
+    function safeGetStorage(key) {
+      try {
+        return localStorage.getItem(key);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSetStorage(key, val) {
+      try {
+        localStorage.setItem(key, val);
+      } catch (e) {
+        // Ignore storage errors in restricted iframes
+      }
+    }
+
+    function loadCachedOrders() {
+      const saved = safeGetStorage(STORAGE_KEY_ORDERS);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        } catch (e) {}
+      }
+      return SAMPLE_ORDERS.map(item => ({ ...item }));
+    }
+
+    function saveCachedOrders() {
+      safeSetStorage(STORAGE_KEY_ORDERS, JSON.stringify(state.orders));
+    }
+
+    // =========================================================================
+    // DRIVE URL HELPERS
+    // =========================================================================
+    function extractDriveFileId(url) {
+      if (!url) return null;
+      const patterns = [
+        /\/file\/d\/([a-zA-Z0-9_-]+)/,
+        /[?&]id=([a-zA-Z0-9_-]+)/,
+        /\/d\/([a-zA-Z0-9_-]+)/
+      ];
+      for (const p of patterns) {
+        const m = url.match(p);
+        if (m && m[1]) return m[1];
+      }
+      return null;
+    }
+
+    function getDrivePreviewUrl(url) {
+      const id = extractDriveFileId(url);
+      if (id) return `https://drive.google.com/file/d/${id}/preview`;
+      return url;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatDate(dateStr) {
+      if (!dateStr) return '—';
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}-${parts[1]}-${parts[0]}`;
+      }
+      return dateStr;
+    }
+
+    function getYear(dateStr) {
+      if (!dateStr) return '';
+      const m = String(dateStr).match(/^(\d{4})/);
+      return m ? m[1] : '';
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATIONS
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-700 text-white',
+        error: 'bg-rose-700 text-white',
+        info: 'bg-slate-900 text-white'
+      };
+      toast.className = `toast-enter pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3000);
+    }
+
+    // =========================================================================
+    // BACKEND API (Uses redirect: 'follow' & text/plain POST to avoid CORS preflight)
+    // =========================================================================
+    function isLiveMode() {
+      return Boolean(state.scriptUrl && state.scriptUrl.startsWith('https://script.google.com/'));
+    }
+
+    function updateSyncBadge(statusOverride) {
+      const badge = document.getElementById('syncBadge');
+      const text = document.getElementById('syncBadgeText');
+      const t = I18N[state.lang];
+      const dot = badge.querySelector('span:first-child');
+
+      if (statusOverride === 'loading') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-600 animate-pulse';
+        text.textContent = t.loadingBadge;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+        text.textContent = t.liveBadge;
+      }
+    }
+
+    async function fetchOrdersFromServer() {
+      if (!isLiveMode()) {
+        state.orders = loadCachedOrders();
+        updateSyncBadge();
+        renderAll();
+        return;
+      }
+
+      state.isLoading = true;
+      updateSyncBadge('loading');
+      document.getElementById('refreshIcon').classList.add('animate-spin');
+
+      try {
+        const res = await fetch(state.scriptUrl, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
+        if (data.status === 'ok' && Array.isArray(data.orders)) {
+          state.orders = data.orders;
+          saveCachedOrders();
+          showToast(state.lang === 'bn' ? 'অর্ডার তালিকা আপডেট হয়েছে' : 'Orders synced successfully', 'success');
+        } else {
+          throw new Error(data.message || 'Invalid response');
+        }
+      } catch (err) {
+        showToast(state.lang === 'bn' ? 'লাইভ ডেটা লোড করা যায়নি; সংরক্ষিত তালিকা দেখানো হচ্ছে' : 'Could not sync live data; showing cached list', 'error');
+        if (state.orders.length === 0) state.orders = loadCachedOrders();
+      } finally {
+        state.isLoading = false;
+        document.getElementById('refreshIcon').classList.remove('animate-spin');
+        updateSyncBadge();
+        renderAll();
+      }
+    }
+
+    async function postToServer(payload) {
+      const res = await fetch(state.scriptUrl, {
+        method: 'POST',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    // =========================================================================
+    // FILTERING & SORTING
+    // =========================================================================
+    function getFilteredOrders() {
+      const q = state.search.trim().toLowerCase();
+      let list = state.orders.filter(o => {
+        if (state.sectionFilter !== 'ALL' && o.section !== state.sectionFilter) return false;
+        if (state.topicFilter !== 'ALL' && o.topic !== state.topicFilter) return false;
+        if (state.yearFilter !== 'ALL' && getYear(o.orderDate) !== state.yearFilter) return false;
+        if (q) {
+          const hay = `${o.title} ${o.memoNo} ${o.section} ${o.topic} ${o.description || ''} ${o.orderDate}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.sortBy === 'date_desc') return (b.orderDate || '').localeCompare(a.orderDate || '');
+        if (state.sortBy === 'date_asc') return (a.orderDate || '').localeCompare(b.orderDate || '');
+        if (state.sortBy === 'title_asc') return (a.title || '').localeCompare(b.title || '');
+        return 0;
+      });
+
+      return list;
+    }
+
+    function getUniqueSorted(field) {
+      const set = new Set();
+      state.orders.forEach(o => {
+        const val = field === 'year' ? getYear(o.orderDate) : (o[field] || '').trim();
+        if (val) set.add(val);
+      });
+      const arr = Array.from(set);
+      return field === 'year' ? arr.sort((a, b) => b.localeCompare(a)) : arr.sort((a, b) => a.localeCompare(b));
+    }
+
+    // =========================================================================
+    // RENDERING
+    // =========================================================================
+    function applyLanguage() {
+      const t = I18N[state.lang];
+      document.getElementById('portalTitle').textContent = t.portalTitle;
+      document.getElementById('portalSubtitle').textContent = t.portalSubtitle;
+      document.getElementById('langToggleText').textContent = t.langToggle;
+      document.getElementById('refreshBtnText').textContent = t.refresh;
+      document.getElementById('adminBtnText').textContent = state.isAdmin ? t.adminActive : t.adminPanel;
+      document.getElementById('adminStatusLabel').textContent = t.adminStatus;
+      document.getElementById('openUploadBtnText').textContent = t.uploadNew;
+      document.getElementById('openSetupBtnText').textContent = t.setupBtn;
+      document.getElementById('logoutAdminBtnText').textContent = t.logout;
+      document.getElementById('statTotalLabel').textContent = t.statTotal;
+      document.getElementById('statSectionsLabel').textContent = t.statSections;
+      document.getElementById('statTopicsLabel').textContent = t.statTopics;
+      document.getElementById('statFilteredLabel').textContent = t.statFiltered;
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('groupByLabel').textContent = t.groupBy;
+      document.getElementById('sortLabel').textContent = t.sort;
+      document.getElementById('resetFiltersBtn').textContent = t.reset;
+      document.getElementById('emptyTitle').textContent = t.emptyTitle;
+      document.getElementById('emptyDesc').textContent = t.emptyDesc;
+      document.getElementById('emptyResetBtn').textContent = t.emptyReset;
+
+      document.querySelector('[data-mode="section"]').textContent = t.modeSection;
+      document.querySelector('[data-mode="topic"]').textContent = t.modeTopic;
+      document.querySelector('[data-mode="table"]').textContent = t.modeTable;
+      updateSyncBadge();
+    }
+
+    function populateDropdowns() {
+      const t = I18N[state.lang];
+      const sections = getUniqueSorted('section');
+      const topics = getUniqueSorted('topic');
+      const years = getUniqueSorted('year');
+
+      const secEl = document.getElementById('sectionFilter');
+      secEl.innerHTML = `<option value="ALL">${escapeHtml(t.allSections)}</option>` +
+        sections.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      secEl.value = sections.includes(state.sectionFilter) ? state.sectionFilter : 'ALL';
+      state.sectionFilter = secEl.value;
+
+      const topEl = document.getElementById('topicFilter');
+      topEl.innerHTML = `<option value="ALL">${escapeHtml(t.allTopics)}</option>` +
+        topics.map(tp => `<option value="${escapeHtml(tp)}">${escapeHtml(tp)}</option>`).join('');
+      topEl.value = topics.includes(state.topicFilter) ? state.topicFilter : 'ALL';
+      state.topicFilter = topEl.value;
+
+      const yrEl = document.getElementById('yearFilter');
+      yrEl.innerHTML = `<option value="ALL">${escapeHtml(t.allYears)}</option>` +
+        years.map(y => `<option value="${escapeHtml(y)}">${escapeHtml(y)}</option>`).join('');
+      yrEl.value = years.includes(state.yearFilter) ? state.yearFilter : 'ALL';
+      state.yearFilter = yrEl.value;
+
+      // Datalists for upload form
+      document.getElementById('sectionSuggestions').innerHTML = sections.map(s => `<option value="${escapeHtml(s)}"></option>`).join('');
+      document.getElementById('topicSuggestions').innerHTML = topics.map(tp => `<option value="${escapeHtml(tp)}"></option>`).join('');
+
+      // Quick Pills based on current group mode
+      const pillsEl = document.getElementById('quickPills');
+      const pillField = state.groupMode === 'topic' ? 'topic' : 'section';
+      const pillItems = pillField === 'topic' ? topics : sections;
+      const activeVal = pillField === 'topic' ? state.topicFilter : state.sectionFilter;
+
+      const allLabel = state.lang === 'bn' ? 'সবগুলো' : 'All';
+      let pillsHtml = `<button type="button" data-pill-field="${pillField}" data-pill-val="ALL" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition ${activeVal === 'ALL' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${allLabel} (${state.orders.length})</button>`;
+
+      pillItems.forEach(item => {
+        const count = state.orders.filter(o => o[pillField] === item).length;
+        const isActive = activeVal === item;
+        pillsHtml += `<button type="button" data-pill-field="${pillField}" data-pill-val="${escapeHtml(item)}" class="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap border transition ${isActive ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'}">${escapeHtml(item)} <span class="opacity-75">(${count})</span></button>`;
+      });
+      pillsEl.innerHTML = pillsHtml;
+    }
+
+    function renderOrderCard(o) {
+      const t = I18N[state.lang];
+      const adminButtons = state.isAdmin ? `
+        <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          ${escapeHtml(t.edit)}
+        </button>
+        <button type="button" data-action="delete" data-id="${escapeHtml(o.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition">
+          ${escapeHtml(t.delete)}
+        </button>
+      ` : '';
+
+      return `
+        <article class="order-card bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+          <div class="min-w-0 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200">
+                ${escapeHtml(o.memoNo || 'N/A')}
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-50 text-slate-600 border border-slate-200">
+                ${escapeHtml(formatDate(o.orderDate))}
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700">
+                ${escapeHtml(o.section || 'General')}
+              </span>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">
+                ${escapeHtml(o.topic || 'General')}
+              </span>
+            </div>
+            <h4 class="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug">
+              ${escapeHtml(o.title)}
+            </h4>
+            ${o.description ? `<p class="text-xs text-slate-500 leading-relaxed">${escapeHtml(o.description)}</p>` : ''}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0 pt-1 sm:pt-0">
+            <button type="button" data-action="preview" data-id="${escapeHtml(o.id)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-800 transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              ${escapeHtml(t.preview)}
+            </button>
+            <a href="${escapeHtml(o.driveLink)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white shadow-sm transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              </svg>
+              ${escapeHtml(t.openFile)}
+            </a>
+            ${adminButtons}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTableView(filtered) {
+      const t = I18N[state.lang];
+      const rowsHtml = filtered.map(o => `
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-4 py-3 text-xs font-semibold text-slate-800 whitespace-nowrap">
+            <div>${escapeHtml(o.memoNo || 'N/A')}</div>
+            <div class="text-[11px] font-normal text-slate-500">${escapeHtml(formatDate(o.orderDate))}</div>
+          </td>
+          <td class="px-4 py-3">
+            <div class="text-sm font-semibold text-slate-900">${escapeHtml(o.title)}</div>
+            ${o.description ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(o.description)}</div>` : ''}
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap">
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700">${escapeHtml(o.section)}</span>
+            <div class="mt-1">
+              <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700">${escapeHtml(o.topic)}</span>
+            </div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" data-action="preview" data-id="${escapeHtml(o.id)}" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800">${escapeHtml(t.preview)}</button>
+              <a href="${escapeHtml(o.driveLink)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-700 hover:bg-blue-800 text-white">${escapeHtml(t.openFile)}</a>
+              ${state.isAdmin ? `
+                <button type="button" data-action="edit" data-id="${escapeHtml(o.id)}" class="px-2 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">${escapeHtml(t.edit)}</button>
+                <button type="button" data-action="delete" data-id="${escapeHtml(o.id)}" class="px-2 py-1.5 text-xs font-semibold rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700">${escapeHtml(t.delete)}</button>
+              ` : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+
+      return `
+        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="px-4 py-3">${state.lang === 'bn' ? 'মেমো ও তারিখ' : 'Memo & Date'}</th>
+                  <th class="px-4 py-3">${state.lang === 'bn' ? 'অর্ডারের বিবরণ' : 'Order Details'}</th>
+                  <th class="px-4 py-3">${state.lang === 'bn' ? 'বিভাগ / বিষয়' : 'Section / Topic'}</th>
+                  <th class="px-4 py-3 text-right">${state.lang === 'bn' ? 'ফাইল / অ্যাকশন' : 'File / Action'}</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${rowsHtml}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGroupedView(filtered, groupField) {
+      const t = I18N[state.lang];
+      const groups = {};
+      filtered.forEach(o => {
+        const key = (o[groupField] || 'Other').trim();
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(o);
+      });
+
+      const sortedKeys = Object.keys(groups).sort((a, b) => a.localeCompare(b));
+      return sortedKeys.map(groupName => {
+        const items = groups[groupName];
+        const groupId = `${groupField}::${groupName}`;
+        const isCollapsed = Boolean(state.collapsedGroups[groupId]);
+        const accentClass = groupField === 'section'
+          ? 'bg-blue-700 text-white'
+          : 'bg-emerald-700 text-white';
+
+        return `
+          <section class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <button type="button" data-toggle-group="${escapeHtml(groupId)}" class="w-full px-4 sm:px-5 py-3.5 bg-slate-50/90 hover:bg-slate-100/80 border-b border-slate-200 flex items-center justify-between gap-3 text-left transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 ${groupField === 'section' ? 'bg-blue-600' : 'bg-emerald-600'}"></span>
+                <h3 class="text-sm sm:text-base font-bold text-slate-900 truncate">${escapeHtml(groupName)}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${accentClass}">
+                  ${items.length} ${escapeHtml(t.ordersCount)}
+                </span>
+              </div>
+              <svg class="w-4 h-4 text-slate-500 shrink-0 transition-transform ${isCollapsed ? '-rotate-90' : 'rotate-0'}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div class="${isCollapsed ? 'hidden' : 'p-3.5 sm:p-4 space-y-3 bg-slate-50/40'}">
+              ${items.map(renderOrderCard).join('')}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      applyLanguage();
+      populateDropdowns();
+
+      const filtered = getFilteredOrders();
+      document.getElementById('statTotal').textContent = state.orders.length;
+      document.getElementById('statSections').textContent = getUniqueSorted('section').length;
+      document.getElementById('statTopics').textContent = getUniqueSorted('topic').length;
+      document.getElementById('statFiltered').textContent = filtered.length;
+
+      // Update mode tab active styles
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        const isSelected = btn.dataset.mode === state.groupMode;
+        btn.className = isSelected
+          ? 'mode-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-700 text-white transition'
+          : 'mode-tab px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
+      });
+
+      // Admin bar visibility
+      const adminBar = document.getElementById('adminBar');
+      if (state.isAdmin) {
+        adminBar.classList.remove('hidden');
+      } else {
+        adminBar.classList.add('hidden');
+      }
+
+      const container = document.getElementById('ordersContainer');
+      const emptyState = document.getElementById('emptyState');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      if (state.groupMode === 'table') {
+        container.innerHTML = renderTableView(filtered);
+      } else {
+        container.innerHTML = renderGroupedView(filtered, state.groupMode);
+      }
+    }
+
+    // =========================================================================
+    // MODAL HELPERS
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      if (id === 'previewModal') {
+        document.getElementById('previewFrame').src = 'about:blank';
+      }
+    }
+
+    function openOrderModal(order = null) {
+      const form = document.getElementById('orderForm');
+      form.reset();
+      if (order) {
+        document.getElementById('orderModalTitle').textContent = state.lang === 'bn' ? 'অর্ডার এডিট করুন' : 'Edit Order';
+        document.getElementById('editOrderId').value = order.id;
+        document.getElementById('fTitle').value = order.title || '';
+        document.getElementById('fMemoNo').value = order.memoNo || '';
+        document.getElementById('fDate').value = order.orderDate || '';
+        document.getElementById('fSection').value = order.section || '';
+        document.getElementById('fTopic').value = order.topic || '';
+        document.getElementById('fDriveLink').value = order.driveLink || '';
+        document.getElementById('fDescription').value = order.description || '';
+      } else {
+        document.getElementById('orderModalTitle').textContent = state.lang === 'bn' ? 'নতুন অর্ডার যুক্ত করুন' : 'Upload New Order';
+        document.getElementById('editOrderId').value = '';
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('fDate').value = today;
+      }
+      openModal('orderFormModal');
+    }
+
+    function openPreviewModal(order) {
+      document.getElementById('previewTitle').textContent = order.title;
+      document.getElementById('previewMeta').textContent = `${order.memoNo} • ${formatDate(order.orderDate)} • ${order.section} / ${order.topic}`;
+      document.getElementById('previewExternalLink').href = order.driveLink;
+      document.getElementById('previewFrame').src = getDrivePreviewUrl(order.driveLink);
+      openModal('previewModal');
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    function initEvents() {
+      // Language Toggle
+      document.getElementById('langToggleBtn').addEventListener('click', () => {
+        state.lang = state.lang === 'bn' ? 'en' : 'bn';
+        renderAll();
+      });
+
+      // Refresh
+      document.getElementById('refreshBtn').addEventListener('click', () => {
+        fetchOrdersFromServer();
+      });
+
+      // Search
+      const searchInput = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        clearBtn.classList.toggle('hidden', !state.search);
+        renderAll();
+      });
+      clearBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderAll();
+      });
+
+      // Dropdown Filters
+      document.getElementById('sectionFilter').addEventListener('change', (e) => {
+        state.sectionFilter = e.target.value;
+        renderAll();
+      });
+      document.getElementById('topicFilter').addEventListener('change', (e) => {
+        state.topicFilter = e.target.value;
+        renderAll();
+      });
+      document.getElementById('yearFilter').addEventListener('change', (e) => {
+        state.yearFilter = e.target.value;
+        renderAll();
+      });
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sortBy = e.target.value;
+        renderAll();
+      });
+
+      // Reset Filters
+      const resetAll = () => {
+        state.search = '';
+        state.sectionFilter = 'ALL';
+        state.topicFilter = 'ALL';
+        state.yearFilter = 'ALL';
+        searchInput.value = '';
+        clearBtn.classList.add('hidden');
+        renderAll();
+      };
+      document.getElementById('resetFiltersBtn').addEventListener('click', resetAll);
+      document.getElementById('emptyResetBtn').addEventListener('click', resetAll);
+
+      // Group Mode Tabs
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.groupMode = btn.dataset.mode;
+          renderAll();
+        });
+      });
+
+      // Quick Pills Delegation
+      document.getElementById('quickPills').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pill-field]');
+        if (!btn) return;
+        const field = btn.dataset.pillField;
+        const val = btn.dataset.pillVal;
+        if (field === 'section') state.sectionFilter = val;
+        if (field === 'topic') state.topicFilter = val;
+        renderAll();
+      });
+
+      // Orders Container Delegation (Group Collapse, Preview, Edit, Delete)
+      document.getElementById('ordersContainer').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('button[data-toggle-group]');
+        if (toggleBtn) {
+          const gid = toggleBtn.dataset.toggleGroup;
+          state.collapsedGroups[gid] = !state.collapsedGroups[gid];
+          renderAll();
+          return;
+        }
+
+        const actionBtn = e.target.closest('button[data-action]');
+        if (!actionBtn) return;
+        const action = actionBtn.dataset.action;
+        const id = actionBtn.dataset.id;
+        const order = state.orders.find(o => String(o.id) === String(id));
+        if (!order) return;
+
+        if (action === 'preview') {
+          openPreviewModal(order);
+        } else if (action === 'edit') {
+          openOrderModal(order);
+        } else if (action === 'delete') {
+          state.pendingDeleteId = order.id;
+          document.getElementById('deleteOrderSummary').textContent = `${order.memoNo} — ${order.title}`;
+          openModal('deleteModal');
+        }
+      });
+
+      // Admin Panel Button
+      document.getElementById('adminBtn').addEventListener('click', () => {
+        if (state.isAdmin) {
+          openOrderModal(null);
+        } else {
+          document.getElementById('adminPinInput').value = '';
+          document.getElementById('loginErrorMsg').classList.add('hidden');
+          // Show Setup shortcut inside login modal only when APPS_SCRIPT_URL is not yet configured
+          document.getElementById('preConnectSetupBox').classList.toggle('hidden', isLiveMode());
+          openModal('adminLoginModal');
+          setTimeout(() => document.getElementById('adminPinInput').focus(), 60);
+        }
+      });
+
+      document.getElementById('openSetupFromLoginBtn').addEventListener('click', () => {
+        closeModal('adminLoginModal');
+        document.getElementById('scriptUrlInput').value = state.scriptUrl;
+        openModal('setupModal');
+      });
+
+      // Admin Login Form Submit (Always verified server-side when connected)
+      document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = document.getElementById('adminPinInput').value.trim();
+        const errBox = document.getElementById('loginErrorMsg');
+        const btn = document.getElementById('loginSubmitBtn');
+        errBox.classList.add('hidden');
+
+        if (!isLiveMode()) {
+          errBox.textContent = state.lang === 'bn'
+            ? 'Web App URL এখনো যুক্ত করা হয়নি। নিচের বাটন থেকে আগে URL কনফিগার করুন।'
+            : 'Web App URL is not connected yet. Configure it using the setup button below.';
+          errBox.classList.remove('hidden');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = '...';
+        try {
+          const resp = await postToServer({ action: 'verify', password });
+          if (resp.status === 'ok') {
+            state.isAdmin = true;
+            state.adminPassword = password;
+            closeModal('adminLoginModal');
+            showToast(state.lang === 'bn' ? 'অ্যাডমিন লগইন সফল হয়েছে' : 'Admin login successful', 'success');
+            renderAll();
+          } else {
+            errBox.textContent = state.lang === 'bn' ? 'পাসওয়ার্ড সঠিক নয়।' : (resp.message || 'Invalid admin password');
+            errBox.classList.remove('hidden');
+          }
+        } catch (err) {
+          errBox.textContent = state.lang === 'bn'
+            ? 'সার্ভারের সাথে সংযোগ করা যায়নি। Web App URL যাচাই করুন।'
+            : 'Connection error. Please verify your Web App URL.';
+          errBox.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = state.lang === 'bn' ? 'লগইন করুন' : 'Login';
+        }
+      });
+
+      // Admin Bar Buttons
+      document.getElementById('openUploadBtn').addEventListener('click', () => openOrderModal(null));
+      document.getElementById('openSetupBtn').addEventListener('click', () => {
+        document.getElementById('scriptUrlInput').value = state.scriptUrl;
+        openModal('setupModal');
+      });
+      document.getElementById('logoutAdminBtn').addEventListener('click', () => {
+        state.isAdmin = false;
+        state.adminPassword = '';
+        showToast(state.lang === 'bn' ? 'অ্যাডমিন লগআউট হয়েছে' : 'Logged out from Admin Mode', 'info');
+        renderAll();
+      });
+
+      // Save Order Form (Add / Edit)
+      document.getElementById('orderForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('editOrderId').value.trim();
+        const orderObj = {
+          id: editId || ('ORD-' + Date.now()),
+          title: document.getElementById('fTitle').value.trim(),
+          memoNo: document.getElementById('fMemoNo').value.trim(),
+          orderDate: document.getElementById('fDate').value,
+          section: document.getElementById('fSection').value.trim(),
+          topic: document.getElementById('fTopic').value.trim(),
+          driveLink: document.getElementById('fDriveLink').value.trim(),
+          description: document.getElementById('fDescription').value.trim()
+        };
+
+        const saveBtn = document.getElementById('saveOrderBtn');
+        saveBtn.disabled = true;
+
+        try {
+          if (isLiveMode()) {
+            const action = editId ? 'update' : 'add';
+            const resp = await postToServer({ action, password: state.adminPassword, order: orderObj });
+            if (resp.status !== 'ok') throw new Error(resp.message || 'Save failed');
+            if (resp.id) orderObj.id = resp.id;
+          }
+
+          if (editId) {
+            const idx = state.orders.findIndex(o => String(o.id) === String(editId));
+            if (idx !== -1) state.orders[idx] = orderObj;
+          } else {
+            state.orders.unshift(orderObj);
+          }
+
+          saveCachedOrders();
+          closeModal('orderFormModal');
+          renderAll();
+          showToast(
+            editId
+              ? (state.lang === 'bn' ? 'অর্ডার আপডেট করা হয়েছে' : 'Order updated successfully')
+              : (state.lang === 'bn' ? 'নতুন অর্ডার যুক্ত হয়েছে' : 'New order uploaded successfully'),
+            'success'
+          );
+        } catch (err) {
+          showToast(err.message || 'Error saving order', 'error');
+        } finally {
+          saveBtn.disabled = false;
+        }
+      });
+
+      // Confirm Delete
+      document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+        const id = state.pendingDeleteId;
+        if (!id) return;
+        const btn = document.getElementById('confirmDeleteBtn');
+        btn.disabled = true;
+
+        try {
+          if (isLiveMode()) {
+            const resp = await postToServer({ action: 'delete', password: state.adminPassword, id });
+            if (resp.status !== 'ok') throw new Error(resp.message || 'Delete failed');
+          }
+          state.orders = state.orders.filter(o => String(o.id) !== String(id));
+          saveCachedOrders();
+          closeModal('deleteModal');
+          renderAll();
+          showToast(state.lang === 'bn' ? 'অর্ডার ডিলিট করা হয়েছে' : 'Order deleted', 'success');
+        } catch (err) {
+          showToast(err.message || 'Error deleting order', 'error');
+        } finally {
+          btn.disabled = false;
+          state.pendingDeleteId = null;
+        }
+      });
+
+      // Save Script URL
+      document.getElementById('saveScriptUrlBtn').addEventListener('click', () => {
+        const val = document.getElementById('scriptUrlInput').value.trim();
+        state.scriptUrl = val;
+        safeSetStorage(STORAGE_KEY_URL, val);
+        closeModal('setupModal');
+        fetchOrdersFromServer();
+      });
+
+      // Copy Code.gs
+      document.getElementById('copyCodeGsBtn').addEventListener('click', () => {
+        const text = CODE_GS_TEMPLATE;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            showToast(state.lang === 'bn' ? 'Code.gs কপি হয়েছে!' : 'Code.gs copied!', 'success');
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      // Export JSON
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state.orders, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'orders_backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(state.lang === 'bn' ? 'JSON ব্যাকআপ ডাউনলোড হয়েছে' : 'JSON backup downloaded', 'success');
+      });
+
+      // Close Modals via buttons or backdrop click
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeModal(backdrop.id);
+        });
+      });
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(state.lang === 'bn' ? 'Code.gs কপি হয়েছে!' : 'Code.gs copied!', 'success');
+      } catch (e) {
+        showToast('Copy failed — please select and copy manually', 'error');
+      }
+      ta.remove();
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    (function init() {
+      document.getElementById('codeGsBlock').textContent = CODE_GS_TEMPLATE;
+      if (!state.scriptUrl) {
+        const savedUrl = safeGetStorage(STORAGE_KEY_URL);
+        if (savedUrl) state.scriptUrl = savedUrl;
+      }
+      initEvents();
+      fetchOrdersFromServer();
+    })();
+  </script>
+</body>
+</html>
