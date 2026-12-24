@@ -62,7 +62,7 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body data-mb-no-inject="1" class="min-h-screen flex flex-col">
 
   <!-- ===================================================================== -->
   <!-- PERSISTENT TOP NAVIGATION BAR (Always visible on Home & Sub-Pages!)   -->
@@ -255,7 +255,7 @@
                   <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Quick Launchpad</div>
                   <div class="text-base font-extrabold text-white">জনপ্রিয় মডিউলসমূহ</div>
                 </div>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 text-[11px] font-bold">
+                <span id="hero-module-count" class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 text-[11px] font-bold">
                   14 Modules
                 </span>
               </div>
@@ -497,7 +497,7 @@
     // =========================================================================
     // MASTER MENU & SUB-MENU SCHEMA (Single Source of Truth)
     // =========================================================================
-    const SITE_MENU = [
+    let SITE_MENU = [
       {
         id: 'home',
         label: 'Home',
@@ -683,13 +683,13 @@
       }
     ];
 
-    const CATEGORY_FILTERS = [
-      { id: 'all', label: 'All (14)' },
-      { id: 'teachers-calc', label: 'Calculators (5)' },
-      { id: 'teachers-util', label: "Teachers' Utilities (3)" },
-      { id: 'students', label: 'Students (2)' },
-      { id: 'media-plan', label: 'YT & Holiday (2)' },
-      { id: 'admin-about', label: 'Admin & About (2)' }
+    const CATEGORY_META = [
+      { id: 'all', label: 'All' },
+      { id: 'teachers-calc', label: 'Calculators' },
+      { id: 'teachers-util', label: "Teachers' Utilities" },
+      { id: 'students', label: 'Students' },
+      { id: 'media-plan', label: 'YT & Holiday' },
+      { id: 'admin-about', label: 'Admin & About' }
     ];
 
     const ACCENT_MAP = {
@@ -713,7 +713,7 @@
       return list;
     }
 
-    const ALL_PAGES = getAllPages();
+    let ALL_PAGES = getAllPages();
     let activeCategory = 'all';
     let searchQuery = '';
     let currentOpenFile = null;
@@ -955,7 +955,10 @@
 
     function renderFilterPills() {
       const container = document.getElementById('filter-pills');
-      container.innerHTML = CATEGORY_FILTERS.map(f => {
+      const heroBadge = document.getElementById('hero-module-count');
+      if (heroBadge) heroBadge.textContent = ALL_PAGES.length + ' Modules';
+      container.innerHTML = CATEGORY_META.map(f => {
+        const count = f.id === 'all' ? ALL_PAGES.length : ALL_PAGES.filter(p => p.category === f.id).length;
         const active = activeCategory === f.id;
         return `
           <button type="button" data-cat-filter="${f.id}"
@@ -964,7 +967,7 @@
                 ? 'bg-blue-950 text-white border-blue-950 shadow-xs'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
             }">
-            ${f.label}
+            ${f.label} (${count})
           </button>
         `;
       }).join('');
@@ -1188,6 +1191,28 @@
       fav.type = 'image/png';
       fav.href = logoUrl;
       document.head.appendChild(fav);
+    }
+
+    function applyExternalMenuFromNavbar() {
+      if (Array.isArray(window.MASTERY_MENU) && window.MASTERY_MENU.length) {
+        SITE_MENU = window.MASTERY_MENU;
+        ALL_PAGES = getAllPages();
+        renderDesktopNav();
+        renderMobileNav();
+        renderFilterPills();
+        renderCards();
+        renderSchemaTable();
+        syncFromHash();
+      }
+    }
+
+    // Load navbar.js dynamically when hosted on GitHub Pages so navbar.js is the Single Source of Truth
+    if (isHostedEnvironment()) {
+      window.addEventListener('mb-menu-ready', applyExternalMenuFromNavbar);
+      const navScript = document.createElement('script');
+      navScript.src = resolvePageUrl('navbar.js');
+      navScript.onload = applyExternalMenuFromNavbar;
+      document.body.appendChild(navScript);
     }
 
     // Init

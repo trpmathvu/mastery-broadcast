@@ -1,46 +1,208 @@
 /* ==========================================================================
-   Mastery Broadcast — Zero-iFrame Shared Navigation Bar (navbar.js)
-   Usage: Add <script src="navbar.js"></script> right before </body>
-          on every sub-page HTML file in your GitHub Pages repository.
+   Mastery Broadcast — Single Source of Truth Menu + Shared Navbar (navbar.js)
+   --------------------------------------------------------------------------
+   1. Edit ONLY the MENU array below to add/rename/remove any menu or sub-menu.
+      Both index.html (Home) AND every sub-page navbar update automatically!
+   2. On GitHub Pages sub-pages, add before </body>:
+      <script src="navbar.js"></script>
+   3. On Google Apps Script HTML pages, add before </body>:
+      <script src="https://<username>.github.io/<repo>/navbar.js" data-active="cmp.html"></script>
    ========================================================================== */
 (function () {
-  if (document.getElementById('mb-global-header')) return;
-
   const MENU = [
-    { label: 'Home', file: 'index.html', icon: '🏠' },
     {
+      id: 'home',
+      label: 'Home',
+      file: 'index.html',
+      icon: '🏠',
+      isHome: true
+    },
+    {
+      id: 'teachers',
       label: "Teachers' Section",
       icon: '👨‍🏫',
       children: [
         {
+          id: 'calculators',
           label: 'Calculators',
           icon: '🧮',
           children: [
-            { label: 'Calculate Option Date (ROPA 2019)', file: 'ropa-option-date.html', icon: '📅' },
-            { label: 'Arrear DA 2008-2019', file: 'arrear-da.html', icon: '💰' },
-            { label: 'Income Tax Calculator', file: 'income-tax.html', icon: '🧾' },
-            { label: "Employee's Finance", file: 'employees-finance.html', icon: '🏦' },
-            { label: 'Routine Maker', file: 'routine-maker.html', icon: '🗓️' }
+            {
+              id: 'ropa-option-date',
+              label: 'Calculate Option Date (ROPA 2019)',
+              file: 'ropa-option-date.html',
+              category: 'teachers-calc',
+              breadcrumb: "Teachers' Section › Calculators",
+              icon: '📅',
+              accent: 'blue',
+              desc: 'ROPA 2019 অনুযায়ী সর্বোচ্চ লাভজনক Option Date ও Pay Fixation হিসাব করুন।',
+              keywords: 'ropa 2019 option date pay fixation increment teacher calculator'
+            },
+            {
+              id: 'arrear-da',
+              label: 'Arrear DA 2008-2019',
+              file: 'arrear-da.html',
+              category: 'teachers-calc',
+              breadcrumb: "Teachers' Section › Calculators",
+              icon: '💰',
+              accent: 'blue',
+              desc: 'পশ্চিমবঙ্গ সরকারি ও সাহায্যপ্রাপ্ত বিদ্যালয়ের কর্মীদের ২০০৮–২০১৯ বকেয়া DA ক্যালকুলেটর।',
+              keywords: 'arrear da 2008 2019 dearness allowance wb teacher calculator'
+            },
+            {
+              id: 'income-tax',
+              label: 'Income Tax Calculator',
+              file: 'income-tax.html',
+              category: 'teachers-calc',
+              breadcrumb: "Teachers' Section › Calculators",
+              icon: '🧾',
+              accent: 'blue',
+              desc: 'Old ও New Tax Regime তুলনা, Standard Deduction ও ট্যাক্স স্টেটমেন্ট ক্যালকুলেটর।',
+              keywords: 'income tax calculator old new regime salary rebate'
+            },
+            {
+              id: 'employees-finance',
+              label: "Employee's Finance",
+              file: 'employees-finance.html',
+              category: 'teachers-calc',
+              breadcrumb: "Teachers' Section › Calculators",
+              icon: '🏦',
+              accent: 'blue',
+              desc: 'বেতন, GPF, গ্র্যাচুইটি ও বার্ষিক স্যালারি-ফাইন্যান্স ম্যানেজমেন্ট পোর্টাল।',
+              keywords: 'employee finance salary gpf provident fund school'
+            },
+            {
+              id: 'routine-maker',
+              label: 'Routine Maker',
+              file: 'routine-maker.html',
+              category: 'teachers-calc',
+              breadcrumb: "Teachers' Section › Calculators",
+              icon: '🗓️',
+              accent: 'blue',
+              desc: 'স্কুলের ক্লাস ও শিক্ষকভিত্তিক সাপ্তাহিক রুটিন তৈরির স্মার্ট টুল।',
+              keywords: 'routine maker timetable school class schedule'
+            }
           ]
         },
-        { label: 'Important Links', file: 'important-links.html', icon: '🔗' },
-        { label: 'Orders', file: 'orders.html', icon: '📜' },
-        { label: 'SMS Marks Entry Utility', file: 'sms-marks-entry.html', icon: '📊' }
+        {
+          id: 'important-links',
+          label: 'Important Links',
+          file: 'important-links.html',
+          category: 'teachers-util',
+          breadcrumb: "Teachers' Section",
+          icon: '🔗',
+          accent: 'indigo',
+          desc: 'Banglar Shiksha, WBBSE, WBCSSC, OSMS ও জরুরি সরকারি পোর্টালের সরাসরি লিংক।',
+          keywords: 'important links banglar shiksha wbbse osms portal'
+        },
+        {
+          id: 'orders',
+          label: 'Orders',
+          file: 'orders.html',
+          category: 'teachers-util',
+          breadcrumb: "Teachers' Section",
+          icon: '📜',
+          accent: 'indigo',
+          desc: 'শিক্ষা দপ্তরের সাম্প্রতিক সরকারি অর্ডার, মেমো নম্বর ও বিজ্ঞপ্তির সার্চেবল সংগ্রহ।',
+          keywords: 'orders notifications memo circular govt wb school'
+        },
+        {
+          id: 'sms-marks-entry',
+          label: 'SMS Marks Entry Utility',
+          file: 'sms-marks-entry.html',
+          category: 'teachers-util',
+          breadcrumb: "Teachers' Section",
+          icon: '📊',
+          accent: 'indigo',
+          desc: 'Summative & Formative মার্কস এন্ট্রি, মার্কশিট, QR ভেরিফিকেশন, Promotion, TC ও Book Register।',
+          keywords: 'sms marks entry utility marksheet rank list promotion tc book distribution'
+        }
       ]
     },
     {
+      id: 'students',
       label: "Students' Section",
       icon: '🎓',
       children: [
-        { label: 'CMP', file: 'cmp.html', icon: '🧠' },
-        { label: 'Free Text Book', file: 'free-text-book.html', icon: '📚' }
+        {
+          id: 'cmp',
+          label: 'CMP',
+          file: 'cmp.html',
+          category: 'students',
+          breadcrumb: "Students' Section",
+          icon: '🧠',
+          accent: 'emerald',
+          desc: 'Continuous Memorization Process (CMP) — বিজ্ঞানসম্মত পুনরাবৃত্তি ও স্মৃতিশক্তি অনুশীলন অ্যাপ।',
+          keywords: 'cmp continuous memorization process recall master study'
+        },
+        {
+          id: 'free-text-book',
+          label: 'Free Text Book',
+          file: 'free-text-book.html',
+          category: 'students',
+          breadcrumb: "Students' Section",
+          icon: '📚',
+          accent: 'emerald',
+          desc: 'পঞ্চম থেকে দ্বাদশ শ্রেণির পাঠ্যবই (PDF), নোটস ও পড়াশোনার ফ্রি রিসোর্স।',
+          keywords: 'free text book pdf wbbse class v vi vii viii ix x books'
+        }
       ]
     },
-    { label: 'YT Channel', file: 'yt-channel.html', icon: '▶️' },
-    { label: 'WBBSE Holiday & Tour Plan', file: 'holiday-tour-plan.html', icon: '🧳' },
-    { label: 'Admin Section', file: 'admin.html', icon: '🔐' },
-    { label: 'About Me', file: 'about-me.html', icon: '👤' }
+    {
+      id: 'yt-channel',
+      label: 'YT Channel',
+      file: 'yt-channel.html',
+      category: 'media-plan',
+      breadcrumb: 'Media & Updates',
+      icon: '▶️',
+      accent: 'rose',
+      externalUrl: 'https://www.youtube.com/@masterybroadcast',
+      desc: 'Mastery Broadcast YouTube চ্যানেলের সমস্ত ভিডিও, ডকুমেন্ট লিংক ও আপডেট হাব।',
+      keywords: 'yt youtube channel mastery broadcast video updates'
+    },
+    {
+      id: 'holiday-tour-plan',
+      label: 'WBBSE Holiday & Tour Plan',
+      file: 'holiday-tour-plan.html',
+      category: 'media-plan',
+      breadcrumb: 'Calendar & Travel',
+      icon: '🧳',
+      accent: 'amber',
+      desc: 'WBBSE ছুটির তালিকা ও ছুটির দিন মিলিয়ে ভ্রমণ পরিকল্পনার ইন্টারঅ্যাক্টিভ গাইড।',
+      keywords: 'wbbse holiday list calendar tour plan travel vacation'
+    },
+    {
+      id: 'admin-section',
+      label: 'Admin Section',
+      file: 'admin.html',
+      category: 'admin-about',
+      breadcrumb: 'Administration',
+      icon: '🔐',
+      accent: 'slate',
+      desc: 'পাসওয়ার্ড-সুরক্ষিত মডুলার অ্যাডমিন প্যানেল, স্টুডিও ও ডেটা ম্যানেজমেন্ট ড্যাশবোর্ড।',
+      keywords: 'admin section login panel dashboard control'
+    },
+    {
+      id: 'about-me',
+      label: 'About Me',
+      file: 'about-me.html',
+      category: 'admin-about',
+      breadcrumb: 'Profile & Contact',
+      icon: '👤',
+      accent: 'slate',
+      desc: 'পরিচিতি, শিক্ষামূলক উদ্যোগ, যোগাযোগ ও Mastery Broadcast-এর লক্ষ্য।',
+      keywords: 'about me profile contact author mastery broadcast'
+    }
   ];
+
+  // Expose MENU globally so index.html can read it as a Single Source of Truth
+  window.MASTERY_MENU = MENU;
+  try { window.dispatchEvent(new Event('mb-menu-ready')); } catch (e) {}
+
+  // Skip injecting duplicate navbar on index.html (which renders its own hero header)
+  if ((document.body && document.body.getAttribute('data-mb-no-inject') === '1') || document.getElementById('mb-global-header')) {
+    return;
+  }
 
   // Auto-detect GitHub Pages base URL & active page (works on both GitHub Pages AND Google Apps Script!)
   const curScript = document.currentScript;
@@ -62,7 +224,7 @@
     return false;
   }
 
-  // Scoped CSS so navbar NEVER clashes with any sub-page's Tailwind/Bootstrap/custom CSS
+  // Scoped CSS so navbar NEVER clashes with any sub-page's CSS
   const style = document.createElement('style');
   style.id = 'mb-global-header-style';
   style.textContent = `
@@ -122,24 +284,9 @@
       background: #ffffff;
       display: none;
     }
-    .mb-brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      color: #0f172a;
-      letter-spacing: -0.01em;
-      line-height: 1.15;
-    }
-    .mb-brand-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: #1e40af;
-      line-height: 1.15;
-    }
-    .mb-desktop-nav {
-      display: none;
-      align-items: center;
-      gap: 4px;
-    }
+    .mb-brand-title { font-size: 15px; font-weight: 800; color: #0f172a; letter-spacing: -0.01em; line-height: 1.15; }
+    .mb-brand-sub { font-size: 11px; font-weight: 600; color: #1e40af; line-height: 1.15; }
+    .mb-desktop-nav { display: none; align-items: center; gap: 4px; }
     @media (min-width: 1120px) {
       .mb-desktop-nav { display: flex; }
       #mb-mob-toggle { display: none !important; }
@@ -160,18 +307,9 @@
       white-space: nowrap;
       transition: background 0.15s ease, color 0.15s ease;
     }
-    .mb-nav-link:hover {
-      background: #f1f5f9;
-      color: #0b1c40;
-    }
-    .mb-nav-link.mb-active {
-      background: #0b1c40;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .mb-group {
-      position: relative;
-    }
+    .mb-nav-link:hover { background: #f1f5f9; color: #0b1c40; }
+    .mb-nav-link.mb-active { background: #0b1c40; color: #ffffff; font-weight: 700; }
+    .mb-group { position: relative; }
     .mb-dropdown {
       position: absolute;
       top: 100%;
@@ -185,11 +323,7 @@
       z-index: 99995;
     }
     .mb-group:hover > .mb-dropdown,
-    .mb-group:focus-within > .mb-dropdown {
-      opacity: 1;
-      visibility: visible;
-      transform: translateY(0);
-    }
+    .mb-group:focus-within > .mb-dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
     .mb-dropdown-card {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -215,18 +349,9 @@
       text-align: left;
       transition: background 0.14s ease, color 0.14s ease;
     }
-    .mb-drop-item:hover {
-      background: #eff6ff;
-      color: #1e3a8a;
-    }
-    .mb-drop-item.mb-active {
-      background: #0b1c40;
-      color: #ffffff;
-      font-weight: 700;
-    }
-    .mb-sub-group {
-      position: relative;
-    }
+    .mb-drop-item:hover { background: #eff6ff; color: #1e3a8a; }
+    .mb-drop-item.mb-active { background: #0b1c40; color: #ffffff; font-weight: 700; }
+    .mb-sub-group { position: relative; }
     .mb-flyout {
       position: absolute;
       left: 100%;
@@ -240,11 +365,7 @@
       z-index: 99998;
     }
     .mb-sub-group:hover > .mb-flyout,
-    .mb-sub-group:focus-within > .mb-flyout {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(0);
-    }
+    .mb-sub-group:focus-within > .mb-flyout { opacity: 1; visibility: visible; transform: translateX(0); }
     .mb-mob-btn {
       display: inline-flex;
       align-items: center;
@@ -285,11 +406,7 @@
       text-decoration: none;
       cursor: pointer;
     }
-    .mb-mob-item.mb-active {
-      background: #0b1c40;
-      color: #ffffff;
-      border-color: #0b1c40;
-    }
+    .mb-mob-item.mb-active { background: #0b1c40; color: #ffffff; border-color: #0b1c40; }
     .mb-mob-sub {
       display: none;
       padding: 4px 0 6px 14px;
@@ -311,9 +428,7 @@
     }
     .mb-mob-leaf:hover { background: #eff6ff; color: #1e3a8a; }
     .mb-mob-leaf.mb-active { background: #0b1c40; color: #ffffff; }
-    @media print {
-      #mb-global-header { display: none !important; }
-    }
+    @media print { #mb-global-header { display: none !important; } }
   `;
   document.head.appendChild(style);
 
@@ -328,30 +443,26 @@
         if (sub.children) {
           const leaves = sub.children.map(leaf => {
             const lCls = isGroupActive(leaf) ? 'mb-drop-item mb-active' : 'mb-drop-item';
-            return `<a ${linkAttrs(leaf.file)} class="${lCls}"><span>${leaf.icon} ${leaf.label}</span></a>`;
+            return `<a ${linkAttrs(leaf.file)} class="${lCls}"><span>${leaf.icon || '📄'} ${leaf.label}</span></a>`;
           }).join('');
           return `
             <div class="mb-sub-group">
               <button type="button" class="mb-drop-item">
-                <span>${sub.icon} ${sub.label}</span>
+                <span>${sub.icon || '📂'} ${sub.label}</span>
                 <span style="opacity:.6">▸</span>
               </button>
-              <div class="mb-flyout">
-                <div class="mb-dropdown-card">${leaves}</div>
-              </div>
+              <div class="mb-flyout"><div class="mb-dropdown-card">${leaves}</div></div>
             </div>
           `;
         }
         const sCls = isGroupActive(sub) ? 'mb-drop-item mb-active' : 'mb-drop-item';
-        return `<a ${linkAttrs(sub.file)} class="${sCls}"><span>${sub.icon} ${sub.label}</span></a>`;
+        return `<a ${linkAttrs(sub.file)} class="${sCls}"><span>${sub.icon || '📄'} ${sub.label}</span></a>`;
       }).join('');
 
       return `
         <div class="mb-group">
           <button type="button" class="${grpCls}">${item.label} <span style="font-size:10px;opacity:.75">▾</span></button>
-          <div class="mb-dropdown">
-            <div class="mb-dropdown-card">${subHtml}</div>
-          </div>
+          <div class="mb-dropdown"><div class="mb-dropdown-card">${subHtml}</div></div>
         </div>
       `;
     }).join('');
@@ -361,7 +472,7 @@
     return MENU.map((item, idx) => {
       if (!item.children) {
         const cls = isGroupActive(item) ? 'mb-mob-item mb-active' : 'mb-mob-item';
-        return `<a ${linkAttrs(item.file)} class="${cls}"><span>${item.icon} ${item.label}</span></a>`;
+        return `<a ${linkAttrs(item.file)} class="${cls}"><span>${item.icon || '📄'} ${item.label}</span></a>`;
       }
       const subId = `mb-mob-sub-${idx}`;
       const subHtml = item.children.map((sub, sIdx) => {
@@ -369,22 +480,22 @@
           const nestedId = `mb-mob-sub-${idx}-${sIdx}`;
           const leaves = sub.children.map(leaf => {
             const lCls = isGroupActive(leaf) ? 'mb-mob-leaf mb-active' : 'mb-mob-leaf';
-            return `<a ${linkAttrs(leaf.file)} class="${lCls}"><span>${leaf.icon}</span><span>${leaf.label}</span></a>`;
+            return `<a ${linkAttrs(leaf.file)} class="${lCls}"><span>${leaf.icon || '📄'}</span><span>${leaf.label}</span></a>`;
           }).join('');
           return `
             <button type="button" class="mb-mob-item" data-mb-acc="${nestedId}" style="font-size:12.5px;padding:8px 10px;">
-              <span>${sub.icon} ${sub.label}</span><span>▾</span>
+              <span>${sub.icon || '📂'} ${sub.label}</span><span>▾</span>
             </button>
             <div id="${nestedId}" class="mb-mob-sub">${leaves}</div>
           `;
         }
         const sCls = isGroupActive(sub) ? 'mb-mob-leaf mb-active' : 'mb-mob-leaf';
-        return `<a ${linkAttrs(sub.file)} class="${sCls}"><span>${sub.icon}</span><span>${sub.label}</span></a>`;
+        return `<a ${linkAttrs(sub.file)} class="${sCls}"><span>${sub.icon || '📄'}</span><span>${sub.label}</span></a>`;
       }).join('');
 
       return `
         <button type="button" class="mb-mob-item" data-mb-acc="${subId}">
-          <span>${item.icon} ${item.label}</span><span>▾</span>
+          <span>${item.icon || '📂'} ${item.label}</span><span>▾</span>
         </button>
         <div id="${subId}" class="mb-mob-sub">${subHtml}</div>
       `;
@@ -396,7 +507,7 @@
   header.className = 'no-print';
   header.innerHTML = `
     <div class="mb-nav-inner">
-      <a ${linkAttrs("index.html")} class="mb-brand">
+      <a ${linkAttrs('index.html')} class="mb-brand">
         <div class="mb-brand-crest">
           <img id="mb-nav-logo-img" src="${baseUrl}logo.png" alt="Mastery Broadcast Logo" />
           <svg id="mb-nav-logo-fb" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
@@ -434,7 +545,6 @@
     });
   }
 
-  // Also set browser tab favicon automatically if page doesn't have one
   if (!document.querySelector('link[rel~="icon"]')) {
     const fav = document.createElement('link');
     fav.rel = 'icon';
