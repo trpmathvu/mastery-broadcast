@@ -1,0 +1,1663 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROPA 2009 & 2019 বকেয়া মহার্ঘ ভাতা (Arrear DA) অটো-ক্যালকুলেটর</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #eef2ff 0%, #fdf4ff 50%, #f0fdf4 100%);
+      color: #0f172a;
+    }
+    .font-mono-num {
+      font-family: 'Inter', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 10px 40px -10px rgba(30, 41, 59, 0.08);
+      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .glass-card:hover {
+      box-shadow: 0 15px 50px -10px rgba(30, 41, 59, 0.12);
+      transform: translateY(-2px);
+    }
+    .gradient-header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #4338ca 50%, #0d9488 100%);
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+      border-radius: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 6px;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .glass-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        transform: none !important;
+      }
+      
+      /* Ensure full table prints without scrolling cutoff */
+      #monthlyTableWrapper {
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+      }
+      
+      /* Better page breaks for the 141-month table */
+      table {
+        page-break-inside: auto;
+        width: 100% !important;
+      }
+      tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      thead {
+        display: table-header-group;
+      }
+      tfoot {
+        display: table-footer-group;
+      }
+      
+      /* Force browsers to print background colors and borders */
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-12">
+
+  <!-- Top Toast Notification -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 hidden max-w-sm transition-all duration-300 no-print">
+    <div id="toastBox" class="flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium bg-emerald-950 text-emerald-100 border-emerald-700">
+      <span id="toastIcon" class="text-lg">✅</span>
+      <div class="flex-1">
+        <p id="toastTitle" class="font-bold">সফল হয়েছে</p>
+        <p id="toastMessage" class="text-xs opacity-90 mt-0.5"></p>
+      </div>
+      <button id="toastCloseBtn" type="button" class="text-xs opacity-75 hover:opacity-100 px-1">✕</button>
+    </div>
+  </div>
+
+  <!-- Header Banner -->
+  <header class="gradient-header text-white shadow-lg no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold tracking-wide mb-2">
+            <span>🔖 ROPA 2009 (Memo 46-SE(B)) & ROPA 2019 (Memo 437-SE) অনুমোদিত ফর্মুলা</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">
+            বকেয়া মহার্ঘ ভাতা (Arrear DA: 2008-2019) অটো-ক্যালকুলেটর
+          </h1>
+          <p class="text-xs sm:text-sm text-indigo-100 mt-1 max-w-3xl">
+            কর্মরত (Serving) ও অবসরপ্রাপ্ত (Retired) উভয় ধরণের শিক্ষক ও কর্মচারীদের 10/18/20 বছর পূর্তি, প্রমোশন, স্কেল পরিবর্তন এবং মাসের মাঝামাঝি (Part-Month Pro-Rata) যোগদানসহ 141 মাসের (April 2008 – December 2019) নির্ভুল বকেয়া ডিএ গণনা।
+          </p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex flex-wrap gap-2 mt-5 pt-3 border-t border-white/15">
+        <button type="button" data-tab="tab-calculator" class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-950 shadow-sm transition flex items-center gap-1.5">
+          <span>🔢</span> 1. ড্যাশবোর্ড ও অটো-ক্যালকুলেটর
+        </button>
+        <button type="button" data-tab="tab-monthly" class="nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5">
+          <span>📉</span> 2. মাসভিত্তিক ক্লেইম শিট (141 মাস)
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-6">
+
+    <!-- ==================== TAB 1: DASHBOARD & CALCULATOR ==================== -->
+    <section id="tab-calculator" class="tab-panel space-y-6">
+
+      <!-- Top Summary KPI Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-indigo-600 bg-gradient-to-br from-indigo-50/90 to-white hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-indigo-700">মোট বকেয়া ডিএ (2008-2019)</span>
+            <span class="text-lg">💰</span>
+          </div>
+          <p id="kpiTotalArrear" class="text-2xl font-extrabold text-indigo-950 font-mono-num mt-1">₹0</p>
+          <p id="kpiActiveMonths" class="text-xs text-slate-600 mt-1">মোট সক্রিয় মাস: 0 টি</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-purple-600 bg-gradient-to-br from-purple-50/90 to-white hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-purple-700">1st Phase (April 2008 – 2015)</span>
+            <span class="text-lg">📅</span>
+          </div>
+          <p id="kpiArrear2008_2015" class="text-2xl font-extrabold text-purple-950 font-mono-num mt-1">₹0</p>
+          <p class="text-xs text-slate-600 mt-1">April 2008 থেকে December 2015</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-emerald-600 bg-gradient-to-br from-emerald-50/90 to-white hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">2nd Phase (January 2016 – 2019)</span>
+            <span class="text-lg">📈</span>
+          </div>
+          <p id="kpiArrear2016_2019" class="text-2xl font-extrabold text-emerald-950 font-mono-num mt-1">₹0</p>
+          <p class="text-xs text-slate-600 mt-1">January 2016 থেকে December 2019</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-amber-500 bg-gradient-to-br from-amber-50/90 to-white hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-800">Installment 1 and 2 (2016-2019 এর 50%)</span>
+            <span class="text-lg">🏦</span>
+          </div>
+          <p id="kpiInstallmentSplit" class="text-lg font-extrabold text-amber-950 font-mono-num mt-1">₹0 / ₹0</p>
+          <p class="text-xs text-slate-600 mt-1">মার্চ 2026 (1ম) ও সেপ্টেম্বর 2026 (2য়)</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-4 border-l-4 border-l-rose-600 bg-gradient-to-br from-rose-50/90 to-white hover:scale-105 transition-transform">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-rose-700">25% সুপ্রিম কোর্ট অন্তর্বর্তী</span>
+            <span class="text-lg">⚖️</span>
+          </div>
+          <p id="kpiSupremeCourt25" class="text-2xl font-extrabold text-rose-950 font-mono-num mt-1">₹0</p>
+          <p id="kpiFinalBasic2019" class="text-xs text-slate-600 mt-1">ডিসেম্বর 2019 বেসিক: ₹0</p>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Grid: Left = Employee & Benefits Form, Right = Live Analysis & Google Sheet Sync -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Left Form Column (7 cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <form id="daCalcForm" class="glass-card rounded-2xl p-5 sm:p-6 space-y-6">
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+              <div>
+                <h2 class="text-lg font-bold text-indigo-950 flex items-center gap-2">
+                  <span>📝</span> কর্মচারীর মৌলিক তথ্য (Basic Information)
+                </h2>
+                <p class="text-xs text-slate-500">তথ্য পরিবর্তন করার সাথে সাথেই ডানদিকে ও নিচে স্বয়ংক্রিয়ভাবে হিসাব আপডেট হবে</p>
+              </div>
+              <span id="partMonthStatusPill" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
+                FULL MONTH JOINING
+              </span>
+            </div>
+
+            <!-- Section 1: Identity & Institution -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="instName" class="block text-xs font-bold text-slate-700 mb-1">প্রতিষ্ঠানের নাম (Institution Name) *</label>
+                <input type="text" id="instName" value="" placeholder="আপনার প্রতিষ্ঠানের নাম লিখুন" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition" required />
+              </div>
+              <div>
+                <label for="udiseCode" class="block text-xs font-bold text-slate-700 mb-1">U-DISE / Institution Code</label>
+                <input type="text" id="udiseCode" value="" placeholder="প্রতিষ্ঠানের কোড (ঐচ্ছিক)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono-num focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+              </div>
+              <div>
+                <label for="empName" class="block text-xs font-bold text-slate-700 mb-1">কর্মচারীর নাম (Employee Name) *</label>
+                <input type="text" id="empName" value="" placeholder="আপনার নাম লিখুন" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-indigo-500 outline-none transition" required />
+              </div>
+              <div>
+                <label for="empCode" class="block text-xs font-bold text-slate-700 mb-1">কর্মচারী কোড ও পদবী (OSMS Code / Designation)</label>
+                <input type="text" id="empCode" value="" placeholder="কোড এবং পদবী" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+              </div>
+            </div>
+
+            <!-- Section 2: Employee Type, Option Date, Basic Pay & Scale Helper -->
+            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-4 shadow-inner">
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="empType" class="block text-xs font-bold text-indigo-950 mb-1">কর্মচারীর ধরন (Type of Employee) *</label>
+                  <select id="empType" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-bold text-indigo-900 focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    <option value="SERVING EMPLOYEE">SERVING EMPLOYEE (কর্মরত)</option>
+                    <option value="RETIRED EMPLOYEE">RETIRED EMPLOYEE (অবসরপ্রাপ্ত)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="optionDate" class="block text-xs font-bold text-indigo-950 mb-1">ROPA 2009 অপশন / জয়েনিং তারিখ *</label>
+                  <input type="date" id="optionDate" value="2008-04-01" min="2006-01-01" max="2019-12-31" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-mono-num font-semibold focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+                </div>
+
+                <div>
+                  <label for="initialBasic" class="block text-xs font-bold text-indigo-950 mb-1">ঐ তারিখে পূর্ণ Basic Pay (BP+GP) ₹ *</label>
+                  <input type="number" id="initialBasic" value="" placeholder="Basic Pay" min="4000" max="100000" step="10" class="w-full px-3 py-2 rounded-xl border border-indigo-300 bg-white text-sm font-mono-num font-bold text-indigo-950 focus:ring-2 focus:ring-indigo-500 outline-none transition" />
+                </div>
+              </div>
+
+              <!-- ROPA 2009 Scale Selector & Part-Month Live Readout -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label for="ropaScaleSelect" class="block text-xs font-semibold text-slate-700 mb-1">ROPA 2009 পে-ব্যান্ড ও গ্রেড পে (Entry Pay গাইড):</label>
+                  <select id="ropaScaleSelect" class="w-full px-3 py-1.5 rounded-lg border border-indigo-300 bg-indigo-50/50 text-xs text-indigo-900 font-semibold focus:ring-2 focus:ring-indigo-500 outline-none transition">
+                    <option value="PB4_5400">PB-4 (₹9,000–40,500) + GP ₹5,400 (Level 16 / HM)</option>
+                    <option value="PB4_4800" selected>PB-4 (₹9,000–40,500) + GP ₹4,800 (Level 15 / PG/Hons)</option>
+                    <option value="PB4_4700">PB-4 (₹9,000–40,500) + GP ₹4,700 (Level 14)</option>
+                    <option value="PB4_4600">PB-4 (₹9,000–40,500) + GP ₹4,600 (Level 13 / AHM)</option>
+                    <option value="PB4_4400">PB-4 (₹9,000–40,500) + GP ₹4,400 (Level 12)</option>
+                    <option value="PB3_4100">PB-3 (₹7,100–37,600) + GP ₹4,100 (Level 11 / Graduate)</option>
+                    <option value="PB3_3900">PB-3 (₹7,100–37,600) + GP ₹3,900 (Level 10 / U.G.)</option>
+                    <option value="PB3_3600">PB-3 (₹7,100–37,600) + GP ₹3,600 (Level 9)</option>
+                    <option value="PB3_3200">PB-3 (₹7,100–37,600) + GP ₹3,200 (Level 8)</option>
+                    <option value="PB2_2900">PB-2 (₹5,400–25,200) + GP ₹2,900 (Level 7)</option>
+                    <option value="PB2_2600">PB-2 (₹5,400–25,200) + GP ₹2,600 (Level 6 / Pri. Trained)</option>
+                    <option value="PB2_2300">PB-2 (₹5,400–25,200) + GP ₹2,300 (Level 5 / Group C)</option>
+                    <option value="PB2_2100">PB-2 (₹5,400–25,200) + GP ₹2,100 (Level 4)</option>
+                    <option value="PB2_1900">PB-2 (₹5,400–25,200) + GP ₹1,900 (Level 3)</option>
+                    <option value="PB1_1800">PB-1 (₹4,900–16,200) + GP ₹1,800 (Level 2)</option>
+                    <option value="PB1_1700">PB-1 (₹4,900–16,200) + GP ₹1,700 (Level 1 / Group D)</option>
+                  </select>
+                </div>
+                <div id="partMonthDetailBox" class="px-3 py-2 rounded-xl bg-white border border-indigo-200 text-xs text-slate-700 flex items-center justify-between shadow-sm">
+                  <span>জয়েনিং মাসের কার্যকরী বেসিক:</span>
+                  <strong id="joiningMonthEffectiveBasic" class="text-indigo-900 font-mono-num text-sm">₹11,172</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Retirement Details (Conditional for RETIRED EMPLOYEE) -->
+            <div id="retirementSection" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-3 shadow-inner">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-rose-900 flex items-center gap-1.5">
+                  <span>👴</span> অবসর সংক্রান্ত তথ্য (Retirement Details)
+                </h3>
+                <span class="text-xs px-2 py-0.5 rounded bg-rose-200 text-rose-900 font-semibold">পেনশন ডিএ = 50% লাস্ট বেসিকের ওপর</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="retirementDate" class="block text-xs font-bold text-rose-900 mb-1">অবসরের তারিখ (Date of Retirement)</label>
+                  <input type="date" id="retirementDate" value="" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs font-mono-num transition" />
+                </div>
+                <div>
+                  <label for="lastBasicDrawn" class="block text-xs font-bold text-rose-900 mb-1">শেষ গৃহীত বেসিক পে (Last Basic Pay) ₹</label>
+                  <input type="number" id="lastBasicDrawn" value="" placeholder="Last Basic" step="10" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs font-mono-num font-bold transition" />
+                </div>
+                <div>
+                  <label for="commutedPct" class="block text-xs font-bold text-rose-900 mb-1">কমিউটেশন হার (Commutation %)</label>
+                  <input type="number" id="commutedPct" value="40" min="0" max="40" class="w-full px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-xs font-mono-num transition" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1 text-xs">
+                <div class="p-2 rounded-lg bg-white border border-rose-200 shadow-sm">
+                  Effective Basic Pension (50%): <strong id="effectivePensionDisplay" class="font-mono-num text-rose-900">₹12,260</strong>
+                </div>
+                <div class="p-2 rounded-lg bg-white border border-rose-200 shadow-sm">
+                  Reduced Basic Pension (Drawn): <strong id="reducedPensionDisplay" class="font-mono-num text-rose-900">₹7,356</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 4: Successive Benefits Where Scale NOT Changed (SNC) -->
+            <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-3 shadow-inner">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-emerald-950 flex items-center gap-1.5">
+                    <span>🎯</span> ক্রমান্বয় সুবিধা — যেখানে স্কেল পরিবর্তন হয়নি (Scale Not Changed / SNC)
+                  </h3>
+                  <p class="text-xs text-emerald-800">ROPA 2009 Para 9 অনুযায়ী 3% অতিরিক্ত ইনক্রিমেন্ট (পরবর্তী 10-এর গুণিতকে রাউন্ডেড) ও পার্ট-মান্থ প্রো-রাটা হিসাব</p>
+                </div>
+              </div>
+
+              <div class="space-y-2.5">
+                <!-- SNC 10 Years -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-emerald-200 shadow-sm hover:border-emerald-400 transition-colors">
+                  <label class="sm:col-span-4 flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="enableSnc10" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4 transition" />
+                    <span>10 বছর পূর্তি (10 Yrs SNC)</span>
+                  </label>
+                  <div class="sm:col-span-4">
+                    <input type="date" id="snc10Date" value="" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                  </div>
+                  <div class="sm:col-span-4 text-right text-xs text-slate-500 font-mono-num" id="snc10Preview">
+                    তারিখ দিন / প্রযোজ্য নয়
+                  </div>
+                </div>
+
+                <!-- SNC 20 Years -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-emerald-200 shadow-sm hover:border-emerald-400 transition-colors">
+                  <label class="sm:col-span-4 flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="enableSnc20" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4 transition" />
+                    <span>20 বছর পূর্তি (20 Yrs SNC)</span>
+                  </label>
+                  <div class="sm:col-span-4">
+                    <input type="date" id="snc20Date" value="" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                  </div>
+                  <div class="sm:col-span-4 text-right text-xs text-slate-500 font-mono-num" id="snc20Preview">
+                    তারিখ দিন / প্রযোজ্য নয়
+                  </div>
+                </div>
+
+                <!-- SNC Other -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-emerald-200 shadow-sm hover:border-emerald-400 transition-colors">
+                  <label class="sm:col-span-4 flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                    <input type="checkbox" id="enableSncOther" class="rounded text-emerald-600 focus:ring-emerald-500 h-4 w-4 transition" />
+                    <span>অন্যান্য ইনক্রিমেন্ট (SNC Other)</span>
+                  </label>
+                  <div class="sm:col-span-4">
+                    <input type="date" id="sncOtherDate" value="" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                  </div>
+                  <div class="sm:col-span-4 text-right text-xs text-slate-500 font-mono-num" id="sncOtherPreview">
+                    তারিখ দিন / প্রযোজ্য নয়
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 5: Successive Benefits Where Scale CHANGED (SC) -->
+            <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3 shadow-inner">
+              <div>
+                <h3 class="text-sm font-bold text-amber-950 flex items-center gap-1.5">
+                  <span>✨</span> যেখানে পে-স্কেল বা গ্রেড পে পরিবর্তন হয়েছে (Scale Changed / SC)
+                </h3>
+                <p class="text-xs text-amber-900">18 বছর পূর্তি (+₹300 GP সহ 3%), পদোন্নতি (HM / প্রমোশন), অথবা গ্রেড পে আপগ্রেডেশন (যেমন 01/07/2016 তে GP 2300 → 2600)</p>
+              </div>
+
+              <div class="space-y-2.5">
+                <!-- SC 18 Years -->
+                <div class="bg-white p-3 rounded-xl border border-amber-200 space-y-2 shadow-sm hover:border-amber-400 transition-colors">
+                  <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                      <input type="checkbox" id="enableSc18" class="rounded text-amber-600 focus:ring-amber-500 h-4 w-4 transition" />
+                      <span>18 বছর পূর্তি (18 Years SC Benefit)</span>
+                    </label>
+                    <button type="button" id="autoCalcSc18Btn" class="text-xs px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">
+                      ⚡ অটো (+3% ও +₹300 GP) হিসাব করুন
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <span class="block text-[11px] text-slate-500">পুরাতন বেসিক (Old BP) ₹</span>
+                      <input type="number" id="sc18OldBp" placeholder="যেমন 18500" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-slate-500">নতুন বেসিক (New BP) ₹</span>
+                      <input type="number" id="sc18NewBp" placeholder="যেমন 19360" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold transition" />
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-slate-500">কার্যকর হওয়ার তারিখ</span>
+                      <input type="date" id="sc18Date" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SC Promotion -->
+                <div class="bg-white p-3 rounded-xl border border-amber-200 space-y-2 shadow-sm hover:border-amber-400 transition-colors">
+                  <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                      <input type="checkbox" id="enableScPromo" class="rounded text-amber-600 focus:ring-amber-500 h-4 w-4 transition" />
+                      <span>পদোন্নতি / প্রমোশন (HM / Scale Upgradation)</span>
+                    </label>
+                    <button type="button" id="autoCalcScPromoBtn" class="text-xs px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">
+                      ⚡ ROPA Para 11 প্রমোশন ফিক্সেশন (+₹600 GP)
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <span class="block text-[11px] text-slate-500">পুরাতন বেসিক (Old BP) ₹</span>
+                      <input type="number" id="scPromoOldBp" placeholder="যেমন 21420" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-slate-500">নতুন বেসিক (New BP) ₹</span>
+                      <input type="number" id="scPromoNewBp" placeholder="যেমন 22670" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold transition" />
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-slate-500">প্রমোশনের তারিখ</span>
+                      <input type="date" id="scPromoDate" value="" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                    </div>
+                  </div>
+                </div>
+
+                <!-- SC Other -->
+                <div class="bg-white p-3 rounded-xl border border-amber-200 space-y-2 shadow-sm hover:border-amber-400 transition-colors">
+                  <div class="flex items-center justify-between">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                      <input type="checkbox" id="enableScOther" class="rounded text-amber-600 focus:ring-amber-500 h-4 w-4 transition" />
+                      <span>অন্যান্য স্কেল পরিবর্তন (GP 2300→2600 / উচ্চতর ডিগ্রি)</span>
+                    </label>
+                    <button type="button" id="autoCalcGpUpgradeBtn" class="text-xs px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-semibold transition">
+                      ⚡ +₹300 GP আপগ্রেড
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <div>
+                      <span class="block text-[11px] text-slate-500">পুরাতন বেসিক (Old BP) ₹</span>
+                      <input type="number" id="scOtherOldBp" placeholder="যেমন 10500" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-slate-500">নতুন বেসিক (New BP) ₹</span>
+                      <input type="number" id="scOtherNewBp" placeholder="যেমন 10800" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num font-bold transition" />
+                    </div>
+                    <div>
+                      <span class="block text-[11px] text-slate-500">কার্যকর হওয়ার তারিখ</span>
+                      <input type="date" id="scOtherDate" value="" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-mono-num transition" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- Right Analysis & Visual Summary Column (5 cols) -->
+        <div class="lg:col-span-5 space-y-6">
+
+          <!-- Executive Summary Card -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+              <div>
+                <h2 class="text-base font-bold text-indigo-950">📊 চূড়ান্ত বকেয়া ডিএ বিবরণী (Summary Sheet)</h2>
+                <p id="summaryEmpSubtitle" class="text-xs text-slate-600 font-medium"></p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" id="downloadSummaryPdfBtn" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow hover:shadow-md transition">
+                  ⬇️ PDF
+                </button>
+                <button type="button" id="printSummaryBtn" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow hover:shadow-md transition">
+                  🖨️ প্রিন্ট
+                </button>
+              </div>
+            </div>
+
+            <div id="summaryPrintArea" class="overflow-hidden rounded-xl border border-slate-200 shadow-sm bg-white">
+              <table class="w-full text-xs sm:text-sm">
+                <tbody class="divide-y divide-slate-200">
+                  <tr class="bg-slate-50 hover:bg-slate-100 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-slate-700">কর্মচারীর ধরন ও জয়েনিং/অপশন</td>
+                    <td id="tblEmpTypeAndDate" class="py-2.5 px-3 text-right font-bold text-slate-900 font-mono-num"></td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-slate-700">প্রারম্ভিক বেসিক ও পার্ট-মান্থ স্ট্যাটাস</td>
+                    <td id="tblInitialBasicInfo" class="py-2.5 px-3 text-right font-bold text-indigo-800 font-mono-num"></td>
+                  </tr>
+                  <tr class="bg-slate-50 hover:bg-slate-100 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-slate-700">মোট প্রাপ্য কেন্দ্রীয় ডিএ (Admissible Central DA)</td>
+                    <td id="tblTotalAdmissibleDa" class="py-2.5 px-3 text-right font-bold text-emerald-700 font-mono-num"></td>
+                  </tr>
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-slate-700">মোট গৃহীত রাজ্য ডিএ (Drawn State DA)</td>
+                    <td id="tblTotalDrawnDa" class="py-2.5 px-3 text-right font-bold text-slate-700 font-mono-num"></td>
+                  </tr>
+                  <tr class="bg-indigo-50/90 hover:bg-indigo-100 transition-colors">
+                    <td class="py-3 px-3 font-extrabold text-indigo-950">মোট বকেয়া মহার্ঘ ভাতা (TOTAL DA PAYABLE)</td>
+                    <td id="tblTotalNetArrear" class="py-3 px-3 text-right font-extrabold text-lg text-indigo-900 font-mono-num"></td>
+                  </tr>
+                  <tr class="hover:bg-purple-50 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-purple-800">1ম পর্যায় বকেয়া (2008 থেকে 2015)</td>
+                    <td id="tblPhase1Arrear" class="py-2.5 px-3 text-right font-bold text-purple-900 font-mono-num"></td>
+                  </tr>
+                  <tr class="bg-slate-50 hover:bg-emerald-50 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-emerald-800">2য় পর্যায় বকেয়া (2016 থেকে 2019)</td>
+                    <td id="tblPhase2Arrear" class="py-2.5 px-3 text-right font-bold text-emerald-900 font-mono-num"></td>
+                  </tr>
+                  <tr class="hover:bg-amber-50 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-amber-900">1ম কিস্তি (মার্চ 2026 — 2016-19 এর 50%)</td>
+                    <td id="tblInst1" class="py-2.5 px-3 text-right font-bold text-amber-800 font-mono-num"></td>
+                  </tr>
+                  <tr class="bg-slate-50 hover:bg-amber-50 transition-colors">
+                    <td class="py-2.5 px-3 font-semibold text-amber-900">2য় কিস্তি (সেপ্টেম্বর 2026 — অবশিষ্ট 50%)</td>
+                    <td id="tblInst2" class="py-2.5 px-3 text-right font-bold text-amber-800 font-mono-num"></td>
+                  </tr>
+                  <tr class="bg-rose-50/80 hover:bg-rose-100 transition-colors">
+                    <td class="py-2.5 px-3 font-bold text-rose-900">সুপ্রিম কোর্টের নির্দেশে মোট বকেয়ার 25%</td>
+                    <td id="tblSc25Total" class="py-2.5 px-3 text-right font-extrabold text-rose-700 font-mono-num"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Quick jump to Monthly Claim Sheet -->
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" id="jumpToMonthlyBtn" class="flex-1 py-2 px-3 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-bold text-xs transition text-center">
+                🔎 141 মাসের বিস্তারিত ক্লেইম শিট দেখুন →
+              </button>
+            </div>
+          </div>
+
+          <!-- Chart Card: Year-wise Arrear DA Breakdown -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">📈 বর্ষভিত্তিক বকেয়া ডিএ এবং কেন্দ্রীয় বনাম রাজ্য ডিএ তুলনা</h3>
+              <span class="text-[11px] text-slate-500 font-mono-num">2008 – 2019</span>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="yearlyArrearChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Year-by-Year Compact Summary Table -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-800">🗓️ আর্থিক/ক্যালেন্ডার বর্ষভিত্তিক সংক্ষিপ্ত সারণি</h3>
+            <div class="overflow-x-auto max-h-64 custom-scrollbar rounded-xl border border-slate-200">
+              <table class="w-full text-xs text-left">
+                <thead class="bg-slate-100 text-slate-700 sticky top-0">
+                  <tr>
+                    <th class="py-2 px-2.5">বর্ষ (Year)</th>
+                    <th class="py-2 px-2.5 text-right">জুলাই বেসিক ₹</th>
+                    <th class="py-2 px-2.5 text-right">প্রাপ্য DA ₹</th>
+                    <th class="py-2 px-2.5 text-right">গৃহীত DA ₹</th>
+                    <th class="py-2 px-2.5 text-right">বকেয়া DA ₹</th>
+                    <th class="py-2 px-2.5 text-right">২৫% ₹</th>
+                  </tr>
+                </thead>
+                <tbody id="yearlySummaryTbody" class="divide-y divide-slate-200 font-mono-num"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 141-MONTH DETAILED CLAIM SHEET ==================== -->
+    <section id="tab-monthly" class="tab-panel hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 pb-4 no-print">
+          <div>
+            <h2 class="text-xl font-bold text-indigo-950">
+              📋 মাসভিত্তিক বকেয়া মহার্ঘ ভাতা ক্লেইম শিট (এপ্রিল ২০০৮ – ডিসেম্বর ২০১৯)
+            </h2>
+            <p class="text-xs text-slate-600 mt-0.5">
+              আপনার Google Drive-এর <span class="font-semibold text-indigo-800">GENERATE ARREAR DA CLAIM SHEET</span> এবং <span class="font-semibold text-indigo-800">ARREAR DA CALCULATOR</span> উভয় ফরম্যাটেই নিরীক্ষণ ও প্রিন্ট করার সুবিধা।
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="claimSheetFormatSelect" class="px-3 py-2 rounded-xl border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-950 transition">
+              <option value="COMPACT">📊 সংক্ষিপ্ত মাসিক ভিউ (141 সারি — State vs Central DA %)</option>
+              <option value="OFFICIAL_3ROW">📑 অফিশিয়াল 3-সারি ক্লেইম শিট (ADMISSIBLE / DRAWN / DUE + HRA, MA, P.Tax)</option>
+            </select>
+
+            <select id="yearFilterSelect" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-700 transition">
+              <option value="ALL">সব বছর (2008 – 2019)</option>
+              <option value="2008">2008</option>
+              <option value="2009">2009</option>
+              <option value="2010">2010</option>
+              <option value="2011">2011</option>
+              <option value="2012">2012</option>
+              <option value="2013">2013</option>
+              <option value="2014">2014</option>
+              <option value="2015">2015</option>
+              <option value="2016">2016</option>
+              <option value="2017">2017</option>
+              <option value="2018">2018</option>
+              <option value="2019">2019</option>
+            </select>
+
+            <button type="button" id="exportMonthlyCsvBtn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">
+              📥 CSV ডাউনলোড
+            </button>
+            <button type="button" id="downloadClaimPdfBtn" class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow transition">
+              ⬇️ PDF ডাউনলোড
+            </button>
+            <button type="button" id="printClaimSheetBtn" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow transition">
+              🖨️ অফিশিয়াল ক্লেইম শিট প্রিন্ট
+            </button>
+          </div>
+        </div>
+
+        <div id="monthlyPrintArea" class="bg-white p-2">
+          <!-- Printable Header for Official Claim Sheet -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs shadow-sm">
+            <div><strong>প্রতিষ্ঠান:</strong> <span id="claimHdrInst"></span> (<span id="claimHdrUdise"></span>)</div>
+            <div><strong>কর্মচারীর নাম:</strong> <span id="claimHdrName"></span> (<span id="claimHdrCode"></span>)</div>
+            <div><strong>অপশন তারিখ ও প্রারম্ভিক বেসিক:</strong> <span id="claimHdrOption"></span></div>
+          </div>
+
+          <!-- Monthly Table Container -->
+          <div id="monthlyTableWrapper" class="overflow-x-auto max-h-[620px] custom-scrollbar rounded-xl border border-slate-300 shadow-inner mt-4">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead id="monthlyTableThead" class="bg-indigo-950 text-white sticky top-0 z-10"></thead>
+              <tbody id="monthlyTableTbody" class="divide-y divide-slate-200 font-mono-num"></tbody>
+              <tfoot id="monthlyTableTfoot" class="bg-indigo-100 font-extrabold text-indigo-950 sticky bottom-0 font-mono-num"></tfoot>
+            </table>
+          </div>
+
+          <!-- Official Signatory Footer -->
+          <div class="grid grid-cols-3 gap-4 pt-8 pb-2 text-center text-xs font-bold text-slate-700 border-t border-dashed border-slate-300 mt-4">
+            <div>
+              <div class="h-8"></div>
+              <p class="border-t border-slate-400 pt-1 inline-block px-6">Signature of Employee</p>
+            </div>
+            <div>
+              <div class="h-8"></div>
+              <p class="border-t border-slate-400 pt-1 inline-block px-6">Signature of HOI / DDO with Seal</p>
+            </div>
+            <div>
+              <div class="h-8"></div>
+              <p class="border-t border-slate-400 pt-1 inline-block px-6">Signature of ADI / AI / DIS (SE)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. VERIFIED 141-MONTH DA RATE SCHEDULE (APR 2008 TO DEC 2019)
+    // =========================================================================
+    function getDaRatesForYearMonth(year, month) {
+      var ym = year * 100 + month;
+      var state = 0;
+      var central = 0;
+
+      if (ym >= 200804 && ym <= 200805) { state = 0.02; central = 0.12; }
+      else if (ym === 200806) { state = 0.06; central = 0.12; }
+      else if (ym >= 200807 && ym <= 200810) { state = 0.06; central = 0.16; }
+      else if (ym >= 200811 && ym <= 200812) { state = 0.09; central = 0.16; }
+      else if (ym >= 200901 && ym <= 200902) { state = 0.09; central = 0.22; }
+      else if (ym === 200903) { state = 0.12; central = 0.22; }
+      else if (ym >= 200904 && ym <= 200906) { state = 0.16; central = 0.22; }
+      else if (ym >= 200907 && ym <= 200911) { state = 0.16; central = 0.27; }
+      else if (ym === 200912) { state = 0.22; central = 0.27; }
+      else if (ym >= 201001 && ym <= 201003) { state = 0.22; central = 0.35; }
+      else if (ym >= 201004 && ym <= 201006) { state = 0.27; central = 0.35; }
+      else if (ym >= 201007 && ym <= 201011) { state = 0.27; central = 0.45; }
+      else if (ym === 201012) { state = 0.35; central = 0.45; }
+      else if (ym >= 201101 && ym <= 201106) { state = 0.35; central = 0.51; }
+      else if (ym >= 201107 && ym <= 201112) { state = 0.35; central = 0.58; }
+      else if (ym >= 201201 && ym <= 201206) { state = 0.45; central = 0.65; }
+      else if (ym >= 201207 && ym <= 201212) { state = 0.45; central = 0.72; }
+      else if (ym >= 201301 && ym <= 201306) { state = 0.52; central = 0.80; }
+      else if (ym >= 201307 && ym <= 201312) { state = 0.52; central = 0.90; }
+      else if (ym >= 201401 && ym <= 201406) { state = 0.58; central = 1.00; }
+      else if (ym >= 201407 && ym <= 201412) { state = 0.58; central = 1.07; }
+      else if (ym >= 201501 && ym <= 201506) { state = 0.65; central = 1.13; }
+      else if (ym >= 201507 && ym <= 201512) { state = 0.65; central = 1.19; }
+      else if (ym >= 201601 && ym <= 201606) { state = 0.75; central = 1.25; }
+      else if (ym >= 201607 && ym <= 201612) { state = 0.75; central = 1.32; }
+      else if (ym >= 201701 && ym <= 201706) { state = 0.85; central = 1.36; }
+      else if (ym >= 201707 && ym <= 201712) { state = 0.85; central = 1.39; }
+      else if (ym >= 201801 && ym <= 201806) { state = 1.00; central = 1.42; }
+      else if (ym >= 201807 && ym <= 201812) { state = 1.00; central = 1.48; }
+      else if (ym >= 201901 && ym <= 201906) { state = 1.25; central = 1.54; }
+      else if (ym >= 201907 && ym <= 201912) { state = 1.25; central = 1.64; }
+
+      return { state: state, central: central, diff: +(central - state).toFixed(4) };
+    }
+
+    // ROPA 2009 Para 9 Increment Rule:
+    function calcRopa2009Increment(basic) {
+      if (!basic || basic <= 0) return 0;
+      var raw = basic * 0.03;
+      var rem = raw % 10;
+      if (rem < 0.999999) {
+        return Math.floor(raw / 10) * 10;
+      }
+      return Math.ceil(raw / 10) * 10;
+    }
+
+    // West Bengal P.Tax Slab
+    function calcPTax(gross, isRetiredAfterRetire) {
+      if (isRetiredAfterRetire || gross <= 8500) return 0;
+      if (gross <= 10000) return 90;
+      if (gross <= 15000) return 110;
+      if (gross <= 25000) return 130;
+      if (gross <= 40000) return 150;
+      return 200;
+    }
+
+    function daysInMonth(year, month) {
+      return new Date(year, month, 0).getDate();
+    }
+
+    function parseDateParts(dateStr) {
+      if (!dateStr) return null;
+      var parts = dateStr.split('-');
+      if (parts.length !== 3) return null;
+      return {
+        year: parseInt(parts[0], 10),
+        month: parseInt(parts[1], 10),
+        day: parseInt(parts[2], 10)
+      };
+    }
+
+    function datedifMonths(optParts, curYear, curMonth) {
+      if (!optParts) return 0;
+      var months = (curYear - optParts.year) * 12 + (curMonth - optParts.month);
+      if (1 < optParts.day) {
+        months -= 1;
+      }
+      return months;
+    }
+
+    function formatINR(num) {
+      var n = Math.round(Number(num) || 0);
+      return '₹' + n.toLocaleString('en-IN');
+    }
+
+    // =========================================================================
+    // 2. CORE CALCULATION ENGINE
+    // =========================================================================
+    var currentCalculationResult = null;
+    var yearlyChartInstance = null;
+    var autoSaveTimer = null; // Background auto-save timer
+    const GAS_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbydfffZYQ68NGByjrnAB72ZkznvafEQ5dflCKCKPt7jXP4657mF1m-UTTipq3LwFB3oXw/exec";
+
+    var MONTH_NAMES_SHORT = [
+      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    function runFullArrearCalculation() {
+      var instName = document.getElementById('instName').value.trim() || 'Institution';
+      var udiseCode = document.getElementById('udiseCode').value.trim() || 'N/A';
+      var empName = document.getElementById('empName').value.trim() || 'Employee';
+      var empCode = document.getElementById('empCode').value.trim() || 'N/A';
+      var empType = document.getElementById('empType').value;
+
+      var optionDateStr = document.getElementById('optionDate').value || '2008-04-01';
+      var optParts = parseDateParts(optionDateStr);
+      var initialBasic = Math.max(0, Number(document.getElementById('initialBasic').value) || 0);
+
+      var retSec = document.getElementById('retirementSection');
+      if (empType === 'RETIRED EMPLOYEE') {
+        retSec.classList.remove('hidden');
+      } else {
+        retSec.classList.add('hidden');
+      }
+
+      var retDateStr = document.getElementById('retirementDate').value;
+      var retParts = parseDateParts(retDateStr);
+      var lastBasicDrawn = Math.max(0, Number(document.getElementById('lastBasicDrawn').value) || 0);
+      var commutedPct = Math.min(100, Math.max(0, Number(document.getElementById('commutedPct').value) || 40));
+
+      var effectiveBasicPension = Math.round(lastBasicDrawn * 0.5);
+      var reducedBasicPension = Math.round(effectiveBasicPension * (1 - commutedPct / 100));
+
+      document.getElementById('effectivePensionDisplay').textContent = formatINR(effectiveBasicPension);
+      document.getElementById('reducedPensionDisplay').textContent = formatINR(reducedBasicPension);
+
+      var isJoiningPart = optParts && optParts.day > 1;
+      var joinTotalDays = optParts ? daysInMonth(optParts.year, optParts.month) : 30;
+      var joinRightDays = optParts ? (joinTotalDays - optParts.day + 1) : 30;
+      var joiningMonthEffectiveBasic = isJoiningPart
+        ? Math.round((joinRightDays * initialBasic) / joinTotalDays)
+        : initialBasic;
+
+      var pill = document.getElementById('partMonthStatusPill');
+      if (isJoiningPart) {
+        pill.textContent = 'PART MONTH (' + joinRightDays + '/' + joinTotalDays + ' দিন প্রো-রাটা)';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900';
+      } else {
+        pill.textContent = 'FULL MONTH (মাসের ১ তারিখ)';
+        pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+      }
+      document.getElementById('joiningMonthEffectiveBasic').textContent = formatINR(joiningMonthEffectiveBasic);
+
+      var elSnc10 = document.getElementById('enableSnc10');
+      var snc10Enabled = elSnc10 ? elSnc10.checked : false;
+      var snc10Parts = snc10Enabled ? parseDateParts(document.getElementById('snc10Date').value) : null;
+
+      var elSnc20 = document.getElementById('enableSnc20');
+      var snc20Enabled = elSnc20 ? elSnc20.checked : false;
+      var snc20Parts = snc20Enabled ? parseDateParts(document.getElementById('snc20Date').value) : null;
+
+      var elSncOther = document.getElementById('enableSncOther');
+      var sncOtherEnabled = elSncOther ? elSncOther.checked : false;
+      var sncOtherParts = sncOtherEnabled ? parseDateParts(document.getElementById('sncOtherDate').value) : null;
+
+      var elSc18 = document.getElementById('enableSc18');
+      var sc18Enabled = elSc18 ? elSc18.checked : false;
+      var sc18Parts = sc18Enabled ? parseDateParts(document.getElementById('sc18Date').value) : null;
+      var sc18OldBp = document.getElementById('sc18OldBp') ? (Number(document.getElementById('sc18OldBp').value) || 0) : 0;
+      var sc18NewBp = document.getElementById('sc18NewBp') ? (Number(document.getElementById('sc18NewBp').value) || 0) : 0;
+
+      var elScPromo = document.getElementById('enableScPromo');
+      var scPromoEnabled = elScPromo ? elScPromo.checked : false;
+      var scPromoParts = scPromoEnabled ? parseDateParts(document.getElementById('scPromoDate').value) : null;
+      var scPromoOldBp = document.getElementById('scPromoOldBp') ? (Number(document.getElementById('scPromoOldBp').value) || 0) : 0;
+      var scPromoNewBp = document.getElementById('scPromoNewBp') ? (Number(document.getElementById('scPromoNewBp').value) || 0) : 0;
+
+      var elScOther = document.getElementById('enableScOther');
+      var scOtherEnabled = elScOther ? elScOther.checked : false;
+      var scOtherParts = scOtherEnabled ? parseDateParts(document.getElementById('scOtherDate').value) : null;
+      var scOtherOldBp = document.getElementById('scOtherOldBp') ? (Number(document.getElementById('scOtherOldBp').value) || 0) : 0;
+      var scOtherNewBp = document.getElementById('scOtherNewBp') ? (Number(document.getElementById('scOtherNewBp').value) || 0) : 0;
+
+      if (document.getElementById('snc10Preview')) {
+          document.getElementById('snc10Preview').textContent = snc10Parts ? ('তারিখ: ' + document.getElementById('snc10Date').value) : 'তারিখ দিন / প্রযোজ্য নয়';
+      }
+      if (document.getElementById('snc20Preview')) {
+          document.getElementById('snc20Preview').textContent = snc20Parts ? ('তারিখ: ' + document.getElementById('snc20Date').value) : 'তারিখ দিন / প্রযোজ্য নয়';
+      }
+      if (document.getElementById('sncOtherPreview')) {
+          document.getElementById('sncOtherPreview').textContent = sncOtherParts ? ('তারিখ: ' + document.getElementById('sncOtherDate').value) : 'তারিখ দিন / প্রযোজ্য নয়';
+      }
+
+      var monthsData = [];
+      var prevMonthBasic = 0;
+      var prevPrevMonthBasic = 0;
+      var prevMonthBenefitIncrementSum = 0;
+
+      var totalAdmissibleDa = 0;
+      var totalDrawnDa = 0;
+      var totalNetArrear = 0;
+      var arrear2008_2015 = 0;
+      var arrear2016_2019 = 0;
+      var activeMonthsCount = 0;
+      var finalDec2019Basic = 0;
+
+      var yearlyMap = {};
+
+      for (var y = 2008; y <= 2019; y++) {
+        yearlyMap[y] = {
+          year: y,
+          julyBasic: 0,
+          admissibleDa: 0,
+          drawnDa: 0,
+          netArrear: 0,
+          sc25: 0
+        };
+      }
+
+      for (var year = 2008; year <= 2019; year++) {
+        var startM = (year === 2008) ? 4 : 1;
+        for (var month = startM; month <= 12; month++) {
+          var ym = year * 100 + month;
+          var optYm = optParts ? (optParts.year * 100 + optParts.month) : 200804;
+
+          var isRetiredMonth = false;
+          if (empType === 'RETIRED EMPLOYEE' && retParts) {
+            var monthFirstTs = new Date(year, month - 1, 1).getTime();
+            var retTs = new Date(retParts.year, retParts.month - 1, retParts.day).getTime();
+            if (retTs < monthFirstTs) {
+              isRetiredMonth = true;
+            }
+          }
+
+          var drawnBasic = 0;
+          if (isRetiredMonth) {
+            drawnBasic = reducedBasicPension;
+          } else if (ym < optYm) {
+            drawnBasic = 0;
+          } else if (prevMonthBasic === 0) {
+            if (ym === optYm) {
+              drawnBasic = isJoiningPart ? joiningMonthEffectiveBasic : initialBasic;
+            } else if (optYm < 200804 && ym === 200804) {
+              drawnBasic = initialBasic;
+            }
+          } else {
+            var baseForThisMonth = (prevPrevMonthBasic === 0) ? initialBasic : prevMonthBasic;
+            if (month === 7) {
+              var mDiff = datedifMonths(optParts, year, month);
+              if (mDiff >= 6) {
+                var inc = calcRopa2009Increment(baseForThisMonth);
+                drawnBasic = baseForThisMonth + inc;
+              } else {
+                drawnBasic = initialBasic;
+              }
+            } else {
+              drawnBasic = baseForThisMonth;
+            }
+            drawnBasic += prevMonthBenefitIncrementSum;
+          }
+
+          var qVal = 0, rVal = 0, sVal = 0, tVal = 0, uVal = 0, vVal = 0;
+          var wEffectiveBasic = 0;
+          var benefitNotes = [];
+
+          if (!isRetiredMonth && drawnBasic > 0) {
+            if (snc10Parts && snc10Parts.year === year && snc10Parts.month === month) {
+              qVal = calcRopa2009Increment(drawnBasic);
+              var g4 = daysInMonth(year, month);
+              var f4 = g4 - (snc10Parts.day - 1);
+              wEffectiveBasic = drawnBasic + Math.round((qVal * f4) / g4);
+              benefitNotes.push('10Yr SNC (+₹' + qVal + ')');
+              document.getElementById('snc10Preview').textContent = '+₹' + qVal + ' (কার্যকরী বেসিক: ₹' + wEffectiveBasic + ')';
+            }
+            if (snc20Parts && snc20Parts.year === year && snc20Parts.month === month) {
+              rVal = calcRopa2009Increment(drawnBasic);
+              var g5 = daysInMonth(year, month);
+              var f5 = g5 - (snc20Parts.day - 1);
+              wEffectiveBasic = drawnBasic + Math.round((rVal * f5) / g5);
+              benefitNotes.push('20Yr SNC (+₹' + rVal + ')');
+              document.getElementById('snc20Preview').textContent = '+₹' + rVal + ' (কার্যকরী বেসিক: ₹' + wEffectiveBasic + ')';
+            }
+            if (sncOtherParts && sncOtherParts.year === year && sncOtherParts.month === month) {
+              sVal = calcRopa2009Increment(drawnBasic);
+              var g6 = daysInMonth(year, month);
+              var f6 = g6 - (sncOtherParts.day - 1);
+              wEffectiveBasic = drawnBasic + Math.round((sVal * f6) / g6);
+              benefitNotes.push('Other SNC (+₹' + sVal + ')');
+              document.getElementById('sncOtherPreview').textContent = '+₹' + sVal + ' (কার্যকরী বেসিক: ₹' + wEffectiveBasic + ')';
+            }
+            if (sc18Parts && sc18Parts.year === year && sc18Parts.month === month && sc18NewBp > 0) {
+              var old18 = sc18OldBp > 0 ? sc18OldBp : drawnBasic;
+              tVal = sc18NewBp - old18;
+              var g7 = daysInMonth(year, month);
+              var f7 = g7 - (sc18Parts.day - 1);
+              wEffectiveBasic = drawnBasic + Math.round((tVal * f7) / g7);
+              benefitNotes.push('18Yr SC (+₹' + tVal + ')');
+            }
+            if (scPromoParts && scPromoParts.year === year && scPromoParts.month === month && scPromoNewBp > 0) {
+              var oldPromo = scPromoOldBp > 0 ? scPromoOldBp : drawnBasic;
+              uVal = scPromoNewBp - oldPromo;
+              var g8 = daysInMonth(year, month);
+              var f8 = g8 - (scPromoParts.day - 1);
+              wEffectiveBasic = drawnBasic + Math.round((uVal * f8) / g8);
+              benefitNotes.push('Promotion (+₹' + uVal + ')');
+            }
+            if (scOtherParts && scOtherParts.year === year && scOtherParts.month === month && scOtherNewBp > 0) {
+              var oldOth = scOtherOldBp > 0 ? scOtherOldBp : drawnBasic;
+              vVal = scOtherNewBp - oldOth;
+              var g9 = daysInMonth(year, month);
+              var f9 = g9 - (scOtherParts.day - 1);
+              wEffectiveBasic = drawnBasic + Math.round((vVal * f9) / g9);
+              benefitNotes.push('Scale Upgrade (+₹' + vVal + ')');
+            }
+          }
+
+          var rates = getDaRatesForYearMonth(year, month);
+          var daBasisPay = 0;
+          if (isRetiredMonth) {
+            daBasisPay = effectiveBasicPension;
+          } else if (wEffectiveBasic > 0) {
+            daBasisPay = wEffectiveBasic;
+          } else {
+            daBasisPay = drawnBasic;
+          }
+
+          var admissibleDa = daBasisPay > 0 ? Math.round(daBasisPay * rates.central) : 0;
+          var drawnDa = daBasisPay > 0 ? Math.round(daBasisPay * rates.state) : 0;
+          var dueDa = admissibleDa - drawnDa;
+
+          var hra = (!isRetiredMonth && drawnBasic > 0) ? Math.min(6000, Math.round(drawnBasic * 0.15)) : 0;
+          var ma = (drawnBasic > 0) ? 300 : 0;
+
+          var grossAdmissible = drawnBasic + admissibleDa + hra + ma;
+          var grossDrawn = drawnBasic + drawnDa + hra + ma;
+          var ptaxAdmissible = calcPTax(grossAdmissible, isRetiredMonth);
+          var ptaxDrawn = calcPTax(grossDrawn, isRetiredMonth);
+
+          var netAdmissible = grossAdmissible - ptaxAdmissible;
+          var netDrawn = grossDrawn - ptaxDrawn;
+          var sc25Month = Math.round(dueDa * 0.25);
+
+          if (daBasisPay > 0) {
+            activeMonthsCount++;
+          }
+          if (month === 7 || yearlyMap[year].julyBasic === 0) {
+            if (daBasisPay > 0) yearlyMap[year].julyBasic = daBasisPay;
+          }
+          if (year === 2019 && month === 12) {
+            finalDec2019Basic = daBasisPay;
+          }
+
+          totalAdmissibleDa += admissibleDa;
+          totalDrawnDa += drawnDa;
+          totalNetArrear += dueDa;
+
+          if (year <= 2015) {
+            arrear2008_2015 += dueDa;
+          } else {
+            arrear2016_2019 += dueDa;
+          }
+
+          yearlyMap[year].admissibleDa += admissibleDa;
+          yearlyMap[year].drawnDa += drawnDa;
+          yearlyMap[year].netArrear += dueDa;
+          yearlyMap[year].sc25 += sc25Month;
+
+          monthsData.push({
+            year: year,
+            month: month,
+            label: MONTH_NAMES_SHORT[month] + ' ' + year,
+            isRetiredMonth: isRetiredMonth,
+            drawnBasic: drawnBasic,
+            wEffectiveBasic: wEffectiveBasic,
+            daBasisPay: daBasisPay,
+            stateRate: rates.state,
+            centralRate: rates.central,
+            diffRate: rates.diff,
+            admissibleDa: admissibleDa,
+            drawnDa: drawnDa,
+            dueDa: dueDa,
+            sc25Month: sc25Month,
+            hra: hra,
+            ma: ma,
+            grossAdmissible: grossAdmissible,
+            grossDrawn: grossDrawn,
+            ptaxAdmissible: ptaxAdmissible,
+            ptaxDrawn: ptaxDrawn,
+            netAdmissible: netAdmissible,
+            netDrawn: netDrawn,
+            benefitNotes: benefitNotes.join(', ')
+          });
+
+          prevPrevMonthBasic = prevMonthBasic;
+          prevMonthBasic = drawnBasic;
+          prevMonthBenefitIncrementSum = qVal + rVal + sVal + tVal + uVal + vVal;
+        }
+      }
+
+      var installment1 = Math.round(arrear2016_2019 / 2);
+      var installment2 = arrear2016_2019 - installment1;
+      var sc25Amount = Math.round(totalNetArrear * 0.25);
+
+      currentCalculationResult = {
+        instName: instName,
+        udiseCode: udiseCode,
+        empName: empName,
+        empCode: empCode,
+        empType: empType,
+        optionDate: optionDateStr,
+        initialBasic: initialBasic,
+        joiningMonthEffectiveBasic: joiningMonthEffectiveBasic,
+        isJoiningPart: isJoiningPart,
+        snc10Date: snc10Enabled ? document.getElementById('snc10Date').value : '',
+        snc20Date: snc20Enabled ? document.getElementById('snc20Date').value : '',
+        sncOtherDate: sncOtherEnabled ? document.getElementById('sncOtherDate').value : '',
+        sc18Summary: (sc18Enabled && sc18Parts) ? (sc18OldBp + '->' + sc18NewBp + ' @ ' + document.getElementById('sc18Date').value) : '',
+        scPromoSummary: (scPromoEnabled && scPromoParts) ? (scPromoOldBp + '->' + scPromoNewBp + ' @ ' + document.getElementById('scPromoDate').value) : '',
+        scOtherSummary: (scOtherEnabled && scOtherParts) ? (scOtherOldBp + '->' + scOtherNewBp + ' @ ' + document.getElementById('scOtherDate').value) : '',
+        retirementDate: empType === 'RETIRED EMPLOYEE' ? retDateStr : '',
+        lastBasicDrawn: empType === 'RETIRED EMPLOYEE' ? lastBasicDrawn : 0,
+        activeMonthsCount: activeMonthsCount,
+        finalDec2019Basic: finalDec2019Basic,
+        totalAdmissibleDa: totalAdmissibleDa,
+        totalDrawnDa: totalDrawnDa,
+        totalNetArrear: totalNetArrear,
+        arrear2008_2015: arrear2008_2015,
+        arrear2016_2019: arrear2016_2019,
+        installment1: installment1,
+        installment2: installment2,
+        sc25Amount: sc25Amount,
+        monthsData: monthsData,
+        yearlyMap: yearlyMap
+      };
+
+      updateDashboardUI(currentCalculationResult);
+      renderMonthlyClaimTable();
+
+      // Trigger Silent Auto-Save (Debounced by 3 seconds)
+      if (autoSaveTimer) clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(function() {
+        silentAutoSaveToSheet(currentCalculationResult);
+      }, 3000);
+    }
+    
+    function silentAutoSaveToSheet(res) {
+      // Only save if the employee name has been provided (prevents saving blank default forms)
+      if (!res.empName || res.empName.trim() === '' || !GAS_WEBHOOK_URL) return;
+
+      var rec = Object.assign({ id: 'rec-' + Date.now() }, res);
+      delete rec.monthsData;
+      delete rec.yearlyMap;
+
+      fetch(GAS_WEBHOOK_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(rec)
+      }).catch(function(err) {
+        console.error('Silent auto-save failed', err);
+      });
+    }
+
+    // =========================================================================
+    // 3. UPDATE DASHBOARD UI, TABLES & CHART
+    // =========================================================================
+    function updateDashboardUI(res) {
+      document.getElementById('kpiTotalArrear').textContent = formatINR(res.totalNetArrear);
+      document.getElementById('kpiActiveMonths').textContent = 'মোট সক্রিয় মাস: ' + res.activeMonthsCount + ' টি (১৪১ মাসের মধ্যে)';
+      document.getElementById('kpiArrear2008_2015').textContent = formatINR(res.arrear2008_2015);
+      document.getElementById('kpiArrear2016_2019').textContent = formatINR(res.arrear2016_2019);
+      document.getElementById('kpiInstallmentSplit').textContent = formatINR(res.installment1) + ' / ' + formatINR(res.installment2);
+      document.getElementById('kpiSupremeCourt25').textContent = formatINR(res.sc25Amount);
+      document.getElementById('kpiFinalBasic2019').textContent = 'ডিসেম্বর ২০১৯ বেসিক: ' + formatINR(res.finalDec2019Basic);
+
+      document.getElementById('summaryEmpSubtitle').textContent = res.empName + ' • ' + res.instName;
+      document.getElementById('tblEmpTypeAndDate').textContent = (res.empType === 'RETIRED EMPLOYEE' ? 'অবসরপ্রাপ্ত' : 'কর্মরত') + ' (' + res.optionDate + ')';
+      document.getElementById('tblInitialBasicInfo').textContent = formatINR(res.initialBasic) + (res.isJoiningPart ? ' (প্রো-রাটা: ' + formatINR(res.joiningMonthEffectiveBasic) + ')' : ' (FULL)');
+      document.getElementById('tblTotalAdmissibleDa').textContent = formatINR(res.totalAdmissibleDa);
+      document.getElementById('tblTotalDrawnDa').textContent = formatINR(res.totalDrawnDa);
+      document.getElementById('tblTotalNetArrear').textContent = formatINR(res.totalNetArrear);
+      document.getElementById('tblPhase1Arrear').textContent = formatINR(res.arrear2008_2015);
+      document.getElementById('tblPhase2Arrear').textContent = formatINR(res.arrear2016_2019);
+      document.getElementById('tblInst1').textContent = formatINR(res.installment1);
+      document.getElementById('tblInst2').textContent = formatINR(res.installment2);
+      document.getElementById('tblSc25Total').textContent = formatINR(res.sc25Amount);
+
+      document.getElementById('claimHdrInst').textContent = res.instName;
+      document.getElementById('claimHdrUdise').textContent = res.udiseCode;
+      document.getElementById('claimHdrName').textContent = res.empName;
+      document.getElementById('claimHdrCode').textContent = res.empCode;
+      document.getElementById('claimHdrOption').textContent = res.optionDate + ' | BP: ' + formatINR(res.initialBasic);
+
+      var yTbody = document.getElementById('yearlySummaryTbody');
+      var yHtml = '';
+      var labels = [];
+      var arrearSeries = [];
+      var drawnSeries = [];
+
+      for (var y = 2008; y <= 2019; y++) {
+        var yd = res.yearlyMap[y];
+        labels.push(String(y));
+        arrearSeries.push(yd.netArrear);
+        drawnSeries.push(yd.drawnDa);
+
+        yHtml += '<tr class="hover:bg-indigo-50/50">' +
+          '<td class="py-1.5 px-2.5 font-bold text-slate-800">' + y + '</td>' +
+          '<td class="py-1.5 px-2.5 text-right text-slate-700">' + formatINR(yd.julyBasic) + '</td>' +
+          '<td class="py-1.5 px-2.5 text-right text-emerald-700">' + formatINR(yd.admissibleDa) + '</td>' +
+          '<td class="py-1.5 px-2.5 text-right text-slate-600">' + formatINR(yd.drawnDa) + '</td>' +
+          '<td class="py-1.5 px-2.5 text-right font-bold text-indigo-900">' + formatINR(yd.netArrear) + '</td>' +
+          '<td class="py-1.5 px-2.5 text-right font-semibold text-rose-700">' + formatINR(yd.sc25) + '</td>' +
+          '</tr>';
+      }
+      yTbody.innerHTML = yHtml;
+
+      var ctx = document.getElementById('yearlyArrearChart');
+      if (ctx && typeof Chart !== 'undefined') {
+        if (yearlyChartInstance) {
+          yearlyChartInstance.data.labels = labels;
+          yearlyChartInstance.data.datasets[0].data = arrearSeries;
+          yearlyChartInstance.data.datasets[1].data = drawnSeries;
+          yearlyChartInstance.update();
+        } else {
+          yearlyChartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  label: 'বকেয়া ডিএ (Net Arrear DA ₹)',
+                  data: arrearSeries,
+                  backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                  borderRadius: 6
+                },
+                {
+                  label: 'গৃহীত রাজ্য ডিএ (Drawn State DA ₹)',
+                  data: drawnSeries,
+                  backgroundColor: 'rgba(13, 148, 136, 0.65)',
+                  borderRadius: 6
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+              }
+            }
+          });
+        }
+      }
+    }
+
+    // =========================================================================
+    // 4. RENDER 141-MONTH DETAILED TABLE
+    // =========================================================================
+    function renderMonthlyClaimTable() {
+      if (!currentCalculationResult) return;
+      var format = document.getElementById('claimSheetFormatSelect').value;
+      var yearFilter = document.getElementById('yearFilterSelect').value;
+
+      var thead = document.getElementById('monthlyTableThead');
+      var tbody = document.getElementById('monthlyTableTbody');
+      var tfoot = document.getElementById('monthlyTableTfoot');
+
+      var filtered = currentCalculationResult.monthsData.filter(function(m) {
+        return yearFilter === 'ALL' || String(m.year) === yearFilter;
+      });
+
+      var sumAdmissible = 0, sumDrawn = 0, sumDue = 0, sumSc25 = 0;
+
+      if (format === 'COMPACT') {
+        thead.innerHTML = '<tr>' +
+          '<th class="py-2.5 px-3">মাস ও বছর</th>' +
+          '<th class="py-2.5 px-3 text-right">বেসিক পে (BP+GP) ₹</th>' +
+          '<th class="py-2.5 px-3 text-right">রাজ্য DA %</th>' +
+          '<th class="py-2.5 px-3 text-right">কেন্দ্রীয় DA % (AICPI)</th>' +
+          '<th class="py-2.5 px-3 text-right">পার্থক্য %</th>' +
+          '<th class="py-2.5 px-3 text-right">প্রাপ্য DA (Admissible) ₹</th>' +
+          '<th class="py-2.5 px-3 text-right">গৃহীত DA (Drawn) ₹</th>' +
+          '<th class="py-2.5 px-3 text-right">বকেয়া (Due DA) ₹</th>' +
+          '<th class="py-2.5 px-3 text-right">২৫% প্রাপ্য ₹</th>' +
+          '<th class="py-2.5 px-3">মন্তব্য / বেনিফিট</th>' +
+          '</tr>';
+
+        var rowsHtml = '';
+        for (var i = 0; i < filtered.length; i++) {
+          var m = filtered[i];
+          sumAdmissible += m.admissibleDa;
+          sumDrawn += m.drawnDa;
+          sumDue += m.dueDa;
+          sumSc25 += m.sc25Month;
+
+          var badge = '';
+          if (m.month === 7 && m.daBasisPay > 0 && !m.isRetiredMonth) {
+            badge += '<span class="px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] mr-1">July Incr</span>';
+          }
+          if (m.benefitNotes) {
+            badge += '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-[10px]">' + m.benefitNotes + '</span>';
+          }
+          if (m.isRetiredMonth) {
+            badge += '<span class="px-1.5 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px]">Retired Pension</span>';
+          }
+
+          rowsHtml += '<tr class="hover:bg-indigo-50/60 ' + (m.benefitNotes ? 'bg-amber-50/60' : '') + '">' +
+            '<td class="py-2 px-3 font-bold text-slate-800">' + m.label + '</td>' +
+            '<td class="py-2 px-3 text-right font-semibold text-slate-900">' + formatINR(m.daBasisPay) + '</td>' +
+            '<td class="py-2 px-3 text-right text-slate-600">' + Math.round(m.stateRate * 100) + '%</td>' +
+            '<td class="py-2 px-3 text-right text-emerald-700 font-semibold">' + Math.round(m.centralRate * 100) + '%</td>' +
+            '<td class="py-2 px-3 text-right text-purple-700 font-bold">' + Math.round(m.diffRate * 100) + '%</td>' +
+            '<td class="py-2 px-3 text-right text-emerald-800">' + formatINR(m.admissibleDa) + '</td>' +
+            '<td class="py-2 px-3 text-right text-slate-600">' + formatINR(m.drawnDa) + '</td>' +
+            '<td class="py-2 px-3 text-right font-extrabold text-indigo-900">' + formatINR(m.dueDa) + '</td>' +
+            '<td class="py-2 px-3 text-right font-bold text-rose-700">' + formatINR(m.sc25Month) + '</td>' +
+            '<td class="py-2 px-3 text-xs">' + badge + '</td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = rowsHtml;
+        tfoot.innerHTML = '<tr>' +
+          '<td colspan="5" class="py-3 px-3 text-right">মোট (Total for Selected Period):</td>' +
+          '<td class="py-3 px-3 text-right text-emerald-900">' + formatINR(sumAdmissible) + '</td>' +
+          '<td class="py-3 px-3 text-right text-slate-800">' + formatINR(sumDrawn) + '</td>' +
+          '<td class="py-3 px-3 text-right text-indigo-950 text-sm">' + formatINR(sumDue) + '</td>' +
+          '<td class="py-3 px-3 text-right text-rose-800">' + formatINR(sumSc25) + '</td>' +
+          '<td class="py-3 px-3"></td>' +
+          '</tr>';
+      } else {
+        thead.innerHTML = '<tr>' +
+          '<th class="py-2.5 px-2.5">মাস (Month)</th>' +
+          '<th class="py-2.5 px-2.5">সারি (Type)</th>' +
+          '<th class="py-2.5 px-2.5 text-right">Basic Pay ₹</th>' +
+          '<th class="py-2.5 px-2.5 text-right">DA Rate %</th>' +
+          '<th class="py-2.5 px-2.5 text-right">DA Amount ₹</th>' +
+          '<th class="py-2.5 px-2.5 text-right">HRA (15%) ₹</th>' +
+          '<th class="py-2.5 px-2.5 text-right">MA ₹</th>' +
+          '<th class="py-2.5 px-2.5 text-right">Gross Pay ₹</th>' +
+          '<th class="py-2.5 px-2.5 text-right">P.Tax ₹</th>' +
+          '<th class="py-2.5 px-2.5 text-right">Net / Claim ₹</th>' +
+          '</tr>';
+
+        var rows3Html = '';
+        for (var j = 0; j < filtered.length; j++) {
+          var r = filtered[j];
+          sumAdmissible += r.admissibleDa;
+          sumDrawn += r.drawnDa;
+          sumDue += r.dueDa;
+
+          rows3Html += '<tr class="bg-white hover:bg-slate-50 transition-colors">' +
+            '<td rowspan="3" class="py-2 px-2.5 font-extrabold text-indigo-950 border-r border-slate-200 align-middle">' + r.label +
+            (r.benefitNotes ? '<div class="text-[10px] text-amber-800 font-semibold mt-0.5">' + r.benefitNotes + '</div>' : '') + '</td>' +
+            '<td class="py-1.5 px-2.5 font-semibold text-emerald-800">ADMISSIBLE</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.drawnBasic) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + Math.round(r.centralRate * 100) + '%</td>' +
+            '<td class="py-1.5 px-2.5 text-right font-semibold text-emerald-800">' + formatINR(r.admissibleDa) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.hra) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.ma) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.grossAdmissible) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.ptaxAdmissible) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right font-semibold">' + formatINR(r.netAdmissible) + '</td>' +
+            '</tr>';
+
+          rows3Html += '<tr class="bg-slate-50/70">' +
+            '<td class="py-1.5 px-2.5 font-semibold text-slate-600">DRAWN</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.drawnBasic) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + Math.round(r.stateRate * 100) + '%</td>' +
+            '<td class="py-1.5 px-2.5 text-right text-slate-700">' + formatINR(r.drawnDa) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.hra) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.ma) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.grossDrawn) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.ptaxDrawn) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">' + formatINR(r.netDrawn) + '</td>' +
+            '</tr>';
+
+          rows3Html += '<tr class="bg-indigo-50/90 border-b-2 border-slate-300">' +
+            '<td class="py-1.5 px-2.5 font-extrabold text-indigo-950">DUE (বকেয়া)</td>' +
+            '<td class="py-1.5 px-2.5 text-right">₹0</td>' +
+            '<td class="py-1.5 px-2.5 text-right font-bold text-purple-800">' + Math.round(r.diffRate * 100) + '%</td>' +
+            '<td class="py-1.5 px-2.5 text-right font-extrabold text-indigo-950">' + formatINR(r.dueDa) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">₹0</td>' +
+            '<td class="py-1.5 px-2.5 text-right">₹0</td>' +
+            '<td class="py-1.5 px-2.5 text-right font-bold text-indigo-950">' + formatINR(r.dueDa) + '</td>' +
+            '<td class="py-1.5 px-2.5 text-right">₹0</td>' +
+            '<td class="py-1.5 px-2.5 text-right font-extrabold text-indigo-950">' + formatINR(r.dueDa) + '</td>' +
+            '</tr>';
+        }
+        tbody.innerHTML = rows3Html;
+        tfoot.innerHTML = '<tr>' +
+          '<td colspan="4" class="py-3 px-2.5 text-right">সর্বমোট বকেয়া মহার্ঘ ভাতা (TOTAL ARREAR DA CLAIM):</td>' +
+          '<td class="py-3 px-2.5 text-right text-indigo-950 text-sm">' + formatINR(sumDue) + '</td>' +
+          '<td colspan="4" class="py-3 px-2.5 text-right">২০১৬–১৯ পর্বের কিস্তি ১ ও ২: ' + formatINR(currentCalculationResult.installment1) + ' + ' + formatINR(currentCalculationResult.installment2) + '</td>' +
+          '<td class="py-3 px-2.5 text-right text-indigo-950 text-sm">' + formatINR(sumDue) + '</td>' +
+          '</tr>';
+      }
+    }
+
+    function showToast(title, message, isError) {
+      var container = document.getElementById('toastContainer');
+      var box = document.getElementById('toastBox');
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = isError ? '⚠️' : '✅';
+      box.className = isError
+        ? 'flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium bg-rose-950 text-rose-100 border-rose-700'
+        : 'flex items-start gap-3 px-4 py-3 rounded-xl shadow-xl border text-sm font-medium bg-emerald-950 text-emerald-100 border-emerald-700';
+      container.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function() {
+        container.classList.add('hidden');
+      }, 4500);
+    }
+    var toastTimer = null;
+
+    function copyTextToClipboard(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          showToast('কপি সম্পন্ন হয়েছে', label + ' ক্লিপবোর্ডে কপি করা হয়েছে।', false);
+        }).catch(function() {
+          fallbackCopy(text, label);
+        });
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('কপি সম্পন্ন হয়েছে', label + ' ক্লিপবোর্ডে কপি করা হয়েছে।', false);
+      } catch (e) {
+        showToast('কপি করা যায়নি', 'অনুগ্রহ করে ম্যানুয়ালি সিলেক্ট করে কপি করুন।', true);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadCsvFile(filename, rows) {
+      var csvContent = '\uFEFF' + rows.map(function(row) {
+        return row.map(function(cell) {
+          var s = String(cell === null || cell === undefined ? '' : cell).replace(/"/g, '""');
+          return '"' + s + '"';
+        }).join(',');
+      }).join('\r\n');
+
+      var blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    function switchTab(tabId) {
+      var panels = document.querySelectorAll('.tab-panel');
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].classList.add('hidden');
+      }
+      var target = document.getElementById(tabId);
+      if (target) target.classList.remove('hidden');
+
+      var btns = document.querySelectorAll('.nav-tab-btn');
+      for (var j = 0; j < btns.length; j++) {
+        var b = btns[j];
+        if (b.getAttribute('data-tab') === tabId) {
+          b.className = 'nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-indigo-950 shadow-sm transition flex items-center gap-1.5';
+        } else {
+          b.className = 'nav-tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white/10 hover:bg-white/20 text-white transition flex items-center gap-1.5';
+        }
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+      var tabBtns = document.querySelectorAll('.nav-tab-btn');
+      for (var i = 0; i < tabBtns.length; i++) {
+        tabBtns[i].addEventListener('click', function() {
+          switchTab(this.getAttribute('data-tab'));
+        });
+      }
+
+      document.getElementById('jumpToMonthlyBtn').addEventListener('click', function() {
+        switchTab('tab-monthly');
+      });
+
+      document.getElementById('toastCloseBtn').addEventListener('click', function() {
+        document.getElementById('toastContainer').classList.add('hidden');
+      });
+
+      var formEl = document.getElementById('daCalcForm');
+      formEl.addEventListener('input', runFullArrearCalculation);
+      formEl.addEventListener('change', runFullArrearCalculation);
+
+      // Auto-check checkboxes when date is entered
+      var benefitDateInputs = [
+        { dateId: 'snc10Date', chkId: 'enableSnc10' },
+        { dateId: 'snc20Date', chkId: 'enableSnc20' },
+        { dateId: 'sncOtherDate', chkId: 'enableSncOther' },
+        { dateId: 'sc18Date', chkId: 'enableSc18' },
+        { dateId: 'scPromoDate', chkId: 'enableScPromo' },
+        { dateId: 'scOtherDate', chkId: 'enableScOther' }
+      ];
+      
+      benefitDateInputs.forEach(function(item) {
+        var el = document.getElementById(item.dateId);
+        if (el) {
+          el.addEventListener('input', function(e) {
+            var chk = document.getElementById(item.chkId);
+            if (chk) {
+              chk.checked = (e.target.value.trim() !== '');
+              runFullArrearCalculation();
+            }
+          });
+        }
+      });
+
+      var entryPayMap = {
+        "PB4_5400": 21000,
+        "PB4_4800": 15960,
+        "PB4_4700": 14930,
+        "PB4_4600": 13900,
+        "PB4_4400": 13400,
+        "PB3_4100": 12750,
+        "PB3_3900": 12270,
+        "PB3_3600": 11040,
+        "PB3_3200": 10300,
+        "PB2_2900": 9600,
+        "PB2_2600": 8840,
+        "PB2_2300": 8160,
+        "PB2_2100": 7680,
+        "PB2_1900": 7300,
+        "PB1_1800": 6830,
+        "PB1_1700": 6600
+      };
+      
+      // Initialize basic pay on load based on default selected scale
+      var defaultScale = document.getElementById('ropaScaleSelect').value;
+      if (defaultScale && entryPayMap[defaultScale]) {
+        document.getElementById('initialBasic').value = String(entryPayMap[defaultScale]);
+      }
+      
+      document.getElementById('ropaScaleSelect').addEventListener('change', function(e) {
+        var ep = entryPayMap[e.target.value];
+        if (ep) {
+          document.getElementById('initialBasic').value = String(ep);
+          runFullArrearCalculation();
+          showToast('বেসিক আপডেট হয়েছে', 'নির্বাচিত স্কেলের প্রারম্ভিক বেসিক (Entry Pay) স্বয়ংক্রিয়ভাবে বসানো হয়েছে।', false);
+        }
+      });
+
+      document.getElementById('autoCalcSc18Btn').addEventListener('click', function() {
+        var oldBp = Number(document.getElementById('sc18OldBp').value) || Number(document.getElementById('initialBasic').value) || 18000;
+        document.getElementById('sc18OldBp').value = String(oldBp);
+        var inc = calcRopa2009Increment(oldBp + 300);
+        document.getElementById('sc18NewBp').value = String(oldBp + 300 + inc);
+        if (!document.getElementById('sc18Date').value) {
+          document.getElementById('sc18Date').value = '2018-07-01';
+        }
+        document.getElementById('enableSc18').checked = true;
+        runFullArrearCalculation();
+        showToast('18 বছর ফিক্সেশন সম্পন্ন', 'পুরাতন বেসিকের সাথে ₹300 GP ও 3% ইনক্রিমেন্ট যুক্ত করা হয়েছে।', false);
+      });
+
+      document.getElementById('autoCalcScPromoBtn').addEventListener('click', function() {
+        var oldBp = Number(document.getElementById('scPromoOldBp').value) || 21420;
+        document.getElementById('scPromoOldBp').value = String(oldBp);
+        var inc = calcRopa2009Increment(oldBp);
+        document.getElementById('scPromoNewBp').value = String(oldBp + inc + 600);
+        document.getElementById('enableScPromo').checked = true;
+        runFullArrearCalculation();
+        showToast('প্রমোশন ফিক্সেশন সম্পন্ন', 'ROPA 2009 Para 11 অনুযায়ী 3% ইনক্রিমেন্ট ও উচ্চতর গ্রেড পে যুক্ত করা হয়েছে।', false);
+      });
+
+      document.getElementById('autoCalcGpUpgradeBtn').addEventListener('click', function() {
+        var oldBp = Number(document.getElementById('scOtherOldBp').value) || 10500;
+        document.getElementById('scOtherOldBp').value = String(oldBp);
+        document.getElementById('scOtherNewBp').value = String(oldBp + 300);
+        document.getElementById('scOtherDate').value = '2016-07-01';
+        document.getElementById('enableScOther').checked = true;
+        runFullArrearCalculation();
+        showToast('গ্রেড পে আপগ্রেড সম্পন্ন', '01/07/2016 তারিখে GP ₹2,300 থেকে ₹2,600 (+₹300) যুক্ত করা হয়েছে।', false);
+      });
+
+      document.getElementById('autoCalcScPromoBtn').addEventListener('click', function() {
+        var oldBp = Number(document.getElementById('scPromoOldBp').value) || 21420;
+        document.getElementById('scPromoOldBp').value = String(oldBp);
+        var inc = calcRopa2009Increment(oldBp);
+        document.getElementById('scPromoNewBp').value = String(oldBp + inc + 600);
+        document.getElementById('enableScPromo').checked = true;
+        runFullArrearCalculation();
+        showToast('প্রমোশন ফিক্সেশন সম্পন্ন', 'ROPA 2009 Para 11 অনুযায়ী ৩% ইনক্রিমেন্ট ও উচ্চতর গ্রেড পে যুক্ত করা হয়েছে।', false);
+      });
+
+      document.getElementById('autoCalcGpUpgradeBtn').addEventListener('click', function() {
+        var oldBp = Number(document.getElementById('scOtherOldBp').value) || 10500;
+        document.getElementById('scOtherOldBp').value = String(oldBp);
+        document.getElementById('scOtherNewBp').value = String(oldBp + 300);
+        if (!document.getElementById('scOtherDate').value) {
+          document.getElementById('scOtherDate').value = '2016-07-01';
+        }
+        document.getElementById('enableScOther').checked = true;
+        runFullArrearCalculation();
+        showToast('গ্রেড পে আপগ্রেড সম্পন্ন', 'GP আপগ্রেডেশন (+₹300) যুক্ত করা হয়েছে।', false);
+      });
+
+      document.getElementById('claimSheetFormatSelect').addEventListener('change', renderMonthlyClaimTable);
+      document.getElementById('yearFilterSelect').addEventListener('change', renderMonthlyClaimTable);
+
+      document.getElementById('printSummaryBtn').addEventListener('click', function() { window.print(); });
+      document.getElementById('printClaimSheetBtn').addEventListener('click', function() { window.print(); });
+
+      // --- PDF Generation Logic ---
+      document.getElementById('downloadSummaryPdfBtn').addEventListener('click', function() {
+        if (!currentCalculationResult) return;
+        var empName = currentCalculationResult.empName.replace(/\s+/g, '_');
+        var element = document.getElementById('summaryPrintArea');
+        var opt = {
+          margin:       0.3,
+          filename:     'DA_Summary_' + empName + '.pdf',
+          image:        { type: 'jpeg', quality: 0.98 },
+          html2canvas:  { scale: 2, useCORS: true },
+          jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+        };
+        showToast('PDF তৈরি হচ্ছে...', 'অনুগ্রহ করে অপেক্ষা করুন।', false);
+        html2pdf().set(opt).from(element).save().then(function() {
+          showToast('PDF ডাউনলোড সম্পন্ন', 'সামারি শিট ডাউনলোড হয়েছে।', false);
+        });
+      });
+
+      document.getElementById('downloadClaimPdfBtn').addEventListener('click', function() {
+        if (!currentCalculationResult) return;
+        var empName = currentCalculationResult.empName.replace(/\s+/g, '_');
+        var element = document.getElementById('monthlyPrintArea');
+        var tableWrapper = document.getElementById('monthlyTableWrapper');
+        
+        // Temporarily remove overflow scroll to capture the full table in PDF
+        tableWrapper.classList.remove('max-h-[620px]', 'overflow-x-auto');
+        
+        var opt = {
+          margin:       0.3,
+          filename:     'DA_Claim_Sheet_' + empName + '.pdf',
+          image:        { type: 'jpeg', quality: 0.98 },
+          html2canvas:  { scale: 2, useCORS: true },
+          jsPDF:        { unit: 'in', format: 'a4', orientation: 'landscape' },
+          pagebreak:    { mode: ['css', 'legacy'] }
+        };
+        
+        showToast('PDF তৈরি হচ্ছে...', '141 মাসের ক্লেইম শিট তৈরি হতে কিছু সময় নিতে পারে, অপেক্ষা করুন।', false);
+        
+        html2pdf().set(opt).from(element).save().then(function() {
+          // Restore overflow properties
+          tableWrapper.classList.add('max-h-[620px]', 'overflow-x-auto');
+          showToast('PDF ডাউনলোড সম্পন্ন', 'ক্লেইম শিট ডাউনলোড হয়েছে।', false);
+        });
+      });
+      // ----------------------------
+
+      document.getElementById('exportMonthlyCsvBtn').addEventListener('click', function() {
+        if (!currentCalculationResult) return;
+        var rows = [
+          ['Month', 'Basic Pay (Rs)', 'State DA %', 'Central DA %', 'Difference %', 'Admissible DA (Rs)', 'Drawn DA (Rs)', 'Net Arrear DA (Rs)', '25% SC Amount (Rs)', 'HRA (Rs)', 'MA (Rs)', 'Remarks']
+        ];
+        currentCalculationResult.monthsData.forEach(function(m) {
+          rows.push([
+            m.label,
+            m.daBasisPay,
+            Math.round(m.stateRate * 100) + '%',
+            Math.round(m.centralRate * 100) + '%',
+            Math.round(m.diffRate * 100) + '%',
+            m.admissibleDa,
+            m.drawnDa,
+            m.dueDa,
+            m.sc25Month,
+            m.hra,
+            m.ma,
+            m.benefitNotes
+          ]);
+        });
+        rows.push([
+          'TOTAL', '', '', '', '',
+          currentCalculationResult.totalAdmissibleDa,
+          currentCalculationResult.totalDrawnDa,
+          currentCalculationResult.totalNetArrear,
+          currentCalculationResult.sc25Amount,
+          '', '', ''
+        ]);
+        downloadCsvFile('Arrear_DA_Claim_' + currentCalculationResult.empName.replace(/\s+/g, '_') + '.csv', rows);
+        showToast('CSV ডাউনলোড হয়েছে', '141 মাসের বিস্তারিত হিসাব CSV ফাইলে ডাউনলোড করা হয়েছে।', false);
+      });
+
+      runFullArrearCalculation();
+    });
+  </script>
+</body>
+</html>
