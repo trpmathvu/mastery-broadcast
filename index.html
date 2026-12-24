@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mastery Broadcast — Teachers' &amp; Students' Digital Portal</title>
+  <title>Mastery Broadcast — Education &amp; Teachers' Digital Portal</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
       background-color: #f8fafc;
@@ -40,35 +41,54 @@
       visibility: visible;
       transform: translateX(0);
     }
-    .hero-mesh {
-      background:
-        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.22), transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(245, 158, 11, 0.2), transparent 40%),
-        linear-gradient(135deg, #0b1630 0%, #172d5e 52%, #1e3a8a 100%);
+    .edu-hero-bg {
+      background-color: #0b1c40;
+      background-image:
+        radial-gradient(circle at 14% 22%, rgba(56, 189, 248, 0.24), transparent 38%),
+        radial-gradient(circle at 86% 18%, rgba(251, 191, 36, 0.22), transparent 36%),
+        radial-gradient(circle at 55% 92%, rgba(16, 185, 129, 0.18), transparent 42%),
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
     }
     .card-lift {
       transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
     .card-lift:hover {
       transform: translateY(-3px);
-      box-shadow: 0 14px 28px -12px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 16px 30px -14px rgba(15, 23, 42, 0.2);
+    }
+    #subpage-iframe {
+      width: 100%;
+      height: calc(100vh - 108px);
+      border: 0;
+      background: #ffffff;
+      display: block;
+    }
+    @media print {
+      .no-print { display: none !important; }
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Sticky Top Navigation Bar -->
-  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+  <!-- ===================================================================== -->
+  <!-- PERSISTENT TOP NAVIGATION BAR (Always visible on Home & Sub-Pages!)   -->
+  <!-- ===================================================================== -->
+  <header class="no-print sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6">
       <div class="flex items-center justify-between h-16 gap-3">
-        <!-- Brand Logo -->
-        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none">
-          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-900 to-indigo-700 text-white flex items-center justify-center font-extrabold text-lg shadow-sm">
-            MB
+
+        <!-- Brand Crest -->
+        <button id="brand-home-btn" type="button" class="flex items-center gap-2.5 text-left shrink-0 focus:outline-none group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-950 via-blue-800 to-indigo-700 text-white flex items-center justify-center shadow-sm ring-2 ring-amber-400/50 group-hover:scale-105 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422A12.083 12.083 0 0118 17.5c0 .9-.1 1.75-.3 2.5-1.7-1.1-3.6-1.75-5.7-1.75s-4 .65-5.7 1.75A9.97 9.97 0 016 17.5c0-2.5.84-4.8 2.16-6.922L12 14z" />
+            </svg>
           </div>
           <div>
             <div class="font-extrabold text-slate-900 text-base leading-tight tracking-tight">Mastery Broadcast</div>
-            <div class="text-[11px] font-medium text-slate-500 leading-tight">Teachers' &amp; Students' Hub</div>
+            <div class="text-[11px] font-semibold text-blue-800 leading-tight">Education &amp; Utility Hub</div>
           </div>
         </button>
 
@@ -80,12 +100,12 @@
         <!-- Right Controls -->
         <div class="flex items-center gap-2">
           <button id="open-schema-btn" type="button"
-            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-900 border border-slate-200 transition">
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-900 border border-slate-200 transition">
             <span>📁</span>
             <span>File Schema</span>
           </button>
           <button id="mobile-menu-toggle" type="button" aria-label="Toggle Menu"
-            class="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold shadow-sm hover:bg-blue-900 transition">
+            class="xl:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-blue-950 text-white text-xs font-bold shadow-sm hover:bg-blue-900 transition">
             <span id="mobile-menu-icon">☰</span>
             <span>Menu</span>
           </button>
@@ -96,106 +116,266 @@
     <!-- Mobile / Tablet Accordion Drawer -->
     <div id="mobile-nav-drawer" class="hidden xl:hidden border-t border-slate-200 bg-white max-h-[80vh] overflow-y-auto shadow-xl">
       <div id="mobile-nav-list" class="max-w-7xl mx-auto px-4 py-3 space-y-1.5">
-        <!-- Populated dynamically from SITE_MENU -->
+        <!-- Populated dynamically -->
       </div>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main id="home-top" class="flex-1">
-
-    <!-- Hero Section -->
-    <section class="hero-mesh text-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-        <div class="max-w-3xl">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-amber-200 mb-4">
-            <span>✨</span>
-            <span>Direct Full-Screen Portal • Zero iFrame • Clean A4 Print &amp; PDF</span>
+  <!-- ===================================================================== -->
+  <!-- SUB-PAGE WORKSPACE VIEW (Keeps Top Navbar Pinned + 1-Click Home!)     -->
+  <!-- ===================================================================== -->
+  <section id="subpage-shell" class="hidden flex-1 flex flex-col bg-slate-100">
+    <!-- Slim Sub-Page Context Bar -->
+    <div class="no-print bg-blue-950 text-white border-b border-blue-900">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 h-11 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="back-to-home-btn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shrink-0 transition">
+            <span>←</span>
+            <span>Home</span>
+          </button>
+          <div class="text-xs text-blue-200 truncate flex items-center gap-1.5">
+            <span id="active-page-icon">📄</span>
+            <span id="active-page-crumb" class="hidden sm:inline text-blue-300"></span>
+            <span class="hidden sm:inline text-blue-500">›</span>
+            <span id="active-page-title" class="font-bold text-white truncate"></span>
           </div>
-          <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight">
-            Mastery Broadcast
-            <span class="block text-sky-300 text-xl sm:text-2xl font-semibold mt-2">
-              পশ্চিমবঙ্গের শিক্ষক-শিক্ষিকা ও ছাত্রছাত্রীদের সম্পূর্ণ ডিজিটাল পোর্টাল
-            </span>
-          </h1>
-          <p class="mt-4 text-sm sm:text-base text-slate-200 leading-relaxed max-w-2xl">
-            ROPA 2019, Arrear DA, Income Tax, SMS Marks Entry Utility, সরকারি Orders, CMP স্টাডি সিস্টেম এবং Free Text Book—সব টুল ও রিসোর্স এখন এক ছাদের নিচে, সরাসরি ফুল-স্ক্রিন ও প্রিন্ট-ফ্রেন্ডলি ফরম্যাটে।
-          </p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="reload-subpage-btn" type="button" title="Reload current page"
+            class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+            🔄 Reload
+          </button>
+          <a id="open-fullscreen-tab-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition inline-flex items-center gap-1">
+            <span>↗</span>
+            <span class="hidden sm:inline">Full Screen / Print</span>
+            <span class="sm:hidden">Full Tab</span>
+          </a>
+        </div>
+      </div>
+    </div>
 
-          <!-- Instant Search Bar -->
-          <div class="mt-6 max-w-xl">
-            <div class="relative">
-              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-base">🔍</span>
-              <input id="portal-search-input" type="search"
-                placeholder="খুঁজুন: ROPA, Arrear DA, Tax, Orders, Marks, CMP, Holiday..."
-                class="w-full pl-10 pr-24 py-3 rounded-xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-400" />
-              <button id="clear-search-btn" type="button"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">
-                Clear
+    <!-- Live Hosted Sub-Page Frame -->
+    <div id="subpage-frame-wrap" class="hidden flex-1 bg-white">
+      <iframe id="subpage-iframe" title="Active Portal Module"></iframe>
+    </div>
+
+    <!-- Preview Placeholder Panel (Only when previewed locally outside GitHub Pages) -->
+    <div id="subpage-preview-panel" class="hidden flex-1 flex items-center justify-center p-6">
+      <div class="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-xl border border-slate-200 text-center">
+        <div id="preview-icon" class="w-16 h-16 mx-auto rounded-2xl bg-blue-50 text-3xl flex items-center justify-center border border-blue-100">📄</div>
+        <div id="preview-crumb" class="mt-4 text-xs font-bold uppercase tracking-wider text-blue-800"></div>
+        <h2 id="preview-title" class="mt-1 text-2xl font-extrabold text-slate-900"></h2>
+        <p id="preview-desc" class="mt-2 text-sm text-slate-600 leading-relaxed"></p>
+
+        <div class="mt-5 p-4 rounded-xl bg-slate-50 border border-slate-200 text-left">
+          <div class="text-[11px] font-bold uppercase text-slate-500">GitHub Pages Target File</div>
+          <div class="mt-1.5 flex items-center justify-between gap-2">
+            <code id="preview-filename" class="text-sm font-extrabold text-blue-900 bg-blue-50 px-3 py-1 rounded-lg border border-blue-200"></code>
+            <button id="preview-copy-btn" type="button"
+              class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-900 text-white text-xs font-bold transition">
+              Copy Name
+            </button>
+          </div>
+          <p class="mt-2 text-xs text-slate-500">
+            GitHub Pages-এ এই নামে ফাইলটি আপলোড থাকলে এখানে সরাসরি ফুল পেজটি ওপেন হবে—এবং উপরের <strong>Navigation Bar</strong> ও <strong>← Home</strong> বাটন সবসময় স্থির থাকবে।
+          </p>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <button id="preview-back-btn" type="button"
+            class="px-5 py-2.5 rounded-xl bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold transition">
+            ← Back to Home Page
+          </button>
+          <a id="preview-ext-link" href="#" target="_blank" rel="noopener noreferrer"
+            class="hidden px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
+            ▶ Open YouTube Channel
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- HOME PAGE VIEW (Catchy, Clean Academic Education Portal Design)       -->
+  <!-- ===================================================================== -->
+  <main id="home-view" class="flex-1">
+
+    <!-- Education Hero Section -->
+    <section class="edu-hero-bg text-white relative overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+
+          <!-- Left Hero Copy + Search -->
+          <div class="lg:col-span-7">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-amber-300 mb-5">
+              <span>🎓</span>
+              <span>West Bengal Education, Teachers' &amp; Students' Digital Hub</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.16]">
+              স্মার্ট শিক্ষা ও শিক্ষক সহায়তা—
+              <span class="block text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-teal-200 to-amber-300 mt-1">
+                সব আধুনিক টুল এখন এক ঠিকানায়
+              </span>
+            </h1>
+
+            <p class="mt-4 text-sm sm:text-base text-slate-200/95 leading-relaxed max-w-2xl">
+              <strong>Mastery Broadcast</strong> পোর্টালে পাচ্ছেন ROPA 2019, Arrear DA, Income Tax, SMS Marks Entry Utility, সরকারি Orders, CMP স্টাডি সিস্টেম ও Free Text Book—প্রতিটি পেজ খুললেও উপরের মেনু বার সবসময় হাতের কাছে থাকবে।
+            </p>
+
+            <!-- Instant Search Bar -->
+            <div class="mt-7 max-w-xl">
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-base">🔍</span>
+                <input id="portal-search-input" type="search"
+                  placeholder="যেকোনো টুল খুঁজুন: ROPA, Arrear DA, Tax, Marks, Orders, CMP..."
+                  class="w-full pl-11 pr-24 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-slate-400 text-sm font-medium shadow-xl focus:outline-none focus:ring-4 focus:ring-amber-400/50" />
+                <button id="clear-search-btn" type="button"
+                  class="hidden absolute right-3 top-1/2 -translate-y-1/2 px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <!-- Primary CTA Pills -->
+            <div class="mt-6 flex flex-wrap gap-2.5">
+              <button type="button" data-filter-jump="teachers-calc"
+                class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
+                🧮 Teachers' Calculators
+              </button>
+              <button type="button" data-filter-jump="students"
+                class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
+                🎓 Students' Hub
+              </button>
+              <button type="button" data-page-open="sms-marks-entry.html"
+                class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-bold text-xs sm:text-sm transition">
+                📊 SMS Marks Utility
               </button>
             </div>
           </div>
 
-          <!-- Quick Action Buttons -->
-          <div class="mt-6 flex flex-wrap gap-2.5">
-            <button type="button" data-filter-jump="teachers-calc"
-              class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs sm:text-sm shadow-sm transition">
-              🧮 Teachers' Calculators
-            </button>
-            <button type="button" data-filter-jump="teachers-util"
-              class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-xs sm:text-sm transition">
-              📋 Orders &amp; Marks Utility
-            </button>
-            <button type="button" data-filter-jump="students"
-              class="px-4 py-2.5 rounded-xl bg-emerald-500/90 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm transition">
-              🎓 Students' Section
-            </button>
-            <a href="https://www.youtube.com/@masterybroadcast" target="_blank" rel="noopener noreferrer"
-              class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-semibold text-xs sm:text-sm transition inline-flex items-center gap-1.5">
-              <span>▶</span>
-              <span>YouTube Channel</span>
-            </a>
+          <!-- Right Featured Quick-Launch Academic Card -->
+          <div class="lg:col-span-5">
+            <div class="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-6 shadow-2xl">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Quick Launchpad</div>
+                  <div class="text-base font-extrabold text-white">জনপ্রিয় মডিউলসমূহ</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 text-[11px] font-bold">
+                  14 Modules
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-page-open="sms-marks-entry.html"
+                  class="text-left p-3.5 rounded-2xl bg-white hover:bg-blue-50 text-slate-900 shadow-sm transition group">
+                  <div class="text-2xl">📊</div>
+                  <div class="mt-2 font-extrabold text-xs sm:text-sm text-blue-950 group-hover:text-blue-700">SMS Marks Entry</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Marksheet, QR, TC &amp; Books</div>
+                </button>
+
+                <button type="button" data-page-open="arrear-da.html"
+                  class="text-left p-3.5 rounded-2xl bg-white hover:bg-amber-50 text-slate-900 shadow-sm transition group">
+                  <div class="text-2xl">💰</div>
+                  <div class="mt-2 font-extrabold text-xs sm:text-sm text-blue-950 group-hover:text-amber-700">Arrear DA 2008-19</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Instant DA Calculation</div>
+                </button>
+
+                <button type="button" data-page-open="orders.html"
+                  class="text-left p-3.5 rounded-2xl bg-white hover:bg-indigo-50 text-slate-900 shadow-sm transition group">
+                  <div class="text-2xl">📜</div>
+                  <div class="mt-2 font-extrabold text-xs sm:text-sm text-blue-950 group-hover:text-indigo-700">Govt. Orders</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Latest Circulars &amp; Memos</div>
+                </button>
+
+                <button type="button" data-page-open="cmp.html"
+                  class="text-left p-3.5 rounded-2xl bg-white hover:bg-emerald-50 text-slate-900 shadow-sm transition group">
+                  <div class="text-2xl">🧠</div>
+                  <div class="mt-2 font-extrabold text-xs sm:text-sm text-blue-950 group-hover:text-emerald-700">CMP Study App</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5">Smart Active Recall</div>
+                </button>
+              </div>
+
+              <div class="mt-4 pt-3.5 border-t border-white/15 flex items-center justify-between text-xs text-slate-200">
+                <span>📌 সাব-পেজেও নেভিগেশন বার থাকবে</span>
+                <button type="button" data-page-open="holiday-tour-plan.html" class="font-bold text-amber-300 hover:underline">
+                  Holiday Plan →
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual Academic Pathway Section (Teachers vs Students) -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-6 relative z-10">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+
+        <!-- Teachers' Corner Card -->
+        <div class="bg-white rounded-2xl border border-blue-100 shadow-md p-5 sm:p-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-blue-950 text-white flex items-center justify-center text-2xl shrink-0">👨‍🏫</div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-blue-700">Educators &amp; School Staff</div>
+              <h2 class="text-lg font-extrabold text-slate-900">Teachers' Section</h2>
+            </div>
+          </div>
+          <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            ROPA 2019 অপশন ডেট, বকেয়া DA, ইনকাম ট্যাক্স, স্কুল রুটিন, সরকারি অর্ডার এবং সম্পূর্ণ মার্কস এন্ট্রি পোর্টাল।
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5">
+            <button type="button" data-page-open="ropa-option-date.html" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">ROPA 2019</button>
+            <button type="button" data-page-open="arrear-da.html" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">Arrear DA</button>
+            <button type="button" data-page-open="income-tax.html" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">Income Tax</button>
+            <button type="button" data-page-open="employees-finance.html" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">Finance</button>
+            <button type="button" data-page-open="routine-maker.html" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-900 text-xs font-bold transition">Routine</button>
+            <button type="button" data-page-open="orders.html" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold transition">Orders</button>
+            <button type="button" data-page-open="sms-marks-entry.html" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-900 text-xs font-bold transition">SMS Marks</button>
           </div>
         </div>
+
+        <!-- Students' Corner Card -->
+        <div class="bg-white rounded-2xl border border-emerald-100 shadow-md p-5 sm:p-6">
+          <div class="flex items-center gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-700 text-white flex items-center justify-center text-2xl shrink-0">🎓</div>
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Smart Learning Zone</div>
+              <h2 class="text-lg font-extrabold text-slate-900">Students' Section</h2>
+            </div>
+          </div>
+          <p class="mt-2.5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+            বৈজ্ঞানিক Continuous Memorization Process (CMP) দিয়ে দ্রুত পড়া মনে রাখা এবং পঞ্চম–দ্বাদশ শ্রেণির বিনামূল্যের পাঠ্যবই সংগ্রহ।
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <button type="button" data-page-open="cmp.html" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">🧠 CMP Study System</button>
+            <button type="button" data-page-open="free-text-book.html" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-900 text-xs font-bold transition">📚 Free Text Book</button>
+            <button type="button" data-page-open="yt-channel.html" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-bold transition">▶️ Video Lessons</button>
+          </div>
+        </div>
+
       </div>
     </section>
 
-    <!-- Quick Stats Strip -->
-    <section class="bg-white border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-2 md:grid-cols-4 gap-3 text-center">
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-lg font-extrabold text-blue-900">5</div>
-          <div class="text-xs font-medium text-slate-600">Teachers' Calculators</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-lg font-extrabold text-indigo-800">3</div>
-          <div class="text-xs font-medium text-slate-600">Orders, Links &amp; Marks</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-lg font-extrabold text-emerald-700">2</div>
-          <div class="text-xs font-medium text-slate-600">Students' Modules</div>
-        </div>
-        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <div class="text-lg font-extrabold text-amber-700">14</div>
-          <div class="text-xs font-medium text-slate-600">Total Portal Pages</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Directory & Category Filter Section -->
-    <section id="portal-directory" class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+    <!-- All Sections & Filterable Cards Directory -->
+    <section id="portal-directory" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
         <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">All Sections &amp; Utilities</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-1">যেকোনো কার্ডে ক্লিক করলে সংশ্লিষ্ট HTML পেজ সরাসরি ফুল-স্ক্রিনে খুলবে।</p>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-800">Explore Everything</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">সমস্ত বিভাগ ও ইউটিলিটি</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1">যেকোনো কার্ডে ক্লিক করলে উপরের নেভিগেশন বার অক্ষুণ্ণ রেখেই সংশ্লিষ্ট পেজ খুলবে।</p>
         </div>
         <div id="filter-pills" class="flex flex-wrap gap-1.5">
           <!-- Populated dynamically -->
         </div>
       </div>
 
-      <!-- Cards Container -->
-      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Cards Grid -->
+      <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         <!-- Populated dynamically -->
       </div>
 
@@ -205,79 +385,70 @@
         <div class="font-bold text-slate-800">কোনো মিল পাওয়া যায়নি</div>
         <p class="text-xs text-slate-500 mt-1">অন্য কোনো শব্দ দিয়ে খুঁজুন অথবা সব ক্যাটাগরি দেখুন।</p>
         <button id="reset-filters-btn" type="button"
-          class="mt-4 px-4 py-2 rounded-lg bg-blue-900 text-white text-xs font-bold hover:bg-blue-800">
+          class="mt-4 px-4 py-2 rounded-lg bg-blue-950 text-white text-xs font-bold hover:bg-blue-900">
           সব মডিউল দেখুন
         </button>
       </div>
     </section>
 
-    <!-- GitHub Pages Quick Upload Overview Banner -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-12">
-      <div class="rounded-2xl bg-slate-900 text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div>
-          <div class="text-xs font-bold uppercase tracking-wider text-amber-300">GitHub Pages Ready Architecture</div>
-          <h3 class="text-lg sm:text-xl font-extrabold mt-1">প্রতিটি মেনু ও সাবমেনুর জন্য নির্দিষ্ট HTML ফাইল নাম</h3>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl">
-            প্রতিটি মডিউলের HTML ফাইলকে নির্দিষ্ট নামে রিনেম করে GitHub রিপোজিটরির রুট ফোল্ডারে আপলোড করলেই মেনু থেকে অটোমেটিক কাজ করবে—কোনো কোড এডিট করতে হবে না।
-          </p>
+    <!-- Bottom Feature Strip: YouTube & Holiday Planner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-14">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="rounded-2xl bg-gradient-to-br from-rose-700 to-red-600 text-white p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-rose-200">Official Broadcast</div>
+            <h3 class="text-xl font-extrabold mt-1">▶️ Mastery Broadcast YouTube</h3>
+            <p class="text-xs sm:text-sm text-rose-100 mt-1.5 leading-relaxed">
+              সরকারি অর্ডারের সহজ বিশ্লেষণ, শিক্ষকদের গুরুত্বপূর্ণ আপডেট ও ছাত্রছাত্রীদের শিক্ষামূলক ভিডিও দেখুন।
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-page-open="yt-channel.html"
+              class="px-4 py-2 rounded-xl bg-white text-rose-700 hover:bg-rose-50 font-extrabold text-xs transition">
+              পোর্টালে ভিডিও হাব দেখুন
+            </button>
+            <a href="https://www.youtube.com/@masterybroadcast" target="_blank" rel="noopener noreferrer"
+              class="px-4 py-2 rounded-xl bg-rose-900/40 hover:bg-rose-900/60 border border-white/25 text-white font-bold text-xs transition">
+              YouTube-এ যান ↗
+            </a>
+          </div>
         </div>
-        <button id="open-schema-btn-2" type="button"
-          class="shrink-0 px-5 py-3 rounded-xl bg-white hover:bg-amber-50 text-slate-900 font-extrabold text-xs sm:text-sm shadow transition">
-          📋 সম্পূর্ণ File Schema দেখুন
-        </button>
+
+        <div class="rounded-2xl bg-gradient-to-br from-slate-900 to-blue-950 text-white p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-300">Academic Calendar &amp; Setup</div>
+            <h3 class="text-xl font-extrabold mt-1">🧳 WBBSE Holiday &amp; Tour Plan</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1.5 leading-relaxed">
+              বিদ্যালয়ের ছুটির তালিকা দেখে আগে থেকেই বছরের ভ্রমণ ও ছুটির পরিকল্পনা সাজিয়ে নিন।
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-page-open="holiday-tour-plan.html"
+              class="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition">
+              Holiday Planner খুলুন
+            </button>
+            <button id="open-schema-btn-2" type="button"
+              class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition">
+              📁 File Schema দেখুন
+            </button>
+          </div>
+        </div>
       </div>
     </section>
+
   </main>
 
-  <!-- Footer -->
-  <footer class="bg-white border-t border-slate-200 py-6">
+  <!-- Footer (Hidden in Sub-Page Workspace Mode to maximize screen height) -->
+  <footer id="site-footer" class="no-print bg-white border-t border-slate-200 py-6">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-      <div class="font-semibold text-slate-700">© <span id="footer-year">2026</span> Mastery Broadcast • All Rights Reserved</div>
+      <div class="font-semibold text-slate-700">© <span id="footer-year">2026</span> Mastery Broadcast • West Bengal Education Portal</div>
       <div class="flex flex-wrap items-center gap-4">
-        <button type="button" data-page-open="yt-channel.html" class="hover:text-blue-900 font-medium">YT Channel</button>
+        <button type="button" data-page-open="important-links.html" class="hover:text-blue-900 font-medium">Important Links</button>
         <button type="button" data-page-open="admin.html" class="hover:text-blue-900 font-medium">Admin Section</button>
         <button type="button" data-page-open="about-me.html" class="hover:text-blue-900 font-medium">About Me</button>
       </div>
     </div>
   </footer>
-
-  <!-- Interactive Page Preview / Upload Info Modal (used in single-file preview mode) -->
-  <div id="page-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
-      <div class="flex items-start justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <span id="modal-icon" class="text-2xl">📄</span>
-          <div>
-            <div id="modal-breadcrumb" class="text-[11px] font-bold uppercase tracking-wide text-blue-800"></div>
-            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 leading-tight"></h3>
-          </div>
-        </div>
-        <button id="close-page-modal" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-lg leading-none px-2 py-1">✕</button>
-      </div>
-      <p id="modal-desc" class="mt-3 text-sm text-slate-600 leading-relaxed"></p>
-
-      <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-        <div class="text-[11px] font-bold uppercase text-slate-500">GitHub Repository Target Filename</div>
-        <div class="mt-1 flex items-center justify-between gap-2">
-          <code id="modal-filename" class="text-sm font-bold text-blue-900 bg-blue-50 px-2.5 py-1 rounded-lg border border-blue-200"></code>
-          <button id="copy-filename-btn" type="button"
-            class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-blue-900 text-white text-xs font-bold transition">
-            Copy Name
-          </button>
-        </div>
-        <p class="mt-2 text-[11px] text-slate-500">
-          GitHub Pages-এ এই নামে ফাইলটি আপলোড করলে ক্লিক করার সাথে সাথে সরাসরি ফুল-স্ক্রিন পেজটি খুলে যাবে।
-        </p>
-      </div>
-
-      <div id="modal-extra-link-wrap" class="hidden mt-3">
-        <a id="modal-extra-link" href="#" target="_blank" rel="noopener noreferrer"
-          class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition">
-          ▶ YouTube Channel খুলুন
-        </a>
-      </div>
-    </div>
-  </div>
 
   <!-- Complete File Schema Modal -->
   <div id="schema-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -307,7 +478,7 @@
       </div>
       <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
         <button id="copy-json-schema-btn" type="button"
-          class="px-4 py-2 rounded-lg bg-blue-900 hover:bg-blue-800 text-white text-xs font-bold transition">
+          class="px-4 py-2 rounded-lg bg-blue-950 hover:bg-blue-900 text-white text-xs font-bold transition">
           📋 Copy JSON Schema
         </button>
         <button id="close-schema-modal-2" type="button"
@@ -521,24 +692,20 @@
     ];
 
     const ACCENT_MAP = {
-      blue:    { badge: 'bg-blue-50 text-blue-800 border-blue-200',     iconBg: 'bg-blue-50 text-blue-900',     border: 'hover:border-blue-300' },
-      indigo:  { badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', iconBg: 'bg-indigo-50 text-indigo-900', border: 'hover:border-indigo-300' },
+      blue:    { badge: 'bg-blue-50 text-blue-800 border-blue-200',       iconBg: 'bg-blue-50 text-blue-900',       border: 'hover:border-blue-300' },
+      indigo:  { badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', iconBg: 'bg-indigo-50 text-indigo-900',   border: 'hover:border-indigo-300' },
       emerald: { badge: 'bg-emerald-50 text-emerald-800 border-emerald-200', iconBg: 'bg-emerald-50 text-emerald-900', border: 'hover:border-emerald-300' },
-      rose:    { badge: 'bg-rose-50 text-rose-800 border-rose-200',     iconBg: 'bg-rose-50 text-rose-900',     border: 'hover:border-rose-300' },
-      amber:   { badge: 'bg-amber-50 text-amber-900 border-amber-200',  iconBg: 'bg-amber-50 text-amber-900',   border: 'hover:border-amber-300' },
-      slate:   { badge: 'bg-slate-100 text-slate-700 border-slate-200', iconBg: 'bg-slate-100 text-slate-800',  border: 'hover:border-slate-300' }
+      rose:    { badge: 'bg-rose-50 text-rose-800 border-rose-200',       iconBg: 'bg-rose-50 text-rose-900',       border: 'hover:border-rose-300' },
+      amber:   { badge: 'bg-amber-50 text-amber-900 border-amber-200',    iconBg: 'bg-amber-50 text-amber-900',     border: 'hover:border-amber-300' },
+      slate:   { badge: 'bg-slate-100 text-slate-700 border-slate-200',   iconBg: 'bg-slate-100 text-slate-800',    border: 'hover:border-slate-300' }
     };
 
-    // Flatten all leaf pages (excluding Home)
     function getAllPages() {
       const list = [];
       function walk(nodes) {
         for (const n of nodes) {
-          if (n.children && n.children.length) {
-            walk(n.children);
-          } else if (!n.isHome) {
-            list.push(n);
-          }
+          if (n.children && n.children.length) walk(n.children);
+          else if (!n.isHome) list.push(n);
         }
       }
       walk(SITE_MENU);
@@ -548,8 +715,8 @@
     const ALL_PAGES = getAllPages();
     let activeCategory = 'all';
     let searchQuery = '';
+    let currentOpenFile = null;
 
-    // Detect if hosted on real web host (GitHub Pages / custom domain) vs sandboxed single-file preview
     function isHostedEnvironment() {
       try {
         const proto = window.location.protocol;
@@ -557,6 +724,20 @@
         return (proto === 'https:' || proto === 'http:') && host.length > 0 && !host.includes('usercontent.goog') && window.location.href !== 'about:srcdoc';
       } catch (e) {
         return false;
+      }
+    }
+
+    function resolvePageUrl(filename) {
+      try {
+        let base = window.location.href.split('#')[0].split('?')[0];
+        if (base.endsWith('/index.html')) {
+          base = base.slice(0, -'index.html'.length);
+        } else if (!base.endsWith('/')) {
+          base += '/';
+        }
+        return base + filename;
+      } catch (e) {
+        return './' + filename;
       }
     }
 
@@ -587,52 +768,97 @@
       document.body.removeChild(ta);
     }
 
-    function openPageItem(file) {
+    // Switch back to Home View (keeps everything instant)
+    function showHomeView(updateHash = true) {
+      currentOpenFile = null;
+      document.getElementById('subpage-shell').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('site-footer').classList.remove('hidden');
+      document.getElementById('subpage-iframe').src = 'about:blank';
+      document.title = "Mastery Broadcast — Education & Teachers' Digital Portal";
+      renderDesktopNav();
+      if (updateHash && window.location.hash) {
+        try { history.pushState(null, '', window.location.pathname + window.location.search); } catch (e) { window.location.hash = ''; }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Open a Sub-Page INSIDE the Persistent Navigation Shell
+    function openPageItem(file, updateHash = true) {
       const item = ALL_PAGES.find(p => p.file === file);
       if (!item) return;
 
-      // On GitHub Pages / live domain, navigate directly to the standalone HTML file (zero iframe!)
+      currentOpenFile = item.file;
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('site-footer').classList.add('hidden');
+      document.getElementById('subpage-shell').classList.remove('hidden');
+
+      document.getElementById('active-page-icon').textContent = item.icon || '📄';
+      document.getElementById('active-page-crumb').textContent = item.breadcrumb || '';
+      document.getElementById('active-page-title').textContent = item.label;
+      document.title = `${item.label} — Mastery Broadcast`;
+
+      const fullUrl = resolvePageUrl(item.file);
+      const fsLink = document.getElementById('open-fullscreen-tab-link');
+      fsLink.href = isHostedEnvironment() ? fullUrl : (item.externalUrl || '#');
+
+      const frameWrap = document.getElementById('subpage-frame-wrap');
+      const iframe = document.getElementById('subpage-iframe');
+      const previewPanel = document.getElementById('subpage-preview-panel');
+
       if (isHostedEnvironment()) {
-        window.location.href = './' + item.file;
-        return;
-      }
-
-      // In single-file preview mode, open interactive modal with filename & details
-      document.getElementById('modal-icon').textContent = item.icon || '📄';
-      document.getElementById('modal-breadcrumb').textContent = item.breadcrumb || '';
-      document.getElementById('modal-title').textContent = item.label;
-      document.getElementById('modal-desc').textContent = item.desc;
-      document.getElementById('modal-filename').textContent = item.file;
-      document.getElementById('copy-filename-btn').dataset.copyVal = item.file;
-
-      const extraWrap = document.getElementById('modal-extra-link-wrap');
-      const extraLink = document.getElementById('modal-extra-link');
-      if (item.externalUrl) {
-        extraLink.href = item.externalUrl;
-        extraWrap.classList.remove('hidden');
+        previewPanel.classList.add('hidden');
+        frameWrap.classList.remove('hidden');
+        iframe.src = fullUrl;
       } else {
-        extraWrap.classList.add('hidden');
+        frameWrap.classList.add('hidden');
+        previewPanel.classList.remove('hidden');
+        document.getElementById('preview-icon').textContent = item.icon || '📄';
+        document.getElementById('preview-crumb').textContent = item.breadcrumb || '';
+        document.getElementById('preview-title').textContent = item.label;
+        document.getElementById('preview-desc').textContent = item.desc;
+        document.getElementById('preview-filename').textContent = item.file;
+        document.getElementById('preview-copy-btn').dataset.copyVal = item.file;
+        const extBtn = document.getElementById('preview-ext-link');
+        if (item.externalUrl) {
+          extBtn.href = item.externalUrl;
+          extBtn.classList.remove('hidden');
+        } else {
+          extBtn.classList.add('hidden');
+        }
       }
 
-      document.getElementById('page-modal').classList.remove('hidden');
+      if (updateHash) {
+        try { window.location.hash = 'page=' + encodeURIComponent(item.file); } catch (e) {}
+      }
+      renderDesktopNav();
+      window.scrollTo({ top: 0 });
     }
 
-    // Build Desktop Navigation
     function renderDesktopNav() {
       const nav = document.getElementById('desktop-nav');
       nav.innerHTML = SITE_MENU.map(item => {
         if (item.isHome) {
-          return `<button type="button" data-home-scroll="1" class="px-3 py-2 rounded-lg text-xs font-bold text-blue-900 bg-blue-50 hover:bg-blue-100 transition">${item.label}</button>`;
+          const isActive = !currentOpenFile;
+          return `<button type="button" data-go-home="1" class="px-3 py-2 rounded-lg text-xs font-bold transition ${
+            isActive ? 'text-white bg-blue-950 shadow-xs' : 'text-slate-700 hover:text-blue-950 hover:bg-slate-100'
+          }">${item.label}</button>`;
         }
         if (!item.children) {
-          return `<button type="button" data-page-open="${item.file}" class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:text-blue-900 hover:bg-slate-100 transition whitespace-nowrap">${item.label}</button>`;
+          const isActive = currentOpenFile === item.file;
+          return `<button type="button" data-page-open="${item.file}" class="px-3 py-2 rounded-lg text-xs font-semibold transition whitespace-nowrap ${
+            isActive ? 'text-white bg-blue-950 font-bold shadow-xs' : 'text-slate-700 hover:text-blue-950 hover:bg-slate-100'
+          }">${item.label}</button>`;
         }
 
+        const hasActiveChild = JSON.stringify(item.children).includes(`"file":"${currentOpenFile}"`);
         const subHtml = item.children.map(sub => {
           if (sub.children) {
             const nestedHtml = sub.children.map(leaf => `
               <button type="button" data-page-open="${leaf.file}"
-                class="w-full text-left px-3.5 py-2.5 text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-900 flex items-center gap-2 rounded-lg transition">
+                class="w-full text-left px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 rounded-lg transition ${
+                  currentOpenFile === leaf.file ? 'bg-blue-950 text-white font-bold' : 'text-slate-700 hover:bg-blue-50 hover:text-blue-950'
+                }">
                 <span>${leaf.icon}</span>
                 <span class="leading-snug">${leaf.label}</span>
               </button>
@@ -640,7 +866,7 @@
             return `
               <div class="nav-sub-group relative">
                 <button type="button"
-                  class="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-900 flex items-center justify-between gap-2 rounded-lg transition">
+                  class="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-slate-800 hover:bg-blue-50 hover:text-blue-950 flex items-center justify-between gap-2 rounded-lg transition">
                   <span class="flex items-center gap-2"><span>${sub.icon}</span><span>${sub.label}</span></span>
                   <span class="text-slate-400">▸</span>
                 </button>
@@ -652,7 +878,9 @@
           }
           return `
             <button type="button" data-page-open="${sub.file}"
-              class="w-full text-left px-3.5 py-2.5 text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-900 flex items-center gap-2 rounded-lg transition">
+              class="w-full text-left px-3.5 py-2.5 text-xs font-semibold flex items-center gap-2 rounded-lg transition ${
+                currentOpenFile === sub.file ? 'bg-blue-950 text-white font-bold' : 'text-slate-700 hover:bg-blue-50 hover:text-blue-950'
+              }">
               <span>${sub.icon}</span>
               <span>${sub.label}</span>
             </button>
@@ -662,9 +890,11 @@
         return `
           <div class="nav-group relative">
             <button type="button"
-              class="px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:text-blue-900 hover:bg-slate-100 inline-flex items-center gap-1 transition whitespace-nowrap">
+              class="px-3 py-2 rounded-lg text-xs font-semibold inline-flex items-center gap-1 transition whitespace-nowrap ${
+                hasActiveChild ? 'text-white bg-blue-950 font-bold shadow-xs' : 'text-slate-700 hover:text-blue-950 hover:bg-slate-100'
+              }">
               <span>${item.label}</span>
-              <span class="text-[10px] text-slate-400">▾</span>
+              <span class="text-[10px] opacity-75">▾</span>
             </button>
             <div class="nav-dropdown absolute left-0 top-full pt-1.5 w-56 z-50">
               <div class="bg-white rounded-xl shadow-xl border border-slate-200 p-1.5 space-y-0.5">
@@ -676,22 +906,20 @@
       }).join('');
     }
 
-    // Build Mobile Accordion Navigation
     function renderMobileNav() {
       const wrap = document.getElementById('mobile-nav-list');
       wrap.innerHTML = SITE_MENU.map(item => {
         if (item.isHome) {
-          return `<button type="button" data-home-scroll="1" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-blue-50 text-blue-900 font-bold text-sm flex items-center gap-2"><span>${item.icon}</span><span>${item.label}</span></button>`;
+          return `<button type="button" data-go-home="1" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-blue-50 text-blue-950 font-bold text-sm flex items-center gap-2"><span>${item.icon}</span><span>${item.label}</span></button>`;
         }
         if (!item.children) {
           return `<button type="button" data-page-open="${item.file}" class="w-full text-left px-3.5 py-2.5 rounded-xl hover:bg-slate-100 text-slate-800 font-semibold text-sm flex items-center gap-2"><span>${item.icon}</span><span>${item.label}</span></button>`;
         }
-
         const subHtml = item.children.map(sub => {
           if (sub.children) {
             const leaves = sub.children.map(leaf => `
               <button type="button" data-page-open="${leaf.file}"
-                class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-900 flex items-center gap-2">
+                class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:bg-blue-50 hover:text-blue-950 flex items-center gap-2">
                 <span>${leaf.icon}</span><span>${leaf.label}</span>
               </button>
             `).join('');
@@ -710,7 +938,7 @@
           }
           return `
             <button type="button" data-page-open="${sub.file}"
-              class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-900 flex items-center gap-2">
+              class="w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 hover:bg-blue-50 hover:text-blue-950 flex items-center gap-2">
               <span>${sub.icon}</span><span>${sub.label}</span>
             </button>
           `;
@@ -731,7 +959,6 @@
       }).join('');
     }
 
-    // Render Category Filter Pills
     function renderFilterPills() {
       const container = document.getElementById('filter-pills');
       container.innerHTML = CATEGORY_FILTERS.map(f => {
@@ -740,7 +967,7 @@
           <button type="button" data-cat-filter="${f.id}"
             class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${
               active
-                ? 'bg-blue-900 text-white border-blue-900 shadow-xs'
+                ? 'bg-blue-950 text-white border-blue-950 shadow-xs'
                 : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
             }">
             ${f.label}
@@ -749,7 +976,6 @@
       }).join('');
     }
 
-    // Render Directory Cards
     function renderCards() {
       const grid = document.getElementById('cards-grid');
       const empty = document.getElementById('empty-search-state');
@@ -796,7 +1022,6 @@
       }).join('');
     }
 
-    // Render Schema Modal Table
     function renderSchemaTable() {
       const tbody = document.getElementById('schema-table-body');
       const rows = [
@@ -808,13 +1033,13 @@
           <td class="py-2.5 px-3 font-medium text-slate-800">${r.path}</td>
           <td class="py-2.5 px-3"><code class="px-2 py-0.5 rounded bg-blue-50 text-blue-900 font-bold border border-blue-100">${r.file}</code></td>
           <td class="py-2.5 px-3 text-right">
-            <button type="button" data-copy-file="${r.file}" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-900 hover:text-white text-slate-700 font-bold text-[11px] transition">Copy</button>
+            <button type="button" data-copy-file="${r.file}" class="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-blue-950 hover:text-white text-slate-700 font-bold text-[11px] transition">Copy</button>
           </td>
         </tr>
       `).join('');
     }
 
-    // Event Delegation & Initialization
+    // Event Delegation
     document.addEventListener('click', (e) => {
       const openBtn = e.target.closest('[data-page-open]');
       if (openBtn) {
@@ -827,11 +1052,11 @@
         return;
       }
 
-      const homeBtn = e.target.closest('[data-home-scroll]');
+      const homeBtn = e.target.closest('[data-go-home]');
       if (homeBtn) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
         document.getElementById('mobile-nav-drawer').classList.add('hidden');
         document.getElementById('mobile-menu-icon').textContent = '☰';
+        showHomeView(true);
         return;
       }
 
@@ -852,6 +1077,7 @@
 
       const jumpBtn = e.target.closest('[data-filter-jump]');
       if (jumpBtn) {
+        if (currentOpenFile) showHomeView(true);
         activeCategory = jumpBtn.dataset.filterJump;
         renderFilterPills();
         renderCards();
@@ -865,8 +1091,22 @@
       }
     });
 
-    document.getElementById('brand-home-btn').addEventListener('click', () => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.getElementById('brand-home-btn').addEventListener('click', () => showHomeView(true));
+    document.getElementById('back-to-home-btn').addEventListener('click', () => showHomeView(true));
+    document.getElementById('preview-back-btn').addEventListener('click', () => showHomeView(true));
+
+    document.getElementById('reload-subpage-btn').addEventListener('click', () => {
+      if (currentOpenFile && isHostedEnvironment()) {
+        const iframe = document.getElementById('subpage-iframe');
+        iframe.src = resolvePageUrl(currentOpenFile);
+        showToast('পেজ রিলোড হচ্ছে...');
+      } else {
+        showToast('লাইভ GitHub Pages-এ পেজটি রিলোড হবে।');
+      }
+    });
+
+    document.getElementById('preview-copy-btn').addEventListener('click', (e) => {
+      copyTextSafe(e.currentTarget.dataset.copyVal || '');
     });
 
     document.getElementById('mobile-menu-toggle').addEventListener('click', () => {
@@ -900,16 +1140,6 @@
       renderCards();
     });
 
-    document.getElementById('close-page-modal').addEventListener('click', () => {
-      document.getElementById('page-modal').classList.add('hidden');
-    });
-    document.getElementById('page-modal').addEventListener('click', (e) => {
-      if (e.target.id === 'page-modal') e.target.classList.add('hidden');
-    });
-    document.getElementById('copy-filename-btn').addEventListener('click', (e) => {
-      copyTextSafe(e.currentTarget.dataset.copyVal || '');
-    });
-
     function openSchemaModal() {
       document.getElementById('schema-modal').classList.remove('hidden');
     }
@@ -928,11 +1158,22 @@
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        document.getElementById('page-modal').classList.add('hidden');
-        closeSchemaModal();
-      }
+      if (e.key === 'Escape') closeSchemaModal();
     });
+
+    // Browser Back/Forward & Deep-Link Hash Support (#page=sms-marks-entry.html)
+    function syncFromHash() {
+      const m = (window.location.hash || '').match(/^#page=(.+)$/);
+      if (m && m[1]) {
+        const targetFile = decodeURIComponent(m[1]);
+        if (ALL_PAGES.some(p => p.file === targetFile)) {
+          openPageItem(targetFile, false);
+          return;
+        }
+      }
+      if (currentOpenFile) showHomeView(false);
+    }
+    window.addEventListener('hashchange', syncFromHash);
 
     // Init
     document.getElementById('footer-year').textContent = new Date().getFullYear();
@@ -941,6 +1182,7 @@
     renderFilterPills();
     renderCards();
     renderSchemaTable();
+    syncFromHash();
   </script>
 </body>
 </html>
