@@ -1,12 +1,151 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CMP — Mastery Broadcast</title>
-  <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;}</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Employee's Finance — Mastery Broadcast</title>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif; }
+    html, body { height: 100%; background: #0b1c40; overflow: hidden; }
+    .app-wrap {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 62px);
+      background: #0b1c40;
+    }
+    #app-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #ffffff;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    #app-frame.ready { opacity: 1; }
+    #loader-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0b1c40 0%, #1e3a8a 100%);
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+    #loader-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 30px 26px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+    }
+    .logo {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin: 0 auto 14px;
+      border: 2px solid #fbbf24;
+      display: block;
+    }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 14px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #1e3a8a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 18px; font-weight: 800; color: #0b1c40; margin-bottom: 6px; }
+    p { font-size: 13.5px; color: #475569; line-height: 1.5; }
+    .timer {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+    .fallback {
+      margin-top: 16px;
+      display: none;
+    }
+    .fallback a {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #0b1c40;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+  </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwSL26W3SYsHSRKj3Fm98-tv_p-d-2qUYE2bDSQyroTUHIVTxVoAE32QxJpe1d6LVl8ww/exec" allowfullscreen></iframe>
+  <div class="app-wrap">
+    <!-- Loading Screen: অ্যাপ পুরোপুরি রেডি না হওয়া পর্যন্ত এখানেই অপেক্ষা করবে -->
+    <div id="loader-overlay">
+      <div class="card">
+        <img src="./logo.png" alt="Mastery Broadcast" class="logo" onerror="this.style.display='none'" />
+        <div class="spinner"></div>
+        <h1>App টি লোড হচ্ছে...</h1>
+        <p>সার্ভার থেকে অ্যাপটি প্রস্তুত করা হচ্ছে। যতক্ষণ সময় লাগে অনুগ্রহ করে অপেক্ষা করুন।</p>
+        <div id="wait-timer" class="timer">অপেক্ষা করুন: 0 সেকেন্ড</div>
+        <div id="slow-fallback" class="fallback">
+          <a id="direct-open-link" href="https://script.google.com/macros/s/AKfycbwSL26W3SYsHSRKj3Fm98-tv_p-d-2qUYE2bDSQyroTUHIVTxVoAE32QxJpe1d6LVl8ww/exec" target="_blank" rel="noopener noreferrer">
+            নতুন ট্যাবে সরাসরি খুলুন ↗
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ব্যাকগ্রাউন্ডে Apps Script লোড হবে; লোড শেষ হলেই দেখাবে -->
+    <iframe id="app-frame" title="EF App" allowfullscreen></iframe>
+  </div>
+
+  <!-- উপরে Mastery Broadcast-এর স্থায়ী নেভিগেশন বার -->
+  <script src="navbar.js"></script>
+  <script>
+    const TARGET_URL = "https://script.google.com/macros/s/AKfycbwSL26W3SYsHSRKj3Fm98-tv_p-d-2qUYE2bDSQyroTUHIVTxVoAE32QxJpe1d6LVl8ww/exec";
+    const frame = document.getElementById('app-frame');
+    const overlay = document.getElementById('loader-overlay');
+    const timerEl = document.getElementById('wait-timer');
+    const slowFallback = document.getElementById('slow-fallback');
+    document.getElementById('direct-open-link').href = TARGET_URL;
+
+    let sec = 0;
+    const tick = setInterval(function () {
+      sec++;
+      timerEl.textContent = 'অপেক্ষা করুন: ' + sec + ' সেকেন্ড';
+      if (sec >= 12) slowFallback.style.display = 'block';
+    }, 1000);
+
+    frame.addEventListener('load', function () {
+      // Apps Script-এর ভেতরের কন্টেন্ট পেইন্ট হওয়ার জন্য সামান্য সময় দিয়ে স্মুথলি ওপেন
+      setTimeout(function () {
+        clearInterval(tick);
+        frame.classList.add('ready');
+        overlay.classList.add('hidden');
+      }, 600);
+    });
+
+    frame.src = TARGET_URL;
+  </script>
 </body>
 </html>
