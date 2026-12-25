@@ -1,12 +1,93 @@
 <!DOCTYPE html>
-<html>
+<html lang="bn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CMP — Mastery Broadcast</title>
-  <style>html,body,iframe{margin:0;padding:0;width:100%;height:100%;border:0;overflow:hidden;}</style>
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Noto Sans Bengali', system-ui, sans-serif; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0b1c40 0%, #1e3a8a 100%);
+      color: #0f172a;
+    }
+    .card {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 32px 28px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+    }
+    .logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      object-fit: cover;
+      margin: 0 auto 14px;
+      border: 2px solid #fbbf24;
+      display: block;
+    }
+    .spinner {
+      width: 42px;
+      height: 42px;
+      margin: 0 auto 16px;
+      border: 4px solid #e2e8f0;
+      border-top-color: #1e3a8a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    h1 { font-size: 18px; font-weight: 800; color: #0b1c40; margin-bottom: 6px; }
+    p { font-size: 13.5px; color: #475569; line-height: 1.5; }
+    .hint {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      color: #64748b;
+    }
+    .actions { margin-top: 18px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .btn-primary { background: #0b1c40; color: #ffffff; }
+    .btn-secondary { background: #f1f5f9; color: #334155; }
+  </style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbwqKQ_c3Uc5QLbYINBm8hKWyerFOwi_RX7beXVp0jTt-aDS7guQFsDZSCQPDec9Cf0_8w/exec" allowfullscreen></iframe>
+  <div class="card">
+    <img src="./logo.png" alt="Mastery Broadcast" class="logo" onerror="this.style.display='none'" />
+    <div class="spinner"></div>
+    <h1>CMP চালু হচ্ছে...</h1>
+    <p>সার্ভার থেকে ডেটা লোড হচ্ছে। অনুগ্রহ করে ৩–৫ সেকেন্ড অপেক্ষা করুন।</p>
+    <div class="hint">Mastery Broadcast • Google Cloud সার্ভারের সাথে সংযোগ হচ্ছে</div>
+    <div class="actions">
+      <a id="manual-link" href="https://script.google.com/macros/s/AKfycbwqKQ_c3Uc5QLbYINBm8hKWyerFOwi_RX7beXVp0jTt-aDS7guQFsDZSCQPDec9Cf0_8w/exec" class="btn btn-primary">সরাসরি খুলুন →</a>
+      <a href="./index.html" class="btn btn-secondary">← Home</a>
+    </div>
+  </div>
+
+  <script>
+    const TARGET_URL = "https://script.google.com/macros/s/AKfycbwqKQ_c3Uc5QLbYINBm8hKWyerFOwi_RX7beXVp0jTt-aDS7guQFsDZSCQPDec9Cf0_8w/exec";
+    document.getElementById('manual-link').href = TARGET_URL;
+    // ৮০ms পরে রিডাইরেক্ট করলে ব্রাউজার আগে সুন্দর লোডিং কার্ডটি দেখিয়ে নেবে
+    setTimeout(function () {
+      window.location.replace(TARGET_URL);
+    }, 80);
+  </script>
 </body>
 </html>
