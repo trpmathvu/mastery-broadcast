@@ -111,7 +111,7 @@
   "settings": {
     "theme": "oxford",
     "darkMode": false,
-    "driveAuthUrl": ""
+    "driveAuthUrl": "https://script.google.com/macros/s/AKfycbzNONOrhunJCq_CLw1WMpeeLxDBdc_JsbQqQpLkXqosDQW0iHk8nu-qB8FxDZdEdB-D/exec"
   },
   "profile": {
     "brandName": "Mastery Broadcast",
@@ -762,15 +762,18 @@
       const STORAGE_KEY = 'mastery_broadcast_about_me_cms_v1';
       let state = null;
       let defaultState = null;
+      const DEFAULT_DRIVE_AUTH_URL = 'https://script.google.com/macros/s/AKfycbzNONOrhunJCq_CLw1WMpeeLxDBdc_JsbQqQpLkXqosDQW0iHk8nu-qB8FxDZdEdB-D/exec';
       let isAdmin = false;
+      let sessionAdminId = '';
       let sessionPassword = '';
       let pubFilter = 'All';
       let pubQuery = '';
 
-      const DRIVE_AUTH_GAS_CODE = `// Google Apps Script (Code.gs) — Google Drive Password Manager for Mastery Broadcast About Me
+      const DRIVE_AUTH_GAS_CODE = `// Google Apps Script (Code.gs) — Google Drive Admin ID & Password Manager for Mastery Broadcast About Me
 const AUTH_FILE_NAME = 'mastery_broadcast_about_me_auth.json';
 const DRIVE_FOLDER_ID = ''; // Optional: paste your Google Drive Folder ID, or leave blank for My Drive root
-const INITIAL_PASSWORD = '1234'; // Used only the first time the Drive file is created
+const INITIAL_ADMIN_ID = 'admin'; // Used only if adminId is not yet set in the Drive file
+const INITIAL_PASSWORD = '1234';  // Used only the first time the Drive file is created
 
 function getTargetFolder_() {
   return DRIVE_FOLDER_ID ? DriveApp.getFolderById(DRIVE_FOLDER_ID) : DriveApp.getRootFolder();
@@ -783,6 +786,7 @@ function getOrCreateAuthFile_() {
     return { file: files.next(), created: false };
   }
   const initialData = JSON.stringify({
+    adminId: INITIAL_ADMIN_ID,
     password: INITIAL_PASSWORD,
     updatedAt: new Date().toISOString()
   }, null, 2);
@@ -790,7 +794,7 @@ function getOrCreateAuthFile_() {
   return { file: file, created: true };
 }
 
-// Run this function ONCE in Apps Script Editor to authorize Google Drive & create the password file
+// Run this function ONCE in Apps Script Editor to authorize Google Drive & create the auth file
 function setupDrivePassword() {
   const res = getOrCreateAuthFile_();
   Logger.log('Drive Auth file ready: ' + res.file.getName() + ' (ID: ' + res.file.getId() + ')');
@@ -810,31 +814,39 @@ function doPost(e) {
     const action = body.action || '';
     const ref = getOrCreateAuthFile_();
     const stored = JSON.parse(ref.file.getBlob().getDataAsString() || '{}');
+    const savedAdminId = String(stored.adminId || INITIAL_ADMIN_ID);
     const savedPassword = String(stored.password || INITIAL_PASSWORD);
 
-    if (action === 'verifyPassword') {
-      const entered = String(body.password || '');
+    if (action === 'verifyPassword' || action === 'verifyCredentials') {
+      const enteredId = String(body.adminId || '').trim();
+      const enteredPass = String(body.password || '');
+      const valid = enteredId.length > 0 && enteredPass.length > 0 && enteredId === savedAdminId && enteredPass === savedPassword;
       return jsonOut_({
         ok: true,
-        valid: entered.length > 0 && entered === savedPassword,
+        valid: valid,
         initialized: ref.created
       });
     }
 
-    if (action === 'updatePassword') {
+    if (action === 'updatePassword' || action === 'updateCredentials') {
       const currentPass = String(body.currentPassword || '');
-      const newPass = String(body.newPassword || '').trim();
-      if (!newPass || newPass.length < 4) {
-        return jsonOut_({ ok: false, error: 'New password must be at least 4 characters.' });
-      }
+      const nextAdminId = String(body.newAdminId || '').trim() || savedAdminId;
+      const nextPass = String(body.newPassword || '').trim() || savedPassword;
       if (currentPass !== savedPassword) {
         return jsonOut_({ ok: false, error: 'Current password is incorrect.' });
       }
+      if (nextAdminId.length < 2) {
+        return jsonOut_({ ok: false, error: 'Admin ID must be at least 2 characters.' });
+      }
+      if (nextPass.length < 4) {
+        return jsonOut_({ ok: false, error: 'Password must be at least 4 characters.' });
+      }
       ref.file.setContent(JSON.stringify({
-        password: newPass,
+        adminId: nextAdminId,
+        password: nextPass,
         updatedAt: new Date().toISOString()
       }, null, 2));
-      return jsonOut_({ ok: true, updated: true });
+      return jsonOut_({ ok: true, updated: true, adminId: nextAdminId });
     }
 
     return jsonOut_({ ok: false, error: 'Unknown action.' });
@@ -907,6 +919,10 @@ function doPost(e) {
             const parsed = JSON.parse(savedRaw);
             if (parsed && parsed.profile && (parsed.updatedAt || 0) >= (defaultState.updatedAt || 0)) {
               state = parsed;
+              state.settings = state.settings || {};
+              if (!state.settings.driveAuthUrl) {
+                state.settings.driveAuthUrl = DEFAULT_DRIVE_AUTH_URL;
+              }
               return;
             }
           } catch (e) {}
@@ -1685,10 +1701,10 @@ function doPost(e) {
 
       // --- Admin Login Modal ---
       function openAdminLoginModal() {
-        const savedUrl = (state.settings && state.settings.driveAuthUrl) || '';
+        const authUrl = (state.settings && state.settings.driveAuthUrl) || DEFAULT_DRIVE_AUTH_URL;
         const body = `
           <div class="space-y-3.5">
-            ${!savedUrl ? inputField('authEndpointInput', 'Authentication Server URL', '', 'https://...') : ''}
+            ${inputField('adminIdInput', 'Admin ID', '', 'Enter admin ID', 'text')}
             ${inputField('pinInput', 'Admin Password', '', 'Enter admin password', 'password')}
             <div id="pinError" class="hidden text-xs font-semibold text-rose-600 dark:text-rose-400"></div>
           </div>
@@ -1699,49 +1715,50 @@ function doPost(e) {
         `;
         openModal('Admin Login', body, footer);
 
-        const endpointInput = document.getElementById('authEndpointInput');
+        const adminIdInput = document.getElementById('adminIdInput');
         const pinInput = document.getElementById('pinInput');
         const pinError = document.getElementById('pinError');
         const confirmBtn = document.getElementById('btnConfirmPin');
 
-        if (savedUrl && pinInput) {
-          pinInput.focus();
-        } else if (endpointInput) {
-          endpointInput.focus();
-        }
+        if (adminIdInput) adminIdInput.focus();
 
         const verify = async () => {
-          const url = savedUrl || (endpointInput ? endpointInput.value.trim() : '');
-          const entered = (pinInput.value || '').trim();
+          const enteredId = (adminIdInput.value || '').trim();
+          const enteredPass = (pinInput.value || '').trim();
           pinError.classList.add('hidden');
-          if (!url) {
-            pinError.textContent = 'Please enter the Authentication Server URL.';
+          if (!enteredId) {
+            pinError.textContent = 'Please enter your Admin ID.';
             pinError.classList.remove('hidden');
             return;
           }
-          if (!entered) {
-            pinError.textContent = 'Please enter your admin password.';
+          if (!enteredPass) {
+            pinError.textContent = 'Please enter your Admin Password.';
             pinError.classList.remove('hidden');
             return;
           }
           confirmBtn.disabled = true;
           confirmBtn.textContent = 'Verifying...';
           try {
-            const res = await driveAuthRequest(url, { action: 'verifyPassword', password: entered });
+            const res = await driveAuthRequest(authUrl, {
+              action: 'verifyPassword',
+              adminId: enteredId,
+              password: enteredPass
+            });
             if (res && res.ok && res.valid) {
-              state.settings.driveAuthUrl = url;
+              state.settings.driveAuthUrl = authUrl;
               persistState();
               isAdmin = true;
-              sessionPassword = entered;
+              sessionAdminId = enteredId;
+              sessionPassword = enteredPass;
               closeModal();
               renderAll();
               showToast('Admin verified! Edit Mode enabled.', 'success');
             } else {
-              pinError.textContent = (res && res.error) || 'Incorrect password. Please try again.';
+              pinError.textContent = (res && res.error) || 'Invalid Admin ID or Password.';
               pinError.classList.remove('hidden');
             }
           } catch (err) {
-            pinError.textContent = err.message || 'Could not reach authentication server.';
+            pinError.textContent = err.message || 'Could not verify credentials.';
             pinError.classList.remove('hidden');
           } finally {
             confirmBtn.disabled = false;
@@ -1751,6 +1768,9 @@ function doPost(e) {
 
         confirmBtn.addEventListener('click', verify);
         document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+        adminIdInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && pinInput) pinInput.focus();
+        });
         pinInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') verify();
         });
@@ -2120,16 +2140,17 @@ function doPost(e) {
             </div>
 
             <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-3">
-              <div class="font-bold text-xs text-slate-800 dark:text-slate-100">Google Drive Password Settings</div>
-              ${inputField('set_driveUrl', 'Drive Auth Web App URL', s.driveAuthUrl || '', 'https://script.google.com/macros/s/.../exec')}
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                ${inputField('set_curPass', 'Current Password', '', 'Current', 'password')}
-                ${inputField('set_newPass', 'New Password', '', 'Min 4 chars', 'password')}
-                ${inputField('set_confirmPass', 'Confirm Password', '', 'Repeat new', 'password')}
+              <div class="font-bold text-xs text-slate-800 dark:text-slate-100">Google Drive Admin ID &amp; Password Settings</div>
+              ${inputField('set_driveUrl', 'Drive Auth Web App URL', s.driveAuthUrl || DEFAULT_DRIVE_AUTH_URL, 'https://script.google.com/macros/s/.../exec')}
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${inputField('set_newAdminId', 'New Admin ID (optional)', sessionAdminId || '', 'e.g. admin')}
+                ${inputField('set_curPass', 'Current Password (required)', '', 'Current password', 'password')}
+                ${inputField('set_newPass', 'New Password (optional)', '', 'Min 4 chars', 'password')}
+                ${inputField('set_confirmPass', 'Confirm New Password', '', 'Repeat new password', 'password')}
               </div>
               <div id="drivePassMsg" class="hidden text-xs font-semibold"></div>
               <button type="button" id="btnUpdateDrivePassword" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-semibold transition">
-                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Update Password in Google Drive
+                <i data-lucide="key-round" class="w-3.5 h-3.5"></i> Update ID &amp; Password in Google Drive
               </button>
 
               <div class="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-2">
@@ -2222,7 +2243,8 @@ function doPost(e) {
         });
 
         document.getElementById('btnUpdateDrivePassword').addEventListener('click', async () => {
-          const url = (document.getElementById('set_driveUrl').value || '').trim();
+          const url = (document.getElementById('set_driveUrl').value || '').trim() || DEFAULT_DRIVE_AUTH_URL;
+          const newAdminId = (document.getElementById('set_newAdminId').value || '').trim();
           const curPass = (document.getElementById('set_curPass').value || '').trim() || sessionPassword;
           const newPass = (document.getElementById('set_newPass').value || '').trim();
           const confirmPass = (document.getElementById('set_confirmPass').value || '').trim();
@@ -2231,22 +2253,22 @@ function doPost(e) {
 
           msgEl.classList.remove('hidden', 'text-rose-600', 'dark:text-rose-400', 'text-emerald-600', 'dark:text-emerald-400');
 
-          if (!url) {
-            msgEl.textContent = 'Please enter your Google Drive Auth Web App URL.';
-            msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
-            return;
-          }
           if (!curPass) {
             msgEl.textContent = 'Please enter your current password.';
             msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
             return;
           }
-          if (newPass.length < 4) {
+          if (!newAdminId && !newPass) {
+            msgEl.textContent = 'Enter a new Admin ID or a new Password to update.';
+            msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
+            return;
+          }
+          if (newPass && newPass.length < 4) {
             msgEl.textContent = 'New password must be at least 4 characters.';
             msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
             return;
           }
-          if (newPass !== confirmPass) {
+          if (newPass && newPass !== confirmPass) {
             msgEl.textContent = 'New password and confirmation do not match.';
             msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
             return;
@@ -2258,20 +2280,22 @@ function doPost(e) {
             const res = await driveAuthRequest(url, {
               action: 'updatePassword',
               currentPassword: curPass,
-              newPassword: newPass
+              newAdminId: newAdminId,
+              newPassword: newPass || curPass
             });
             if (res && res.ok && res.updated) {
               state.settings.driveAuthUrl = url;
               persistState();
-              sessionPassword = newPass;
+              if (newAdminId) sessionAdminId = newAdminId;
+              if (newPass) sessionPassword = newPass;
               document.getElementById('set_curPass').value = '';
               document.getElementById('set_newPass').value = '';
               document.getElementById('set_confirmPass').value = '';
-              msgEl.textContent = 'Password updated and saved in Google Drive!';
+              msgEl.textContent = 'Admin ID & Password updated in Google Drive!';
               msgEl.classList.add('text-emerald-600', 'dark:text-emerald-400');
-              showToast('Password updated in Google Drive!', 'success');
+              showToast('Credentials updated in Google Drive!', 'success');
             } else {
-              msgEl.textContent = (res && res.error) || 'Failed to update password in Drive.';
+              msgEl.textContent = (res && res.error) || 'Failed to update credentials in Drive.';
               msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
             }
           } catch (err) {
@@ -2279,7 +2303,7 @@ function doPost(e) {
             msgEl.classList.add('text-rose-600', 'dark:text-rose-400');
           } finally {
             btn.disabled = false;
-            btn.innerHTML = '<i data-lucide="key-round" class="w-3.5 h-3.5"></i> Update Password in Google Drive';
+            btn.innerHTML = '<i data-lucide="key-round" class="w-3.5 h-3.5"></i> Update ID &amp; Password in Google Drive';
             refreshIcons();
           }
         });
@@ -2347,6 +2371,7 @@ function doPost(e) {
         document.getElementById('btnToggleAdmin').addEventListener('click', () => {
           if (isAdmin) {
             isAdmin = false;
+            sessionAdminId = '';
             sessionPassword = '';
             renderAll();
             showToast('Switched to Public Reader Mode.', 'info');
@@ -2357,6 +2382,7 @@ function doPost(e) {
 
         document.getElementById('btnExitAdmin').addEventListener('click', () => {
           isAdmin = false;
+          sessionAdminId = '';
           sessionPassword = '';
           renderAll();
           showToast('Switched to Public Reader Mode.', 'info');
