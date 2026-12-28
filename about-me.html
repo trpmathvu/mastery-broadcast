@@ -390,9 +390,12 @@
           <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i>
         </span>
         <span>Admin Edit Mode</span>
-        <span class="hidden sm:inline-block text-xs font-medium bg-slate-950/15 px-2 py-0.5 rounded-full">Auto-saved locally</span>
+        <span id="cloudSaveBadge" class="inline-flex items-center gap-1 text-xs font-semibold bg-slate-950/15 px-2.5 py-0.5 rounded-full">Cloud Sync Ready</span>
       </div>
       <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnSyncCloudNow" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 text-xs font-semibold shadow-sm transition" title="Save all data, photos, and logo permanently to Drive">
+          <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i> Save Permanently
+        </button>
         <button id="btnEditProfile" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-950 text-white hover:bg-slate-800 text-xs font-medium transition">
           <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Profile &amp; Images
         </button>
@@ -769,22 +772,29 @@
       let pubFilter = 'All';
       let pubQuery = '';
 
-      const DRIVE_AUTH_GAS_CODE = `// Google Apps Script (Code.gs) — Google Drive Admin ID & Password Manager for Mastery Broadcast About Me
+      const DRIVE_AUTH_GAS_CODE = `// Google Apps Script (Code.gs) — Permanent Drive Storage (Auth + Content + Real Images/Logo)
 const AUTH_FILE_NAME = 'mastery_broadcast_about_me_auth.json';
+const DATA_FILE_NAME = 'mastery_broadcast_about_me_data.json';
+const MEDIA_FOLDER_NAME = 'Mastery_Broadcast_About_Me_Media';
 const DRIVE_FOLDER_ID = ''; // Optional: paste your Google Drive Folder ID, or leave blank for My Drive root
-const INITIAL_ADMIN_ID = 'admin'; // Used only if adminId is not yet set in the Drive file
-const INITIAL_PASSWORD = '1234';  // Used only the first time the Drive file is created
+const INITIAL_ADMIN_ID = 'admin';
+const INITIAL_PASSWORD = '1234';
 
 function getTargetFolder_() {
   return DRIVE_FOLDER_ID ? DriveApp.getFolderById(DRIVE_FOLDER_ID) : DriveApp.getRootFolder();
 }
 
+function getOrCreateMediaFolder_() {
+  const parent = getTargetFolder_();
+  const folders = parent.getFoldersByName(MEDIA_FOLDER_NAME);
+  if (folders.hasNext()) return folders.next();
+  return parent.createFolder(MEDIA_FOLDER_NAME);
+}
+
 function getOrCreateAuthFile_() {
   const folder = getTargetFolder_();
   const files = folder.getFilesByName(AUTH_FILE_NAME);
-  if (files.hasNext()) {
-    return { file: files.next(), created: false };
-  }
+  if (files.hasNext()) return { file: files.next(), created: false };
   const initialData = JSON.stringify({
     adminId: INITIAL_ADMIN_ID,
     password: INITIAL_PASSWORD,
@@ -794,41 +804,68 @@ function getOrCreateAuthFile_() {
   return { file: file, created: true };
 }
 
-// Run this function ONCE in Apps Script Editor to authorize Google Drive & create the auth file
+function getDataFile_() {
+  const folder = getTargetFolder_();
+  const files = folder.getFilesByName(DATA_FILE_NAME);
+  return files.hasNext() ? files.next() : null;
+}
+
+function verifyAdmin_(adminId, password) {
+  const ref = getOrCreateAuthFile_();
+  const stored = JSON.parse(ref.file.getBlob().getDataAsString() || '{}');
+  const savedAdminId = String(stored.adminId || INITIAL_ADMIN_ID);
+  const savedPassword = String(stored.password || INITIAL_PASSWORD);
+  const ok = String(adminId || '').trim() === savedAdminId && String(password || '') === savedPassword;
+  return { ok: ok, ref: ref, savedAdminId: savedAdminId, savedPassword: savedPassword };
+}
+
+// Run this function ONCE in Apps Script Editor to authorize Google Drive
 function setupDrivePassword() {
   const res = getOrCreateAuthFile_();
-  Logger.log('Drive Auth file ready: ' + res.file.getName() + ' (ID: ' + res.file.getId() + ')');
+  const media = getOrCreateMediaFolder_();
+  Logger.log('Auth file ready: ' + res.file.getName() + ' | Media folder: ' + media.getName());
 }
 
 function jsonOut_(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-function doGet() {
-  return jsonOut_({ ok: true, service: 'Mastery Broadcast Drive Auth' });
+function doGet(e) {
+  try {
+    const action = (e && e.parameter && e.parameter.action) || 'getData';
+    if (action === 'getData') {
+      const file = getDataFile_();
+      if (!file) return jsonOut_({ ok: true, hasData: false });
+      const parsed = JSON.parse(file.getBlob().getDataAsString() || '{}');
+      return jsonOut_({ ok: true, hasData: true, data: parsed });
+    }
+    return jsonOut_({ ok: true, service: 'Mastery Broadcast Permanent Drive CMS' });
+  } catch (err) {
+    return jsonOut_({ ok: false, error: err.message || 'Read error.' });
+  }
 }
 
 function doPost(e) {
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     const action = body.action || '';
-    const ref = getOrCreateAuthFile_();
-    const stored = JSON.parse(ref.file.getBlob().getDataAsString() || '{}');
-    const savedAdminId = String(stored.adminId || INITIAL_ADMIN_ID);
-    const savedPassword = String(stored.password || INITIAL_PASSWORD);
+
+    if (action === 'getData') {
+      const file = getDataFile_();
+      if (!file) return jsonOut_({ ok: true, hasData: false });
+      return jsonOut_({ ok: true, hasData: true, data: JSON.parse(file.getBlob().getDataAsString() || '{}') });
+    }
 
     if (action === 'verifyPassword' || action === 'verifyCredentials') {
-      const enteredId = String(body.adminId || '').trim();
-      const enteredPass = String(body.password || '');
-      const valid = enteredId.length > 0 && enteredPass.length > 0 && enteredId === savedAdminId && enteredPass === savedPassword;
-      return jsonOut_({
-        ok: true,
-        valid: valid,
-        initialized: ref.created
-      });
+      const check = verifyAdmin_(body.adminId, body.password);
+      return jsonOut_({ ok: true, valid: check.ok, initialized: check.ref.created });
     }
 
     if (action === 'updatePassword' || action === 'updateCredentials') {
+      const ref = getOrCreateAuthFile_();
+      const stored = JSON.parse(ref.file.getBlob().getDataAsString() || '{}');
+      const savedAdminId = String(stored.adminId || INITIAL_ADMIN_ID);
+      const savedPassword = String(stored.password || INITIAL_PASSWORD);
       const currentPass = String(body.currentPassword || '');
       const nextAdminId = String(body.newAdminId || '').trim() || savedAdminId;
       const nextPass = String(body.newPassword || '').trim() || savedPassword;
@@ -847,6 +884,38 @@ function doPost(e) {
         updatedAt: new Date().toISOString()
       }, null, 2));
       return jsonOut_({ ok: true, updated: true, adminId: nextAdminId });
+    }
+
+    if (action === 'saveData') {
+      const check = verifyAdmin_(body.adminId, body.password);
+      if (!check.ok) return jsonOut_({ ok: false, error: 'Unauthorized.' });
+      const dataObj = body.data || {};
+      const content = JSON.stringify(dataObj, null, 2);
+      const existing = getDataFile_();
+      if (existing) {
+        existing.setContent(content);
+      } else {
+        getTargetFolder_().createFile(DATA_FILE_NAME, content, 'application/json');
+      }
+      return jsonOut_({ ok: true, saved: true, updatedAt: Date.now() });
+    }
+
+    if (action === 'uploadImage') {
+      const check = verifyAdmin_(body.adminId, body.password);
+      if (!check.ok) return jsonOut_({ ok: false, error: 'Unauthorized.' });
+      const dataUrl = String(body.dataUrl || '');
+      const match = dataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (!match) return jsonOut_({ ok: false, error: 'Invalid image data.' });
+      const mimeType = match[1];
+      const bytes = Utilities.base64Decode(match[2]);
+      const ext = mimeType.indexOf('png') !== -1 ? 'png' : mimeType.indexOf('webp') !== -1 ? 'webp' : 'jpg';
+      const safeName = String(body.fileName || 'image').replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + Date.now() + '.' + ext;
+      const blob = Utilities.newBlob(bytes, mimeType, safeName);
+      const mediaFolder = getOrCreateMediaFolder_();
+      const file = mediaFolder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      const permanentUrl = 'https://lh3.googleusercontent.com/d/' + file.getId();
+      return jsonOut_({ ok: true, url: permanentUrl, fileId: file.getId() });
     }
 
     return jsonOut_({ ok: false, error: 'Unknown action.' });
@@ -930,12 +999,113 @@ function doPost(e) {
         state = JSON.parse(JSON.stringify(defaultState));
       }
 
+      let cloudSyncTimer = null;
+
+      function setCloudBadge(text, tone) {
+        const el = document.getElementById('cloudSaveBadge');
+        if (!el) return;
+        el.textContent = text;
+        el.className = 'inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-0.5 rounded-full ' + (
+          tone === 'ok'
+            ? 'bg-emerald-900/20 text-emerald-950'
+            : tone === 'warn'
+            ? 'bg-rose-700 text-white'
+            : 'bg-slate-950/15 text-slate-950'
+        );
+      }
+
+      async function saveCloudState(immediate) {
+        if (!isAdmin || !sessionAdminId || !sessionPassword) return;
+        const authUrl = (state.settings && state.settings.driveAuthUrl) || DEFAULT_DRIVE_AUTH_URL;
+        if (!authUrl) return;
+        const runSave = async () => {
+          setCloudBadge('Saving to Drive...', 'info');
+          try {
+            const payloadState = JSON.parse(JSON.stringify(state));
+            if (payloadState.settings && 'adminPin' in payloadState.settings) {
+              delete payloadState.settings.adminPin;
+            }
+            const res = await driveAuthRequest(authUrl, {
+              action: 'saveData',
+              adminId: sessionAdminId,
+              password: sessionPassword,
+              data: payloadState
+            });
+            if (res && res.ok && res.saved) {
+              setCloudBadge('Saved Permanently ✓', 'ok');
+              if (immediate) showToast('All data, photos & logo saved permanently!', 'success');
+            } else {
+              setCloudBadge('Update Code.gs to Sync', 'warn');
+              if (immediate) showToast((res && res.error) || 'Update Code.gs (New Version) in Settings to save permanently.', 'warning');
+            }
+          } catch (err) {
+            setCloudBadge('Sync Pending', 'warn');
+            if (immediate) showToast('Could not reach cloud server. Saved locally.', 'warning');
+          }
+        };
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        if (immediate) {
+          await runSave();
+        } else {
+          cloudSyncTimer = setTimeout(runSave, 500);
+        }
+      }
+
+      async function loadCloudState() {
+        const authUrl = (state.settings && state.settings.driveAuthUrl) || DEFAULT_DRIVE_AUTH_URL;
+        if (!authUrl || !authUrl.startsWith('https://')) return;
+        try {
+          const sep = authUrl.includes('?') ? '&' : '?';
+          const resp = await fetch(authUrl + sep + 'action=getData&_t=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          if (!resp.ok) return;
+          const res = await resp.json();
+          if (res && res.ok && res.hasData && res.data && res.data.profile) {
+            const cloudTime = res.data.updatedAt || 0;
+            const localTime = state.updatedAt || 0;
+            if (cloudTime >= localTime || !safeGetStorage(STORAGE_KEY)) {
+              state = res.data;
+              state.settings = state.settings || {};
+              if (!state.settings.driveAuthUrl) state.settings.driveAuthUrl = authUrl;
+              safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+              renderAll();
+            }
+          }
+        } catch (e) {
+          // Silent fail-open: keeps embedded/local state visible
+        }
+      }
+
+      async function uploadImageToDrive(dataUrl, fileName) {
+        if (!isAdmin || !sessionAdminId || !sessionPassword) return null;
+        const authUrl = (state.settings && state.settings.driveAuthUrl) || DEFAULT_DRIVE_AUTH_URL;
+        if (!authUrl) return null;
+        try {
+          const res = await driveAuthRequest(authUrl, {
+            action: 'uploadImage',
+            adminId: sessionAdminId,
+            password: sessionPassword,
+            fileName: fileName || 'image',
+            dataUrl: dataUrl
+          });
+          if (res && res.ok && res.url) {
+            return res.url;
+          }
+        } catch (e) {}
+        return null;
+      }
+
       function persistState() {
         if (state && state.settings && 'adminPin' in state.settings) {
           delete state.settings.adminPin;
         }
         state.updatedAt = Date.now();
         safeSetStorage(STORAGE_KEY, JSON.stringify(state));
+        if (isAdmin) {
+          saveCloudState(false);
+        }
       }
 
       // --- Utilities ---
@@ -1630,13 +1800,22 @@ function doPost(e) {
             const targetId = input.getAttribute('data-upload-target');
             const targetInput = document.getElementById(targetId);
             const previewWrap = document.getElementById(targetId + '_previewWrap');
-            showToast('Optimizing image...', 'info');
-            compressImageFile(file, 1000, 0.82, function (dataUrl) {
-              if (targetInput) targetInput.value = dataUrl;
+            showToast('Uploading image permanently...', 'info');
+            compressImageFile(file, 1200, 0.85, async function (dataUrl) {
               if (previewWrap) {
-                previewWrap.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" alt="Preview" />`;
+                previewWrap.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover opacity-70" alt="Uploading" />`;
               }
-              showToast('Image ready! Click Save to apply.', 'success');
+              const permanentUrl = await uploadImageToDrive(dataUrl, targetId || 'photo');
+              const finalUrl = permanentUrl || dataUrl;
+              if (targetInput) targetInput.value = finalUrl;
+              if (previewWrap) {
+                previewWrap.innerHTML = `<img src="${escapeHtml(finalUrl)}" class="w-full h-full object-cover" alt="Preview" />`;
+              }
+              if (permanentUrl) {
+                showToast('Image saved permanently to Drive! Click Save to apply.', 'success');
+              } else {
+                showToast('Image ready locally (update Code.gs in Settings for permanent Drive hosting).', 'warning');
+              }
             });
           });
         });
@@ -2388,6 +2567,7 @@ function doPost(e) {
           showToast('Switched to Public Reader Mode.', 'info');
         });
 
+        document.getElementById('btnSyncCloudNow').addEventListener('click', () => saveCloudState(true));
         document.getElementById('btnEditProfile').addEventListener('click', openProfileModal);
         document.getElementById('btnQuickEditPhoto').addEventListener('click', openProfileModal);
         document.getElementById('btnEditBioInline').addEventListener('click', openProfileModal);
@@ -2530,6 +2710,7 @@ function doPost(e) {
       initState();
       bindEvents();
       renderAll();
+      loadCloudState();
     })();
   </script>
 </body>
