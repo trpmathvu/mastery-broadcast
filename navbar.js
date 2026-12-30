@@ -148,6 +148,17 @@
         }
       ]
     },
+   {
+      id: 'new-school-directory',
+      label: '1782 New School Directory',
+      file: 'new-school-directory.html',
+      category: 'media-plan',
+      breadcrumb: 'Media & Updates',
+      icon: '▶️',
+      accent: 'rose',
+      desc: '1,782 New School Upgraded to High & Secondary Schools',
+      keywords: 'teacher transfer schools upgraded high secondary msk ssk'
+    },
     {
       id: 'yt-channel',
       label: 'YT Channel',
