@@ -390,8 +390,34 @@
         </div>
         <div id="tabPanelDescription" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-4 text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words"></div>
         <div id="tabPanelComments" class="hidden space-y-3">
-          <input id="commentSearchInput" type="text" placeholder="এই ভিডিওর কমেন্টের মধ্যে খুঁজুন..."
-                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-rose-600 outline-none" />
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <input id="commentSearchInput" type="text" placeholder="এই ভিডিওর কমেন্টের মধ্যে খুঁজুন..."
+                   class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:border-rose-600 outline-none" />
+            <button id="commentAdminUnlockBtn" type="button"
+                    class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition whitespace-nowrap">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+              <span>Admin লগইন করে রিপ্লাই দিন</span>
+            </button>
+            <span id="commentAdminReadyBadge" class="hidden inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-800 text-xs font-semibold whitespace-nowrap">
+              ✓ Admin মোড চালু — সরাসরি YouTube-এ রিপ্লাই দিন
+            </span>
+          </div>
+
+          <!-- Inline Comment Admin Auth Box -->
+          <div id="commentAdminAuthBox" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3 space-y-2">
+            <div class="text-xs font-semibold text-rose-900">কমেন্টের উত্তর সরাসরি YouTube-এ পাঠাতে Admin পাসওয়ার্ড দিন</div>
+            <form id="commentAdminAuthForm" class="flex flex-col sm:flex-row gap-2">
+              <input id="commentAdminPwdInput" type="password" required placeholder="Admin Password"
+                     class="flex-1 px-3 py-1.5 rounded-lg border border-rose-300 bg-white text-sm outline-none focus:border-rose-700" />
+              <div class="flex items-center gap-2">
+                <button id="commentAdminAuthSubmitBtn" type="submit"
+                        class="px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition">লগইন</button>
+                <button id="cancelCommentAdminAuthBtn" type="button"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">বাতিল</button>
+              </div>
+            </form>
+          </div>
+
           <div id="modalCommentsList" class="space-y-2.5"></div>
         </div>
       </div>
@@ -1503,6 +1529,7 @@
 
       document.getElementById('inlineAdminAuthBox').classList.add('hidden');
       document.getElementById('inlineAddDocPanel').classList.add('hidden');
+      document.getElementById('commentAdminAuthBox').classList.add('hidden');
       renderInlineExistingDropdown();
       renderModalResources(video);
       renderModalComments(video);
@@ -1581,27 +1608,113 @@
 
     function renderModalComments(video) {
       const listEl = document.getElementById('modalCommentsList');
-      const q = state.commentSearch.trim().toLowerCase();
-      const comments = (video.comments || []).filter(c => !q || (c.author + ' ' + c.text).toLowerCase().includes(q));
+      const unlockBtn = document.getElementById('commentAdminUnlockBtn');
+      const readyBadge = document.getElementById('commentAdminReadyBadge');
+      if (unlockBtn) unlockBtn.classList.toggle('hidden', state.adminUnlocked);
+      if (readyBadge) readyBadge.classList.toggle('hidden', !state.adminUnlocked);
+      if (state.adminUnlocked) {
+        const authBox = document.getElementById('commentAdminAuthBox');
+        if (authBox) authBox.classList.add('hidden');
+      }
 
-      if (comments.length === 0) {
+      const rawComments = video.comments || [];
+      const q = state.commentSearch.trim().toLowerCase();
+
+      // Group replies neatly beneath their parent comment
+      const topLevel = [];
+      const repliesByParent = {};
+      const topLevelIdSet = new Set();
+
+      rawComments.forEach(c => {
+        if (!c.parentId) {
+          topLevel.push(c);
+          topLevelIdSet.add(c.id);
+        } else {
+          if (!repliesByParent[c.parentId]) repliesByParent[c.parentId] = [];
+          repliesByParent[c.parentId].push(c);
+        }
+      });
+
+      const ordered = [];
+      topLevel.forEach(parent => {
+        const kids = (repliesByParent[parent.id] || []).slice().sort((a, b) =>
+          String(a.publishedAt || '').localeCompare(String(b.publishedAt || ''))
+        );
+        if (!q) {
+          ordered.push(parent);
+          kids.forEach(k => ordered.push(k));
+        } else {
+          const parentHit = (parent.author + ' ' + parent.text).toLowerCase().includes(q);
+          const matchingKids = kids.filter(k => (k.author + ' ' + k.text).toLowerCase().includes(q));
+          if (parentHit || matchingKids.length > 0) {
+            ordered.push(parent);
+            (parentHit ? kids : matchingKids).forEach(k => ordered.push(k));
+          }
+        }
+      });
+
+      // Include any orphan replies whose parent comment was not in the synced slice
+      Object.keys(repliesByParent).forEach(pid => {
+        if (!topLevelIdSet.has(pid)) {
+          repliesByParent[pid].forEach(orphan => {
+            if (!q || (orphan.author + ' ' + orphan.text).toLowerCase().includes(q)) {
+              ordered.push(orphan);
+            }
+          });
+        }
+      });
+
+      if (ordered.length === 0) {
         listEl.innerHTML = '<div class="text-center py-6 text-sm text-slate-500">এই ভিডিওতে কোনো কমেন্ট পাওয়া যায়নি।</div>';
         return;
       }
 
-      listEl.innerHTML = comments.map(c =>
-        '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 ' + (c.parentId ? 'ml-6 border-l-4 border-l-rose-300' : '') + '">' +
-          '<div class="flex items-center justify-between gap-2 text-xs">' +
-            '<span class="font-bold text-slate-800">' + escapeHtml(c.author) + (c.parentId ? ' <span class="text-[10px] font-normal text-rose-700">(রিপ্লাই)</span>' : '') + '</span>' +
-            '<span class="text-slate-400">' + escapeHtml(c.publishedAt || '') + '</span>' +
-          '</div>' +
-          '<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">' + linkifyText(c.text) + '</p>' +
-          '<div class="text-[11px] text-slate-500 flex items-center gap-3">' +
-            '<span>👍 ' + formatNumber(c.likes) + '</span>' +
-            (c.replyCount > 0 ? '<span>💬 ' + formatNumber(c.replyCount) + ' রিপ্লাই</span>' : '') +
-          '</div>' +
-        '</div>'
-      ).join('');
+      listEl.innerHTML = ordered.map(c => {
+        const isReply = Boolean(c.parentId);
+        const topParentId = isReply ? c.parentId : c.id;
+        const replyBtnHtml = state.adminUnlocked
+          ? '<button type="button" ' +
+              'data-reply-trigger="' + escapeHtml(c.id) + '" ' +
+              'data-reply-parent-id="' + escapeHtml(topParentId) + '" ' +
+              'data-reply-author="' + escapeHtml(c.author) + '" ' +
+              'data-is-child="' + (isReply ? '1' : '0') + '" ' +
+              'class="open-reply-box-btn ml-auto inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-semibold transition">' +
+              '↩ রিপ্লাই দিন' +
+            '</button>'
+          : '';
+
+        const replyFormHtml = state.adminUnlocked
+          ? '<form class="comment-reply-form hidden mt-2 pt-2.5 border-t border-slate-200 space-y-2" ' +
+              'data-reply-form-for="' + escapeHtml(c.id) + '" ' +
+              'data-parent-id="' + escapeHtml(topParentId) + '">' +
+              '<textarea rows="2" required placeholder="YouTube-এ সরাসরি রিপ্লাই লিখুন..." ' +
+                'class="comment-reply-textarea w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm text-slate-800 focus:border-rose-600 focus:ring-2 focus:ring-rose-100 outline-none resize-y"></textarea>' +
+              '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+                '<span class="text-[11px] text-slate-500">এই উত্তরটি সরাসরি আপনার YouTube চ্যানেল থেকে পোস্ট হবে</span>' +
+                '<div class="flex items-center gap-2">' +
+                  '<button type="button" class="cancel-reply-btn px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">বাতিল</button>' +
+                  '<button type="submit" class="submit-reply-btn px-3.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold transition">YouTube-এ পাঠান</button>' +
+                '</div>' +
+              '</div>' +
+            '</form>'
+          : '';
+
+        return (
+          '<div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-1.5 ' + (isReply ? 'ml-6 border-l-4 border-l-rose-300 bg-white' : '') + '">' +
+            '<div class="flex items-center justify-between gap-2 text-xs">' +
+              '<span class="font-bold text-slate-800">' + escapeHtml(c.author) + (isReply ? ' <span class="text-[10px] font-normal text-rose-700">(রিপ্লাই)</span>' : '') + '</span>' +
+              '<span class="text-slate-400">' + escapeHtml(c.publishedAt || '') + '</span>' +
+            '</div>' +
+            '<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-wrap break-words">' + linkifyText(c.text) + '</p>' +
+            '<div class="text-[11px] text-slate-500 flex items-center gap-3 flex-wrap pt-0.5">' +
+              '<span>👍 ' + formatNumber(c.likes) + '</span>' +
+              (c.replyCount > 0 ? '<span>💬 ' + formatNumber(c.replyCount) + ' রিপ্লাই</span>' : '') +
+              replyBtnHtml +
+            '</div>' +
+            replyFormHtml +
+          '</div>'
+        );
+      }).join('');
     }
 
     // =========================================================================
@@ -1799,7 +1912,10 @@
       const video = state.videos.find(v => v.id === state.activeVideoId);
       if (!video) return;
       document.getElementById('tabCountResources').textContent = (video.resources || []).length;
+      document.getElementById('tabCountComments').textContent = (video.comments || []).length;
+      document.getElementById('modalStats').innerHTML = renderEngagementPills(video, true);
       renderModalResources(video);
+      renderModalComments(video);
       renderInlineExistingDropdown();
     }
 
@@ -2082,6 +2198,166 @@
         if (video) renderModalComments(video);
       });
 
+      // Comment Tab Inline Admin Unlock
+      document.getElementById('commentAdminUnlockBtn').addEventListener('click', () => {
+        const box = document.getElementById('commentAdminAuthBox');
+        box.classList.toggle('hidden');
+        if (!box.classList.contains('hidden')) {
+          document.getElementById('commentAdminPwdInput').focus();
+        }
+      });
+
+      document.getElementById('cancelCommentAdminAuthBtn').addEventListener('click', () => {
+        document.getElementById('commentAdminAuthBox').classList.add('hidden');
+        document.getElementById('commentAdminPwdInput').value = '';
+      });
+
+      document.getElementById('commentAdminAuthForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const pwd = document.getElementById('commentAdminPwdInput').value.trim();
+        if (!pwd) return;
+        const btn = document.getElementById('commentAdminAuthSubmitBtn');
+        btn.disabled = true;
+        btn.textContent = 'যাচাই হচ্ছে...';
+        try {
+          if (!state.isLive) {
+            state.adminPassword = pwd;
+            state.adminUnlocked = true;
+            document.getElementById('commentAdminAuthBox').classList.add('hidden');
+            document.getElementById('commentAdminPwdInput').value = '';
+            refreshActiveVideoModal();
+            showToast('ডেমো অ্যাডমিন মোড চালু হয়েছে — এখন রিপ্লাই টেস্ট করতে পারেন!', 'info');
+            return;
+          }
+          const resp = await callAdminPost({ action: 'verifyAdmin', password: pwd });
+          if (resp.ok) {
+            state.adminPassword = pwd;
+            state.adminUnlocked = true;
+            document.getElementById('commentAdminAuthBox').classList.add('hidden');
+            document.getElementById('commentAdminPwdInput').value = '';
+            refreshActiveVideoModal();
+            showToast('অ্যাডমিন লগইন সফল! এখন যেকোনো কমেন্টে সরাসরি রিপ্লাই দিন।', 'success');
+          } else {
+            showToast(resp.error || 'পাসওয়ার্ড ভুল হয়েছে।', 'error');
+          }
+        } catch (err) {
+          showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'লগইন';
+        }
+      });
+
+      // Delegated Click Handlers for Comment Reply Box Open/Cancel
+      document.getElementById('modalCommentsList').addEventListener('click', e => {
+        const openBtn = e.target.closest('.open-reply-box-btn');
+        if (openBtn) {
+          const targetId = openBtn.dataset.replyTrigger;
+          const author = openBtn.dataset.replyAuthor || '';
+          const isChild = openBtn.dataset.isChild === '1';
+          const listEl = document.getElementById('modalCommentsList');
+          listEl.querySelectorAll('.comment-reply-form').forEach(f => {
+            if (f.dataset.replyFormFor !== targetId) f.classList.add('hidden');
+          });
+          const form = listEl.querySelector('.comment-reply-form[data-reply-form-for="' + CSS.escape(targetId) + '"]');
+          if (form) {
+            form.classList.toggle('hidden');
+            if (!form.classList.contains('hidden')) {
+              const ta = form.querySelector('.comment-reply-textarea');
+              if (ta) {
+                if (isChild && author && !ta.value.trim()) {
+                  const handle = author.startsWith('@') ? author : ('@' + author);
+                  ta.value = handle + ' ';
+                }
+                ta.focus();
+                ta.setSelectionRange(ta.value.length, ta.value.length);
+              }
+            }
+          }
+          return;
+        }
+
+        const cancelBtn = e.target.closest('.cancel-reply-btn');
+        if (cancelBtn) {
+          const form = cancelBtn.closest('.comment-reply-form');
+          if (form) {
+            form.classList.add('hidden');
+            const ta = form.querySelector('.comment-reply-textarea');
+            if (ta) ta.value = '';
+          }
+        }
+      });
+
+      // Delegated Submit Handler for Posting Direct YouTube Comment Reply
+      document.getElementById('modalCommentsList').addEventListener('submit', async e => {
+        const form = e.target.closest('.comment-reply-form');
+        if (!form) return;
+        e.preventDefault();
+
+        const video = state.videos.find(v => v.id === state.activeVideoId);
+        if (!video) return;
+
+        const parentId = form.dataset.parentId;
+        const ta = form.querySelector('.comment-reply-textarea');
+        const submitBtn = form.querySelector('.submit-reply-btn');
+        const replyText = ta ? ta.value.trim() : '';
+
+        if (!replyText) {
+          showToast('অনুগ্রহ করে রিপ্লাইয়ের লেখা দিন।', 'error');
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'পাঠানো হচ্ছে...';
+
+        try {
+          if (!state.isLive) {
+            const newRep = {
+              id: 'DEMO-REP-' + Date.now(),
+              author: 'Mastery Broadcast',
+              text: replyText,
+              likes: 0,
+              publishedAt: new Date().toISOString().slice(0, 10),
+              replyCount: 0,
+              parentId: parentId
+            };
+            video.comments = video.comments || [];
+            video.comments.push(newRep);
+            const parentObj = video.comments.find(c => c.id === parentId);
+            if (parentObj) parentObj.replyCount = (parentObj.replyCount || 0) + 1;
+            video.commentCount = (video.commentCount || 0) + 1;
+            renderStats();
+            renderVideos();
+            refreshActiveVideoModal();
+            showToast('ডেমো রিপ্লাই যুক্ত হয়েছে! লাইভ মোডে এটি সরাসরি YouTube-এ পোস্ট হবে।', 'success');
+            return;
+          }
+
+          const resp = await callAdminPost({
+            action: 'replyComment',
+            password: state.adminPassword,
+            videoId: video.id,
+            parentId: parentId,
+            replyText: replyText
+          });
+
+          if (resp.ok && resp.data) {
+            applyPayload(resp.data);
+            refreshActiveVideoModal();
+            showToast('আপনার রিপ্লাই সরাসরি YouTube-এ পোস্ট হয়েছে!', 'success');
+          } else {
+            showToast(resp.error || 'রিপ্লাই পাঠানো যায়নি।', 'error');
+          }
+        } catch (err) {
+          showToast('সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে।', 'error');
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'YouTube-এ পাঠান';
+          }
+        }
+      });
+
       document.getElementById('copyVideoUrlBtn').addEventListener('click', () => {
         const video = state.videos.find(v => v.id === state.activeVideoId);
         if (video) copyTextToClipboard(video.url);
@@ -2238,6 +2514,7 @@
             state.adminPassword = pwd;
             state.adminUnlocked = true;
             openAdminModal();
+            refreshActiveVideoModal();
             showToast('ডেমো অ্যাডমিন প্যানেল খোলা হয়েছে।', 'info');
             return;
           }
@@ -2246,6 +2523,7 @@
             state.adminPassword = pwd;
             state.adminUnlocked = true;
             openAdminModal();
+            refreshActiveVideoModal();
             showToast('অ্যাডমিন লগইন সফল হয়েছে!', 'success');
           } else {
             showToast(resp.error || 'পাসওয়ার্ড ভুল হয়েছে।', 'error');
