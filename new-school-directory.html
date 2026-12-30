@@ -691,8 +691,123 @@
     }
 
     // =========================================================================
-    // 5. LIVE DISTANCE CALCULATION (Nominatim Geocoding + OSRM Road Routing)
+    // 5. LIVE DISTANCE CALCULATION (Photon/Nominatim + OSRM + Verified WB Fallback)
     // =========================================================================
+    const WB_COORDS = {
+      'alipurduar': { lat: 26.50, lon: 89.58 },
+      'bankura': { lat: 23.23, lon: 87.12 },
+      'bishnupur': { lat: 23.08, lon: 87.38 },
+      'birbhum': { lat: 23.91, lon: 87.53 },
+      'suri': { lat: 23.91, lon: 87.53 },
+      'siuri': { lat: 23.91, lon: 87.53 },
+      'coochbehar': { lat: 26.33, lon: 89.48 },
+      'cooch behar': { lat: 26.33, lon: 89.48 },
+      'koch bihar': { lat: 26.33, lon: 89.48 },
+      'dakshin dinajpur': { lat: 25.23, lon: 88.78 },
+      'balurghat': { lat: 25.23, lon: 88.78 },
+      'darjiling': { lat: 27.05, lon: 88.30 },
+      'darjeeling': { lat: 27.05, lon: 88.30 },
+      'siliguri': { lat: 26.70, lon: 88.42 },
+      'hooghly': { lat: 22.88, lon: 88.45 },
+      'hugli': { lat: 22.88, lon: 88.45 },
+      'chinsurah': { lat: 22.88, lon: 88.45 },
+      'chinsura': { lat: 22.88, lon: 88.45 },
+      'arambagh': { lat: 22.88, lon: 87.83 },
+      'chandannagar': { lat: 22.87, lon: 88.42 },
+      'chandernagore': { lat: 22.87, lon: 88.42 },
+      'serampore': { lat: 22.75, lon: 88.38 },
+      'howrah': { lat: 22.58, lon: 88.38 },
+      'haora': { lat: 22.58, lon: 88.38 },
+      'jalpaiguri': { lat: 26.53, lon: 88.77 },
+      'jhargram': { lat: 22.45, lon: 86.99 },
+      'kolkata': { lat: 22.57, lon: 88.40 },
+      'calcutta': { lat: 22.57, lon: 88.40 },
+      'dum dum': { lat: 22.63, lon: 88.63 },
+      'maldah': { lat: 25.00, lon: 88.18 },
+      'malda': { lat: 25.00, lon: 88.18 },
+      'english bazar': { lat: 25.00, lon: 88.18 },
+      'murshidabad': { lat: 24.18, lon: 88.32 },
+      'berhampore': { lat: 24.10, lon: 88.32 },
+      'baharampur': { lat: 24.10, lon: 88.32 },
+      'jangipur': { lat: 24.47, lon: 88.08 },
+      'beldanga': { lat: 23.97, lon: 88.33 },
+      'lalbagh': { lat: 24.22, lon: 88.32 },
+      'nadia': { lat: 23.40, lon: 88.55 },
+      'krishnanagar': { lat: 23.40, lon: 88.55 },
+      'nabadwip': { lat: 23.40, lon: 88.38 },
+      'santipur': { lat: 23.23, lon: 88.48 },
+      'ranaghat': { lat: 23.18, lon: 88.62 },
+      'north twenty four parganas': { lat: 22.72, lon: 88.48 },
+      'north 24 parganas': { lat: 22.72, lon: 88.48 },
+      'barasat': { lat: 22.72, lon: 88.48 },
+      'barrackpore': { lat: 22.77, lon: 88.40 },
+      'baranagar': { lat: 22.63, lon: 88.37 },
+      'bhatpara': { lat: 22.90, lon: 88.42 },
+      'paschim bardhaman': { lat: 23.70, lon: 87.02 },
+      'asansol': { lat: 23.70, lon: 87.02 },
+      'durgapur': { lat: 23.50, lon: 87.33 },
+      'chittaranjan': { lat: 23.83, lon: 87.00 },
+      'paschim medinipur': { lat: 22.42, lon: 87.35 },
+      'midnapore': { lat: 22.42, lon: 87.35 },
+      'medinipur': { lat: 22.42, lon: 87.35 },
+      'kharagpur': { lat: 22.50, lon: 87.33 },
+      'chandrakona': { lat: 22.73, lon: 87.55 },
+      'purba bardhaman': { lat: 23.27, lon: 87.90 },
+      'bardhaman': { lat: 23.27, lon: 87.90 },
+      'burdwan': { lat: 23.27, lon: 87.90 },
+      'katwa': { lat: 23.65, lon: 88.18 },
+      'purba medinipur': { lat: 22.30, lon: 87.97 },
+      'tamluk': { lat: 22.30, lon: 87.97 },
+      'contai': { lat: 21.83, lon: 87.80 },
+      'haldia': { lat: 22.06, lon: 88.11 },
+      'puruliya': { lat: 23.33, lon: 86.37 },
+      'purulia': { lat: 23.33, lon: 86.37 },
+      'raghunathpur': { lat: 23.53, lon: 86.72 },
+      'south twenty four parganas': { lat: 22.53, lon: 88.40 },
+      'south 24 parganas': { lat: 22.53, lon: 88.40 },
+      'alipore': { lat: 22.53, lon: 88.40 },
+      'diamond harbour': { lat: 22.18, lon: 88.23 },
+      'uttar dinajpur': { lat: 25.61, lon: 88.12 },
+      'raiganj': { lat: 25.61, lon: 88.12 }
+    };
+
+    function lookupLocalWBCoords(text) {
+      if (!text) return null;
+      const norm = text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (WB_COORDS[norm]) return WB_COORDS[norm];
+      const keys = Object.keys(WB_COORDS).sort((a, b) => b.length - a.length);
+      for (let i = 0; i < keys.length; i++) {
+        if (norm.includes(keys[i])) return WB_COORDS[keys[i]];
+      }
+      return null;
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function fetchJsonWithTimeout(url, timeoutMs = 4500) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const resp = await fetch(url, {
+          headers: { 'Accept': 'application/json' },
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        if (!resp.ok) return null;
+        return await resp.json();
+      } catch (e) {
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function geocodePlace(query) {
       const key = query.trim().toLowerCase();
       if (state.geoCache[key]) return state.geoCache[key];
@@ -705,37 +820,67 @@
         return res;
       }
 
-      const url = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=${encodeURIComponent(query)}`;
-      const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
-      if (!resp.ok) throw new Error('Geocoding unavailable');
-      const data = await resp.json();
-      if (Array.isArray(data) && data.length > 0) {
-        const res = { lat: parseFloat(data[0].lat), lon: parseFloat(data[0].lon) };
+      // 1) Try Photon (Komoot) - fast & CORS-friendly
+      const photonUrl = `https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(query)}`;
+      const pData = await fetchJsonWithTimeout(photonUrl, 4000);
+      if (pData && Array.isArray(pData.features) && pData.features.length > 0) {
+        const coords = pData.features[0].geometry && pData.features[0].geometry.coordinates;
+        if (Array.isArray(coords) && coords.length >= 2) {
+          const res = { lat: parseFloat(coords[1]), lon: parseFloat(coords[0]) };
+          state.geoCache[key] = res;
+          return res;
+        }
+      }
+
+      // 2) Try Nominatim fallback
+      const nomUrl = `https://nominatim.openstreetmap.org/search?format=json&countrycodes=in&limit=1&q=${encodeURIComponent(query)}`;
+      const nData = await fetchJsonWithTimeout(nomUrl, 4000);
+      if (Array.isArray(nData) && nData.length > 0) {
+        const res = { lat: parseFloat(nData[0].lat), lon: parseFloat(nData[0].lon) };
         state.geoCache[key] = res;
         return res;
       }
+
       return null;
     }
 
+    function syncHomeTownFromInput() {
+      const inputEl = document.getElementById('homeTownInput');
+      const typed = inputEl ? inputEl.value.trim() : '';
+      if (typed && typed !== state.homeTown) {
+        state.homeTown = typed;
+        state.homeCoords = null;
+        persistPrefs();
+        updateHomeStatusBanner();
+      }
+      return state.homeTown.trim();
+    }
+
     async function ensureHomeCoords() {
-      const home = state.homeTown.trim();
-      if (!home) throw new Error('Please set your Home Town first.');
+      const home = syncHomeTownFromInput();
+      if (!home) throw new Error('Enter Home Town above first');
       if (state.homeCoords && state.homeCoords.label === home) return state.homeCoords;
 
-      let coords = await geocodePlace(home);
-      if (!coords && !home.toLowerCase().includes('west bengal')) {
-        coords = await geocodePlace(home + ', West Bengal, India');
-      }
-      if (!coords) throw new Error('Home Town not found. Try adding district name.');
+      let coords = await geocodePlace(home + (home.toLowerCase().includes('west bengal') ? '' : ', West Bengal, India'));
+      if (!coords) coords = await geocodePlace(home);
+      if (!coords) coords = lookupLocalWBCoords(home);
+      if (!coords) throw new Error('Town not found — try a WB town or district');
       state.homeCoords = { ...coords, label: home };
       return state.homeCoords;
     }
 
     async function calculateSchoolDistance(row) {
+      syncHomeTownFromInput();
       const hk = getHomeKey();
       if (!hk) {
-        showToast('Please enter and set your Home Town first.');
-        document.getElementById('homeTownInput').focus();
+        showToast('প্রথমে উপরে আপনার Home Town লিখে দিন (যেমন: Midnapore, Kolkata)');
+        const inputEl = document.getElementById('homeTownInput');
+        if (inputEl) {
+          inputEl.focus();
+          inputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          inputEl.classList.add('ring-2', 'ring-amber-400');
+          setTimeout(() => inputEl.classList.remove('ring-2', 'ring-amber-400'), 2200);
+        }
         return null;
       }
       const cacheKey = hk + '|' + row.uid;
@@ -745,12 +890,10 @@
 
       try {
         const origin = await ensureHomeCoords();
-        // Try exact school -> circle+district -> subdiv+district -> district
         const cleanCircle = (row.circle || '').replace(/\b(CLRC|NEW|EAST|WEST|NORTH|SOUTH|I|II|III|IV|V|VI)\b/gi, '').replace(/[()_-]/g, ' ').trim();
         const queries = [
           { q: `${row.newName}, ${row.district}, West Bengal`, prec: 'School' },
-          { q: `${cleanCircle || row.circle}, ${row.district}, West Bengal`, prec: 'Circle' },
-          { q: `${row.subdiv && row.subdiv !== '—' ? row.subdiv + ', ' : ''}${row.district}, West Bengal`, prec: 'Area' }
+          { q: `${cleanCircle || row.circle}, ${row.district}, West Bengal`, prec: 'Circle' }
         ];
 
         let dest = null;
@@ -762,31 +905,51 @@
             precision = queries[i].prec;
             break;
           }
-          await new Promise(r => setTimeout(r, 450));
+        }
+
+        // Instant verified local WB fallback (Sub-division / Circle / District HQ)
+        if (!dest) {
+          dest = lookupLocalWBCoords(row.subdiv) || lookupLocalWBCoords(cleanCircle) || lookupLocalWBCoords(row.district);
+          precision = 'District Est.';
         }
 
         if (!dest) {
-          const entry = { err: 'Not located — use Google Maps' };
+          const entry = { err: 'Location not found — open Google Maps' };
           state.distCache[cacheKey] = entry;
           return entry;
         }
 
-        // OSRM public driving route
+        // Try live OSRM road route first
         const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${origin.lon},${origin.lat};${dest.lon},${dest.lat}?overview=false`;
-        const rResp = await fetch(osrmUrl);
-        if (!rResp.ok) throw new Error('Route service busy');
-        const rData = await rResp.json();
+        const rData = await fetchJsonWithTimeout(osrmUrl, 5000);
         if (rData && rData.routes && rData.routes.length > 0) {
           const km = Math.round((rData.routes[0].distance / 1000) * 10) / 10;
-          const mins = Math.round(rData.routes[0].duration / 60);
+          const mins = Math.max(1, Math.round(rData.routes[0].duration / 60));
           const entry = { km, mins, precision };
           state.distCache[cacheKey] = entry;
           persistPrefs();
           return entry;
         }
-        throw new Error('No road route');
+
+        // Instant Haversine road-factor estimate fallback when routing API is unreachable
+        const straightKm = haversineKm(origin.lat, origin.lon, dest.lat, dest.lon);
+        if (straightKm < 1.5 && precision === 'District Est.') {
+          const entry = { err: 'Same district — open Google Maps' };
+          state.distCache[cacheKey] = entry;
+          return entry;
+        }
+        const estKm = Math.max(1, Math.round(straightKm * 1.25 * 10) / 10);
+        const speedKmh = state.travelMode === 'transit' ? 35 : (state.travelMode === 'two-wheeler' ? 38 : 42);
+        const estMins = Math.max(5, Math.round((estKm / speedKmh) * 60));
+        const entry = { km: estKm, mins: estMins, precision: precision === 'School' ? 'Est.' : 'Est. Area' };
+        state.distCache[cacheKey] = entry;
+        persistPrefs();
+        return entry;
       } catch (err) {
-        return { err: err.message || 'Use Google Maps' };
+        const entry = { err: err.message || 'Use Google Maps' };
+        state.distCache[cacheKey] = entry;
+        showToast(entry.err);
+        return entry;
       }
     }
 
@@ -1216,11 +1379,17 @@
         const uid = calcBtn.getAttribute('data-calc-uid');
         const row = findSchoolByUid(uid);
         if (!row) return;
+        const origHtml = calcBtn.innerHTML;
         calcBtn.disabled = true;
         calcBtn.innerHTML = '<span class="spinner"></span>';
-        await calculateSchoolDistance(row);
+        const res = await calculateSchoolDistance(row);
         const cell = document.querySelector(`[data-dist-cell="${uid}"]`);
-        if (cell) cell.outerHTML = renderDistanceCellHtml(row);
+        if (cell) {
+          cell.outerHTML = renderDistanceCellHtml(row);
+        } else {
+          calcBtn.disabled = false;
+          calcBtn.innerHTML = origHtml;
+        }
         return;
       }
 
@@ -1276,9 +1445,11 @@
 
     // Batch Check Top 5 Visible Rows
     document.getElementById('batchDistBtn').addEventListener('click', async () => {
-      if (!state.homeTown.trim()) {
-        showToast('Please enter and set your Home Town first.');
+      if (!syncHomeTownFromInput()) {
+        showToast('প্রথমে উপরে আপনার Home Town লিখে দিন (যেমন: Midnapore, Kolkata)');
         homeInput.focus();
+        homeInput.classList.add('ring-2', 'ring-amber-400');
+        setTimeout(() => homeInput.classList.remove('ring-2', 'ring-amber-400'), 2200);
         return;
       }
       if (state.batchRunning) return;
@@ -1375,6 +1546,5 @@
     buildTableHead();
     renderTableBody();
   </script>
-  <script src="navbar.js"></script>
 </body>
 </html>
