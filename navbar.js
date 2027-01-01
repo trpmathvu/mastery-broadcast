@@ -148,17 +148,35 @@
         }
       ]
     },
-   {
+     {
+  id: 'msk-ssk-schools',
+  label: 'MSK SSK Schools',
+  icon: '📂',
+  children: [
+    {
       id: 'new-school-directory',
-      label: '1782 New School Directory',
+      label: '1782 New Schools',
       file: 'new-school-directory.html',
       category: 'media-plan',
-      breadcrumb: 'Media & Updates',
-      icon: '▶️',
-      accent: 'rose',
-      desc: '1,782 New School Upgraded to High & Secondary Schools',
-      keywords: 'teacher transfer schools upgraded high secondary msk ssk'
+      breadcrumb: 'MSK SSK Schools',
+      icon: '📝',
+      accent: 'blue',
+      desc: 'New School Directory',
+      keywords: 'new school directory 1782 new schools msk ssk schools'
     },
+    {
+      id: 'msk-ssk',
+      label: 'Subject-wise List',
+      file: 'msk-ssk.html',
+      category: 'media-plan',
+      breadcrumb: 'MSK SSK Schools',
+      icon: '📄',
+      accent: 'blue',
+      desc: 'Subject-wise List of Schools',
+      keywords: 'msk ssk subject-wise list msk ssk schools'
+    }
+  ]
+},
     {
       id: 'yt-channel',
       label: 'YT Channel',
